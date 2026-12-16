@@ -52,7 +52,7 @@ const fichas = [
   </div>
 </header>
 
-<main>
+<main data-tema={`${asig.slug}/${data.numero}`}>
 <slot />
 
 <nav class="tema-nav" aria-label="Otros temas">
@@ -72,5 +72,6 @@ const fichas = [
 <script>
   import '../scripts/test.js';
   import '../scripts/indice.js';
+  import '../scripts/subrayado.js';
 </script>
 </Base>

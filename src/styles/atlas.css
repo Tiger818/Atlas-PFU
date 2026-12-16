@@ -79,7 +79,29 @@
 .material-privado[hidden]{display:none}
 .zona .card{margin:18px 0}
 .zona .acciones{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
-.zona .btn-z{display:inline-flex;align-items:center;height:40px;padding:0 14px;background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);border-radius:2px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer}
-.zona .btn-z:hover{border-color:var(--a1)}
+.btn-z{display:inline-flex;align-items:center;height:40px;padding:0 14px;background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);border-radius:2px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer}
+.btn-z:hover{border-color:var(--a1)}
 .zona .msg{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);margin:10px 0 0;min-height:1.2em}
 .chip[hidden],.est-edit[hidden]{display:none}
+/* Subrayados (zona privada) */
+mark.subr{background:color-mix(in srgb,var(--a4) 28%,transparent);color:inherit;border-radius:1px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.subr.con-nota{border-bottom:1px dashed var(--a4)}
+mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
+@keyframes subr-destello{50%{background:color-mix(in srgb,var(--a4) 60%,transparent)}}
+.subr-bar,.subr-pop{position:absolute;z-index:30;background:var(--surface);border:1px solid var(--border-strong);border-radius:2px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.subr-bar[hidden],.subr-pop[hidden]{display:none}
+.subr-bar button,.subr-pop button{height:36px;padding:0 12px;background:none;border:0;color:var(--text);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer}
+.subr-bar button{color:var(--a4)}
+.subr-pop{width:min(320px,calc(100vw - 16px));padding:12px}
+.subr-pop textarea{width:100%;box-sizing:border-box;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:2px;padding:8px;font:400 14px/1.5 'IBM Plex Sans',sans-serif;resize:vertical}
+.subr-pop .acc{display:flex;gap:4px;margin-top:8px}
+.subr-pop button:hover,.subr-bar button:hover{color:var(--a1)}
+.zona .subr-lista{list-style:none;margin:12px 0 0;padding:0}
+.zona .subr-lista li{padding:10px 0;border-top:1px dashed var(--border)}
+.zona .subr-lista q{display:block;quotes:none;color:var(--text)}
+.zona .subr-lista q mark{background:color-mix(in srgb,var(--a4) 22%,transparent);color:inherit}
+.zona .subr-lista .meta{display:block;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--muted);margin-top:4px}
+.zona .subr-lista .nota{display:block;color:var(--muted);font-size:.92em;margin-top:4px}
+.zona h3.subr-tema{margin:18px 0 0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em}
+.zona .subr-lista a{color:inherit;text-decoration:none}
+.zona .subr-lista a:hover mark{background:color-mix(in srgb,var(--a4) 40%,transparent)}

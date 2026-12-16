@@ -53,7 +53,10 @@ Separa la portada (frontmatter), el cuerpo (`cuerpo.html`), el CSS propio (`tema
 - Guarda en KV (`ATLAS`) el **estado de cada tema** (cerrado, en curso) y el **material del máster de UNIR** de cada tema.
   Nada de eso está en el repositorio ni en las páginas públicas: `npm run comprobar` falla si aparece material privado.
 - Con sesión iniciada, la portada muestra un selector de estado por tema y cada tema carga su material en el hueco
-  `data-material`. En `/privado/` se importa un JSON (`{ estado, material }`) y se descarga una copia.
+  `data-material`. En `/privado/` se importa un JSON (`{ estado, material, subrayados }`) y se descarga una copia.
+- **Subrayados**: con sesión, al seleccionar texto en un tema aparece RESALTAR (`src/scripts/subrayado.js`). Cada
+  subrayado se guarda en KV (`subrayados:<asignatura>/<n>`) con su texto, un poco de contexto para volver a encontrarlo,
+  una nota opcional y el apartado. `/privado/` los lista por tema con enlace (`#subr-<id>`); entran en la copia e importación.
 - `scripts/migrar_html.py` saca el bloque «Material del máster relacionado» a ese JSON (`--privado` o `ATLAS_PRIVADO`).
 - Pruebas del Worker: `npm test`.
 

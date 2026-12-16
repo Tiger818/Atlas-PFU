@@ -3,6 +3,10 @@
 // No contiene datos: los pide a la API privada al cargar.
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
+import { asignaturas, rutaTema, nn } from '../../data/asignaturas';
+// Títulos y enlaces de cada tema para agrupar los subrayados (sin datos privados).
+const temas = Object.fromEntries(asignaturas.flatMap((a) =>
+  a.temas.map((t) => [`${a.slug}/${t.n}`, { t: `${a.corto} · TEMA ${nn(t.n)} · ${t.titulo}`, u: url(rutaTema(a.slug, t.n)) }])));
 ---
 <Base title="Mi zona · Atlas PFU" pie="ATLAS PFU · ZONA PRIVADA">
 <header>
@@ -23,9 +27,14 @@ import { url } from '../../lib/url';
     <p>Cambia el estado de cada tema desde la portada o desde cada asignatura: con la sesión iniciada aparece un selector junto a cada tema. Solo tú lo ves.</p>
     <p id="z-resumen" class="msg"></p>
   </div>
+  <div class="card" data-c="4">
+    <span class="label">— MIS SUBRAYADOS</span>
+    <p>Selecciona texto en cualquier tema y pulsa RESALTAR; al tocar un subrayado puedes añadirle una nota o borrarlo. Aquí aparecen todos, agrupados por tema.</p>
+    <div id="z-subr" data-temas={JSON.stringify(temas)}><p class="msg">Cargando…</p></div>
+  </div>
   <div class="card" data-c="6">
     <span class="label">— IMPORTAR DATOS</span>
-    <p>Sube un archivo JSON con el estado de los temas y el material privado (por ejemplo, <code>datos-privados.json</code>). Lo que traiga sustituye a lo que hay para esos temas; lo demás no cambia.</p>
+    <p>Sube un archivo JSON con el estado de los temas, el material privado y los subrayados (por ejemplo, <code>datos-privados.json</code>). Lo que traiga sustituye a lo que hay para esos temas; lo demás no cambia.</p>
     <div class="acciones"><label class="btn-z">ELEGIR ARCHIVO…<input type="file" id="z-archivo" accept="application/json,.json" hidden></label></div>
     <p id="z-imp" class="msg"></p>
   </div>
@@ -55,8 +64,9 @@ import { url } from '../../lib/url';
     $('z-imp').textContent = 'Importando…';
     const r = await fetch(API + 'importar', { ...opts, method: 'POST', headers: { 'content-type': 'application/json' }, body: await f.text() }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
-    $('z-imp').textContent = r && r.ok ? `HECHO · ${d.material} TEMAS CON MATERIAL · ${d.estado} ESTADOS` : `NO SE PUDO IMPORTAR${d.error ? ': ' + d.error : ''}`;
+    $('z-imp').textContent = r && r.ok ? `HECHO · ${d.material} TEMAS CON MATERIAL · ${d.estado} ESTADOS · ${d.subrayados} SUBRAYADOS` : `NO SE PUDO IMPORTAR${d.error ? ': ' + d.error : ''}`;
     resumen();
+    subrayados();
   });
   $('z-exp').addEventListener('click', async () => {
     const r = await fetch(API + 'exportar', opts).catch(() => null);
@@ -71,6 +81,35 @@ import { url } from '../../lib/url';
     localStorage.removeItem('atlas-sesion');
     location.href = '/cdn-cgi/access/logout';
   });
+  async function subrayados() {
+    const caja = $('z-subr');
+    const temas = JSON.parse(caja.dataset.temas || '{}');
+    const r = await fetch(API + 'subrayados', opts).catch(() => null);
+    if (!r || !r.ok) { caja.innerHTML = '<p class="msg">NO SE PUDIERON CARGAR</p>'; return; }
+    const todos = await r.json() as Record<string, { id: string; texto: string; nota: string; seccion: string; creado: string }[]>;
+    const claves = Object.keys(todos).filter((k) => todos[k].length)
+      .sort((a, b) => Object.keys(temas).indexOf(a) - Object.keys(temas).indexOf(b));
+    caja.replaceChildren();
+    if (!claves.length) { caja.innerHTML = '<p class="msg">AÚN NO HAY SUBRAYADOS</p>'; return; }
+    const el = (tag: string, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+    for (const k of claves) {
+      const info = temas[k] || { t: k, u: '#' };
+      caja.append(el('h3', 'subr-tema', `${info.t.toUpperCase()} · ${todos[k].length}`));
+      const ul = el('ul', 'subr-lista');
+      for (const s of todos[k]) {
+        const li = el('li'), a = el('a') as HTMLAnchorElement, q = el('q');
+        a.href = `${info.u}#subr-${s.id}`;
+        q.append(el('mark', '', s.texto.length > 400 ? s.texto.slice(0, 400) + '…' : s.texto));
+        a.append(q);
+        li.append(a);
+        if (s.nota) li.append(el('span', 'nota', s.nota));
+        li.append(el('span', 'meta', [s.seccion, new Date(s.creado).toLocaleDateString('es-ES')].filter(Boolean).join(' · ')));
+        ul.append(li);
+      }
+      caja.append(ul);
+    }
+  }
   resumen();
+  subrayados();
 </script>
 </Base>

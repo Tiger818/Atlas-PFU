@@ -74,6 +74,7 @@ async function iniciar() {
     el.innerHTML = await m.text();
     el.hidden = false;
   });
+  window.atlasSesion = datos;
   document.dispatchEvent(new CustomEvent('atlas:sesion', { detail: datos }));
 }
 

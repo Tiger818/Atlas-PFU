@@ -8,9 +8,12 @@
 // Datos en KV (binding ATLAS):
 //   estado              JSON { "<asignatura>/<n>": "cerrado" | "en-curso" | "sin-empezar" }
 //   material:<asig>/<n> HTML del bloque «Material del máster relacionado» de ese tema
+//   subrayados:<asig>/<n> JSON [{ id, texto, prefijo, sufijo, nota, seccion, creado }]
 
 const ESTADOS = new Set(['cerrado', 'en-curso', 'sin-empezar']);
 const TEMA = /^[a-z0-9-]+\/\d{1,2}$/;
+const ID = /^[a-z0-9]{6,24}$/;
+const MAX_SUBRAYADOS = 500;
 let certsCache = { url: '', at: 0, keys: [] };
 
 const json = (data, status = 200) =>
@@ -64,6 +67,39 @@ async function leerEstado(env) {
   return (await env.ATLAS.get('estado', 'json')) || {};
 }
 
+// Valida y normaliza un subrayado; devuelve null si no es válido.
+function subrayado(d) {
+  if (!d || typeof d !== 'object' || !ID.test(d.id || '')) return null;
+  const txt = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const texto = txt(d.texto, 4000);
+  if (!texto.trim()) return null;
+  return {
+    id: d.id, texto, prefijo: txt(d.prefijo, 80), sufijo: txt(d.sufijo, 80),
+    nota: txt(d.nota, 4000), seccion: txt(d.seccion, 200),
+    creado: typeof d.creado === 'string' ? d.creado.slice(0, 40) : new Date().toISOString(),
+  };
+}
+
+async function leerSubrayados(env, tema) {
+  return (await env.ATLAS.get('subrayados:' + tema, 'json')) || [];
+}
+
+async function guardarSubrayados(env, tema, lista) {
+  if (lista.length) await env.ATLAS.put('subrayados:' + tema, JSON.stringify(lista));
+  else await env.ATLAS.delete('subrayados:' + tema);
+}
+
+async function todos(env, prefijo) {
+  const out = {};
+  let cursor;
+  do {
+    const l = await env.ATLAS.list({ prefix: prefijo, cursor });
+    for (const k of l.keys) out[k.name.slice(prefijo.length)] = await env.ATLAS.get(k.name);
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  return out;
+}
+
 async function api(request, env, ruta, usuario) {
   const m = request.method;
   if (ruta === 'estado' && m === 'GET') {
@@ -84,6 +120,32 @@ async function api(request, env, ruta, usuario) {
     if (html === null) return new Response('', { status: 404 });
     return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   }
+  if (ruta === 'subrayados' && m === 'GET') {
+    const out = {};
+    for (const [t, v] of Object.entries(await todos(env, 'subrayados:'))) out[t] = JSON.parse(v);
+    return json(out);
+  }
+  const ms = ruta.match(/^subrayados\/([a-z0-9-]+\/\d{1,2})(?:\/([a-z0-9]+))?$/);
+  if (ms) {
+    const [, tema, id] = ms;
+    if (m === 'GET' && !id) return json(await leerSubrayados(env, tema));
+    if (m === 'PUT' && !id) {
+      const s = subrayado(await request.json().catch(() => null));
+      if (!s) return json({ error: 'subrayado no válido' }, 400);
+      const lista = await leerSubrayados(env, tema);
+      const i = lista.findIndex((x) => x.id === s.id);
+      if (i >= 0) lista[i] = { ...s, creado: lista[i].creado };
+      else if (lista.length >= MAX_SUBRAYADOS) return json({ error: 'demasiados subrayados en este tema' }, 400);
+      else lista.push(s);
+      await guardarSubrayados(env, tema, lista);
+      return json(lista);
+    }
+    if (m === 'DELETE' && id) {
+      const lista = (await leerSubrayados(env, tema)).filter((x) => x.id !== id);
+      await guardarSubrayados(env, tema, lista);
+      return json(lista);
+    }
+  }
   if (ruta === 'importar' && m === 'POST') {
     const datos = await request.json().catch(() => null);
     if (!datos || typeof datos !== 'object') return json({ error: 'JSON no válido' }, 400);
@@ -103,17 +165,20 @@ async function api(request, env, ruta, usuario) {
       else await env.ATLAS.delete('material:' + t);
       n++;
     }
-    return json({ ok: true, material: n, estado: Object.keys(datos.estado || {}).length });
+    let ns = 0;
+    for (const [t, lista] of Object.entries(datos.subrayados || {})) {
+      if (!TEMA.test(t) || !Array.isArray(lista)) return json({ error: `subrayados no válidos: ${t}` }, 400);
+      const limpia = lista.map(subrayado);
+      if (limpia.includes(null) || limpia.length > MAX_SUBRAYADOS) return json({ error: `subrayados no válidos: ${t}` }, 400);
+      await guardarSubrayados(env, t, limpia);
+      ns += limpia.length;
+    }
+    return json({ ok: true, material: n, estado: Object.keys(datos.estado || {}).length, subrayados: ns });
   }
   if (ruta === 'exportar' && m === 'GET') {
-    const material = {};
-    let cursor;
-    do {
-      const l = await env.ATLAS.list({ prefix: 'material:', cursor });
-      for (const k of l.keys) material[k.name.slice(9)] = await env.ATLAS.get(k.name);
-      cursor = l.list_complete ? null : l.cursor;
-    } while (cursor);
-    return json({ estado: await leerEstado(env), material });
+    const subrayados = {};
+    for (const [t, v] of Object.entries(await todos(env, 'subrayados:'))) subrayados[t] = JSON.parse(v);
+    return json({ estado: await leerEstado(env), material: await todos(env, 'material:'), subrayados });
   }
   return json({ error: 'no encontrado' }, 404);
 }
