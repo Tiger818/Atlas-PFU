@@ -15,7 +15,7 @@
   // ACCESS_TEAM: nombre del equipo de Zero Trust (<equipo>.cloudflareaccess.com).
   // ACCESS_AUD: «Application Audience (AUD) Tag» de la aplicación de Access que protege /privado.
   "vars": {
-    "ACCESS_TEAM": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM": "mute-pond-a95e",
+    "ACCESS_AUD": "9643e989a00e285972288cb671b7e7e62d6b831590b4d7080e5be8d170c602e3"
   }
 }
