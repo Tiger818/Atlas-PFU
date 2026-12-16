@@ -324,3 +324,5 @@ html[data-theme=paper] .mv{--cl:var(--surface);--ct:color-mix(in srgb,var(--text
 
 details.refs{margin:16px 0 0}
 details.refs .objs{margin:12px 0 4px}
+details.glosario{margin:22px 0 0}
+details.glosario .objs{margin:12px 0 4px}
