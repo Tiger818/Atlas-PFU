@@ -66,3 +66,20 @@
 .card > ul:not([class]){list-style:none;padding:0;margin:0}
 .card > ul:not([class]) li{padding:9px 0 9px 28px;border-bottom:1px dashed var(--border);position:relative;overflow-wrap:anywhere}
 .card > ul:not([class]) li::before{content:'▸';position:absolute;left:4px;color:var(--c)}
+
+/* Zona privada: selector de estado (solo con sesión) y bloque de material privado */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.temas li{position:relative}
+.est-edit{position:absolute;right:4px;bottom:12px}
+.est-edit select{height:24px;background:var(--surface);color:var(--muted);border:1px solid var(--border-strong);border-radius:2px;font:500 9.5px 'JetBrains Mono',monospace;letter-spacing:.1em;padding:0 6px;cursor:pointer}
+.est-edit select:hover,.est-edit select:focus-visible{color:var(--text);border-color:var(--a1)}
+.con-sesion .temas .fila{padding-bottom:16px}
+@media(max-width:600px){.est-edit{position:static;display:block;padding:0 0 12px 50px}.con-sesion .temas .fila{padding-bottom:8px}}
+.material-privado{margin:28px 0 0}
+.material-privado[hidden]{display:none}
+.zona .card{margin:18px 0}
+.zona .acciones{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.zona .btn-z{display:inline-flex;align-items:center;height:40px;padding:0 14px;background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);border-radius:2px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer}
+.zona .btn-z:hover{border-color:var(--a1)}
+.zona .msg{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted);margin:10px 0 0;min-height:1.2em}
+.chip[hidden],.est-edit[hidden]{display:none}

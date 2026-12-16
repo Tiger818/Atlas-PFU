@@ -1,0 +1,76 @@
+---
+// /privado/: solo se sirve tras iniciar sesión con Cloudflare Access (lo comprueba el Worker).
+// No contiene datos: los pide a la API privada al cargar.
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+---
+<Base title="Mi zona · Atlas PFU" pie="ATLAS PFU · ZONA PRIVADA">
+<header>
+  <div class="mast">
+    <span class="dot"></span><span class="label" style="margin:0">— ATLAS · ZONA PRIVADA</span>
+    <nav class="migas" aria-label="Ruta"><a href={url()}>ATLAS</a></nav>
+  </div>
+  <div class="hero rev">
+    <span class="label">· SOLO CON SESIÓN INICIADA</span>
+    <h1>Mi <em>zona</em></h1>
+    <p id="z-usuario">Comprobando la sesión…</p>
+    <p style="margin-top:14px"><button class="btn-z" id="z-salir" type="button">CERRAR SESIÓN</button></p>
+  </div>
+</header>
+<main class="zona">
+  <div class="card" data-c="1">
+    <span class="label">— ESTADO DE LOS TEMAS</span>
+    <p>Cambia el estado de cada tema desde la portada o desde cada asignatura: con la sesión iniciada aparece un selector junto a cada tema. Solo tú lo ves.</p>
+    <p id="z-resumen" class="msg"></p>
+  </div>
+  <div class="card" data-c="6">
+    <span class="label">— IMPORTAR DATOS</span>
+    <p>Sube un archivo JSON con el estado de los temas y el material privado (por ejemplo, <code>datos-privados.json</code>). Lo que traiga sustituye a lo que hay para esos temas; lo demás no cambia.</p>
+    <div class="acciones"><label class="btn-z">ELEGIR ARCHIVO…<input type="file" id="z-archivo" accept="application/json,.json" hidden></label></div>
+    <p id="z-imp" class="msg"></p>
+  </div>
+  <div class="card" data-c="3">
+    <span class="label">— COPIA DE SEGURIDAD</span>
+    <p>Descarga todo lo que guarda la zona privada en un JSON que puedes volver a importar.</p>
+    <div class="acciones"><button class="btn-z" id="z-exp" type="button">DESCARGAR COPIA</button></div>
+    <p id="z-expm" class="msg"></p>
+  </div>
+</main>
+<script>
+  const API = (document.documentElement.dataset.base || '/').replace(/\/?$/, '/') + 'privado/api/';
+  const $ = (id: string) => document.getElementById(id)!;
+  const opts: RequestInit = { redirect: 'manual', credentials: 'same-origin', cache: 'no-store' };
+  async function resumen() {
+    const r = await fetch(API + 'estado', opts).catch(() => null);
+    if (!r || !r.ok) { localStorage.removeItem('atlas-sesion'); $('z-usuario').textContent = 'No hay sesión. Vuelve a entrar desde el atlas.'; return; }
+    localStorage.setItem('atlas-sesion', '1');
+    const d = await r.json();
+    $('z-usuario').textContent = d.usuario ? `Sesión iniciada como ${d.usuario}.` : 'Sesión iniciada.';
+    const v = Object.values(d.estado) as string[];
+    $('z-resumen').textContent = `${v.filter((e) => e === 'cerrado').length} CERRADOS · ${v.filter((e) => e === 'en-curso').length} EN CURSO`;
+  }
+  ($('z-archivo') as HTMLInputElement).addEventListener('change', async (ev) => {
+    const f = (ev.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    $('z-imp').textContent = 'Importando…';
+    const r = await fetch(API + 'importar', { ...opts, method: 'POST', headers: { 'content-type': 'application/json' }, body: await f.text() }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    $('z-imp').textContent = r && r.ok ? `HECHO · ${d.material} TEMAS CON MATERIAL · ${d.estado} ESTADOS` : `NO SE PUDO IMPORTAR${d.error ? ': ' + d.error : ''}`;
+    resumen();
+  });
+  $('z-exp').addEventListener('click', async () => {
+    const r = await fetch(API + 'exportar', opts).catch(() => null);
+    if (!r || !r.ok) { $('z-expm').textContent = 'NO SE PUDO DESCARGAR'; return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([await r.text()], { type: 'application/json' }));
+    a.download = `atlas-privado-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    $('z-expm').textContent = 'COPIA DESCARGADA';
+  });
+  $('z-salir').addEventListener('click', () => {
+    localStorage.removeItem('atlas-sesion');
+    location.href = '/cdn-cgi/access/logout';
+  });
+  resumen();
+</script>
+</Base>

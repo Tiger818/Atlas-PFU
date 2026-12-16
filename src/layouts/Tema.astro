@@ -31,7 +31,7 @@ const fichas = [
     <span class="dot"></span>
     <span class="label" style="margin:0">— {asig.nombre.toUpperCase()} · TEMA {nn(data.numero)}</span>
     <nav class="migas" aria-label="Ruta">
-      <a href={url()}>ATLAS</a><span>/</span><a href={url(`${asig.slug}/`)}>{asig.corto}</a>
+      <a href={url()}>ATLAS</a><span>/</span><a href={url(`${asig.slug}/`)}>{asig.corto}</a><span>·</span><a href={url('privado/')} data-entrar>ENTRAR</a>
     </nav>
   </div>
   <div class="hero rev">
@@ -40,6 +40,7 @@ const fichas = [
     <p>{data.entradilla}</p>
     {cat && (cat.etiqueta || cat.prioridad) && (
       <div class="chips">
+        <span class="chip est" data-estado-de={`${asig.slug}/${data.numero}`} hidden></span>
         {cat.prioridad && <span class={`chip prio-${cat.prioridad}`}>PRIORIDAD {cat.prioridad.toUpperCase()}</span>}
         {cat.etiqueta && <span class="chip">{cat.etiqueta.toUpperCase()}</span>}
         {cat.cruce && <span class="chip">↔ {cat.cruce}</span>}

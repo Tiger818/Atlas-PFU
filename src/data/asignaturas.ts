@@ -1,17 +1,16 @@
 // Catálogo del atlas: las tres asignaturas de la PFU con todos sus temas oficiales.
-// Aquí se cambia la prioridad, la etiqueta o el estado de estudio de un tema; la web se rehace sola.
+// Aquí se cambia la prioridad o la etiqueta de un tema; la web se rehace sola.
 // El contenido de cada tema está en src/content/temas/<asignatura>/<NN-slug>/index.mdx.
 
 export type Prioridad = 'alta' | 'media' | 'baja';
 export type Etiqueta = 'Teórico' | 'Práctico' | 'Mixto' | 'Memorístico';
-export type Estado = 'cerrado' | 'en-curso' | 'sin-empezar';
+// El estado de estudio (cerrado, en curso) ya no está aquí: es privado y se guarda en la zona /privado/.
 
 export interface TemaCatalogo {
   n: number;
   titulo: string;
   prioridad?: Prioridad;
   etiqueta?: Etiqueta;
-  estado?: Estado;
   cruce?: string; // tema equivalente en otra asignatura («↔»)
 }
 
@@ -32,9 +31,9 @@ export const asignaturas: Asignatura[] = [
     c: 3,
     periodo: 'Cuatrimestre 1 · octubre a febrero',
     temas: [
-      { n: 1, titulo: 'Teoría de agentes', etiqueta: 'Teórico', estado: 'cerrado' },
-      { n: 2, titulo: 'Arquitecturas de agentes', etiqueta: 'Mixto', estado: 'cerrado' },
-      { n: 3, titulo: 'Datos, información y conocimiento', prioridad: 'alta', etiqueta: 'Teórico', estado: 'en-curso' },
+      { n: 1, titulo: 'Teoría de agentes', etiqueta: 'Teórico' },
+      { n: 2, titulo: 'Arquitecturas de agentes', etiqueta: 'Mixto' },
+      { n: 3, titulo: 'Datos, información y conocimiento', prioridad: 'alta', etiqueta: 'Teórico' },
       { n: 4, titulo: 'Ontologías', prioridad: 'alta', etiqueta: 'Mixto' },
       { n: 5, titulo: 'Lenguajes para ontologías', prioridad: 'alta', etiqueta: 'Práctico' },
       { n: 6, titulo: 'Software para la creación de ontologías', prioridad: 'media', etiqueta: 'Práctico' },

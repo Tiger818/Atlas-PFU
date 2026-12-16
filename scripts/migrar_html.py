@@ -2,6 +2,11 @@
 
 Uso:
   python3 scripts/migrar_html.py <tema.html> <asignatura> <carpeta-destino> [--base src/styles/quiet-press.css]
+                                 [--privado datos-privados.json]
+
+El bloque «Material del máster relacionado» (material de UNIR) no se publica: se sustituye por un
+hueco que solo se rellena con sesión iniciada, y su HTML se guarda en el JSON de --privado (o en la
+ruta de la variable ATLAS_PRIVADO), fuera del repositorio. Ese JSON se importa en /privado/.
 
 Separa el tema en:
   index.mdx   frontmatter (portada) + importación del cuerpo
@@ -41,6 +46,9 @@ def yaml_str(s):
 def main():
     args = sys.argv[1:]
     base_css = 'src/styles/quiet-press.css'
+    privado = os.environ.get('ATLAS_PRIVADO')
+    if '--privado' in args:
+        i = args.index('--privado'); privado = args[i + 1]; del args[i:i + 2]
     if '--base' in args:
         i = args.index('--base'); base_css = args[i + 1]; del args[i:i + 2]
     src, asignatura, destino = args
@@ -84,6 +92,22 @@ def main():
             if 'class="ans"' in main_html[m.end():]:
                 main_html = main_html[:m.end() - 1] + ' data-quiz>' + main_html[m.end():]
                 break
+
+    # Material privado de UNIR: fuera de la página pública
+    bloque = re.search(r'<h3 class="sub">Material del máster relacionado</h3>.*?'
+                       r'MATERIAL DEL MÁSTER RELACIONADO · ELABORACIÓN PROPIA</p>\n?', main_html, re.S)
+    if bloque:
+        if not privado:
+            raise SystemExit('El tema tiene material privado: indica --privado <json> o ATLAS_PRIVADO')
+        clave = f'{asignatura}/{numero}'
+        datos = json.load(open(privado, encoding='utf-8')) if os.path.exists(privado) else {}
+        datos.setdefault('material', {})[clave] = bloque.group(0).strip()
+        os.makedirs(os.path.dirname(os.path.abspath(privado)), exist_ok=True)
+        json.dump(datos, open(privado, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        hueco = f'<div class="material-privado" data-material="{clave}" hidden></div>\n'
+        main_html = main_html[:bloque.start()] + hueco + main_html[bloque.end():]
+        print(f'  material privado de {clave} → {privado}')
+    assert 'MATERIAL DEL MÁSTER' not in main_html.upper(), 'queda material privado en el cuerpo'
 
     os.makedirs(os.path.join(destino, 'viz'), exist_ok=True)
     open(os.path.join(destino, 'cuerpo.html'), 'w', encoding='utf-8').write(main_html)

@@ -19,7 +19,7 @@ npm run preview   # sirve dist/
 
 | Qué | Dónde |
 |---|---|
-| Asignaturas, temas oficiales, prioridad, etiqueta y estado de estudio | `src/data/asignaturas.ts` |
+| Asignaturas, temas oficiales, prioridad y etiqueta | `src/data/asignaturas.ts` |
 | Contenido de cada tema | `src/content/temas/<asignatura>/<NN-slug>/index.mdx` |
 | Plantilla de un tema (portada, índice, test, navegación) | `src/layouts/Tema.astro` |
 | Carcasa común (fuentes, barra, Papel ↔ Tinta, pie) | `src/layouts/Base.astro` |
@@ -45,6 +45,17 @@ python3 scripts/migrar_html.py "Tema 5 - Lenguajes.html" sistemas-inteligentes s
 
 Separa la portada (frontmatter), el cuerpo (`cuerpo.html`), el CSS propio (`tema.css`) y las visualizaciones
 (`viz/*.js`), y descarta lo que ya pone la plantilla.
+
+## Zona privada (/privado/)
+
+- Protegida por **Cloudflare Access** (aplicación self-hosted con la ruta `/privado`) y, además, por el Worker
+  (`worker/index.js`), que comprueba el token de Access (firma, emisor `ACCESS_TEAM`, audiencia `ACCESS_AUD`, caducidad).
+- Guarda en KV (`ATLAS`) el **estado de cada tema** (cerrado, en curso) y el **material del máster de UNIR** de cada tema.
+  Nada de eso está en el repositorio ni en las páginas públicas: `npm run comprobar` falla si aparece material privado.
+- Con sesión iniciada, la portada muestra un selector de estado por tema y cada tema carga su material en el hueco
+  `data-material`. En `/privado/` se importa un JSON (`{ estado, material }`) y se descarga una copia.
+- `scripts/migrar_html.py` saca el bloque «Material del máster relacionado» a ese JSON (`--privado` o `ATLAS_PRIVADO`).
+- Pruebas del Worker: `npm test`.
 
 ## CI y despliegue
 

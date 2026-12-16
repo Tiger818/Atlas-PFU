@@ -12,7 +12,7 @@ interface Props {
 const { title, description, pie } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="es" data-theme="ink">
+<html lang="es" data-theme="ink" data-base={import.meta.env.BASE_URL}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -40,6 +40,7 @@ const { title, description, pie } = Astro.props;
 </footer>
 <script>
   import '../scripts/revelado.js';
+  import '../scripts/privado.js';
 </script>
 <slot name="scripts" />
 </body>

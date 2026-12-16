@@ -17,7 +17,7 @@ const n = asignaturas.indexOf(asig) + 1;
 <header>
   <div class="mast">
     <span class="dot"></span><span class="label" style="margin:0">— ASIGNATURA {n} · {asig.corto}</span>
-    <nav class="migas" aria-label="Ruta"><a href={url()}>ATLAS</a></nav>
+    <nav class="migas" aria-label="Ruta"><a href={url()}>ATLAS</a><span>·</span><a href={url('privado/')} data-entrar>ENTRAR</a></nav>
   </div>
   <div class="hero rev" data-c={asig.c}>
     <span class="label">· {asig.periodo.toUpperCase()}</span>

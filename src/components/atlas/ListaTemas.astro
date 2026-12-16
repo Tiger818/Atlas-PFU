@@ -1,23 +1,24 @@
 ---
-// Lista de temas de una asignatura con prioridad, etiqueta y estado. Enlaza los que ya tienen página.
+// Lista de temas de una asignatura con prioridad y etiqueta. Enlaza los que ya tienen página.
+// El estado de estudio (privado) lo rellena src/scripts/privado.js solo si hay sesión iniciada.
 import type { Asignatura } from '../../data/asignaturas';
 import { nn, rutaTema } from '../../data/asignaturas';
 import { url } from '../../lib/url';
 interface Props { asig: Asignatura; publicados: number[] }
 const { asig, publicados } = Astro.props;
-const ESTADO = { cerrado: 'CERRADO', 'en-curso': 'EN CURSO', 'sin-empezar': '' } as const;
 ---
 <ol class="temas">
   {asig.temas.map((t) => {
     const hay = publicados.includes(t.n);
     const Tag = hay ? 'a' : 'div';
+    const clave = `${asig.slug}/${t.n}`;
     return (
-      <li class={hay ? '' : 'sin'}>
+      <li class={hay ? '' : 'sin'} data-tema={clave}>
         <Tag class="fila" href={hay ? url(rutaTema(asig.slug, t.n)) : undefined}>
           <span class="num">T{nn(t.n)}</span>
           <span class="tit">{t.titulo}</span>
           <span class="tags">
-            {t.estado && ESTADO[t.estado] && <span class={`chip est-${t.estado}`}>{ESTADO[t.estado]}</span>}
+            <span class="chip est" data-estado-de={clave} hidden></span>
             {t.prioridad && <span class={`chip prio-${t.prioridad}`}>{t.prioridad.toUpperCase()}</span>}
             {t.etiqueta && <span class="chip">{t.etiqueta.toUpperCase()}</span>}
             {t.cruce && <span class="chip" title="Tema equivalente en otra asignatura">↔ {t.cruce}</span>}
@@ -25,6 +26,14 @@ const ESTADO = { cerrado: 'CERRADO', 'en-curso': 'EN CURSO', 'sin-empezar': '' }
           </span>
           {hay && <span class="ver">LEER →</span>}
         </Tag>
+        <label class="est-edit" hidden>
+          <span class="sr">Estado del tema {t.n}</span>
+          <select data-estado-sel={clave}>
+            <option value="sin-empezar">SIN EMPEZAR</option>
+            <option value="en-curso">EN CURSO</option>
+            <option value="cerrado">CERRADO</option>
+          </select>
+        </label>
       </li>
     );
   })}

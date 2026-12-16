@@ -1,10 +1,21 @@
-// Cloudflare Workers: sirve la web estática de dist/.
-// En Workers Builds: comando de build «npm run build», comando de despliegue «npx wrangler deploy».
+// Cloudflare Workers: web estática de dist/ + Worker de la zona privada (/privado/).
+// Workers Builds: build «npm run build», despliegue «npx wrangler deploy».
 {
   "name": "atlas-pfu",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/privado", "/privado/*"]
+  },
+  // Espacio KV con el estado de los temas y el material privado (Wrangler lo crea en el primer despliegue).
+  "kv_namespaces": [{ "binding": "ATLAS" }],
+  // ACCESS_TEAM: nombre del equipo de Zero Trust (<equipo>.cloudflareaccess.com).
+  // ACCESS_AUD: «Application Audience (AUD) Tag» de la aplicación de Access que protege /privado.
+  "vars": {
+    "ACCESS_TEAM": "",
+    "ACCESS_AUD": ""
   }
 }

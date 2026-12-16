@@ -9,19 +9,18 @@ import { url } from '../lib/url';
 const temas = await temasPublicados();
 const pub = (slug: string) => temas.filter((t) => t.data.asignatura === slug).map((t) => t.data.numero);
 const total = asignaturas.reduce((n, a) => n + a.temas.length, 0);
-const cerrados = asignaturas.flatMap((a) => a.temas).filter((t) => t.estado === 'cerrado').length;
 const [primera, ...resto] = asignaturas.map((a) => a.nombre.split(' '));
 ---
 <Base title="Atlas PFU · Inteligencia Artificial" description="Temas de estudio de la PFU en Inteligencia Artificial: Sistemas Inteligentes, IA e Ingeniería del Conocimiento y Aprendizaje Automático." pie="ATLAS PFU · INTELIGENCIA ARTIFICIAL · ESTUDIO POR MI CUENTA">
 <header>
-  <div class="mast"><span class="dot"></span><span class="label" style="margin:0">— ATLAS · PFU EN INTELIGENCIA ARTIFICIAL</span></div>
+  <div class="mast"><span class="dot"></span><span class="label" style="margin:0">— ATLAS · PFU EN INTELIGENCIA ARTIFICIAL</span><nav class="migas" aria-label="Cuenta"><a href={url('privado/')} data-entrar>ENTRAR</a></nav></div>
   <div class="hero rev atlas-hero">
     <span class="label">· TRES ASIGNATURAS, {total} TEMAS</span>
     <h1>Atlas de <em>Inteligencia Artificial</em></h1>
     <p>Los temas de la PFU reelaborados como apuntes interactivos: teoría por apartados, visualizaciones paso a paso, entrenamientos con solución y un test de 25 preguntas por tema.</p>
     <div class="resumen">
       <div><b>TEMAS CON PÁGINA</b><span>{temas.length}</span></div>
-      <div><b>CERRADOS</b><span>{cerrados}</span></div>
+      <div><b>TEMAS OFICIALES</b><span>{total}</span></div>
       <div><b>POR HACER</b><span>{total - temas.length}</span></div>
     </div>
   </div>

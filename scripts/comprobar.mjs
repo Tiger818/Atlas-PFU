@@ -15,6 +15,7 @@ recorrer('dist');
 
 for (const p of paginas) {
   const html = readFileSync(p, 'utf8');
+  if (/MATERIAL DEL MÁSTER|Material del máster relacionado/i.test(html)) errores.push(`${p}: material privado de UNIR en una página pública`);
   if (/\{\{[^}]*\}\}/.test(html)) errores.push(`${p}: marcador {{…}} sin rellenar`);
   if (/href="\/(?!_astro|favicon)[^"]*[^/"]"/.test(html.replace(/href="[^"]*\.(css|svg|js|png)"/g, ''))) errores.push(`${p}: enlace interno sin barra final`);
   if (/\/tema-\d+\/index\.html$/.test(p)) {
