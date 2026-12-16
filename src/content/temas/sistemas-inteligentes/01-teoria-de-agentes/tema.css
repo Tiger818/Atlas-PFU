@@ -1,0 +1,38 @@
+/* Reglas propias de este tema (no están en el CSS común) */
+/* ===== Robot del pasillo (vista de frente) ===== */
+.agv .tgl{display:inline-flex;flex-wrap:wrap;gap:6px}
+.agv .tgl .btn{min-width:40px;padding:0 10px;font-size:11px}
+.agv .tgl .btn[aria-pressed=true]{background:color-mix(in srgb,var(--m) 16%,var(--surface));color:var(--text);border-color:var(--m)}
+.agv .mv-stage{align-items:flex-start}
+.agv .ag-cell{fill:color-mix(in srgb,var(--text) 4%,var(--surface));stroke:var(--text);stroke-opacity:.3;stroke-width:1.2}
+.agv .ag-cell.vis{fill:color-mix(in srgb,var(--m) 9%,var(--surface));stroke:color-mix(in srgb,var(--m) 50%,transparent)}
+.agv .ag-pos{fill:var(--muted);font:600 13px 'JetBrains Mono',monospace;text-anchor:middle;letter-spacing:.1em}
+.agv .ag-cap{fill:var(--text);font:600 13px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.agv .cu polygon,.agv .cu rect{stroke:var(--co);stroke-width:2;stroke-linejoin:round}
+.agv .cu.pk rect{fill:var(--ct)}
+.agv .cu.nw rect{fill:color-mix(in srgb,var(--m) 34%,var(--cl))}
+.agv .cu.c polygon{fill:color-mix(in srgb,var(--m) 62%,var(--cl));stroke-width:2.6}
+.agv .cu.e polygon{fill:color-mix(in srgb,var(--m) 80%,var(--cl));stroke-width:2.6}
+.agv .ag-gh{fill:none;stroke:var(--m);stroke-width:1.6;stroke-dasharray:5 4}
+.agv .bdg text{font-size:13px}
+.agv .sw.ah{background:color-mix(in srgb,var(--m) 62%,var(--cl));clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0}
+.agv .sw.ap{background:var(--ct)}
+.agv .sw.an{background:color-mix(in srgb,var(--m) 34%,var(--cl))}
+.agv .sw.am{background:color-mix(in srgb,var(--m) 9%,var(--surface));border-color:color-mix(in srgb,var(--m) 50%,transparent)}
+.agv:not(.mem) .ag-lm{display:none}
+.agv .ag-lst{grid-area:lst}
+.agv .ag-lst .label{display:block;margin:0 0 10px}
+.agv .ag-row{display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr) 64px;gap:10px;align-items:center;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:2px;font:400 12.5px 'JetBrains Mono',monospace;color:var(--muted);overflow-wrap:anywhere}
+.agv.mem .ag-row{grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr) 64px}
+.agv .ag-row:last-child{margin-bottom:0}
+.agv .ag-row.hd{border:0;padding:0 10px 2px;font:500 9.5px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+.agv .ag-row.cur{border-color:var(--m);border-left-color:var(--m);background:color-mix(in srgb,var(--m) 10%,transparent);color:var(--text)}
+.agv .ag-row .dl{text-align:right}
+.agv .ag-empty{font-size:14px;color:var(--muted);margin:0}
+.agv .ag-ans{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.agv .ag-ans .btn{height:44px;padding:0 12px}
+.agv .ag-ans .btn.no{filter:brightness(.55) saturate(.5)}
+html[data-theme=paper] .agv .ag-ans .btn.no{filter:grayscale(1) contrast(.5) brightness(1.15)}
+.agv .ag-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
+.agv .ag-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+@media(max-width:780px){.agv .ag-pos,.agv .ag-cap,.agv .bdg text{font-size:17px}.agv .ag-row,.agv.mem .ag-row{grid-template-columns:34px minmax(0,1.2fr) minmax(0,1fr) 46px;font-size:12px}.agv.mem .ag-row .mm{display:none}}

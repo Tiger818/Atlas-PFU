@@ -1,0 +1,25 @@
+---
+asignatura: sistemas-inteligentes
+numero: 1
+titulo: "Teoría de agentes"
+titular: "Teoría <em>de agentes</em>"
+entradilla: "Qué es un agente, qué significa que actúe de forma racional, cómo se describe su tarea con PEAS y cómo se clasifica su entorno, y cómo se programa y se evalúa un agente sencillo en Python antes de darle autonomía."
+ficha:
+  lectura: "≈ 65 min de lectura · más los ejercicios"
+  nivel: "Introductorio"
+  previo: "Ninguno · punto de partida"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 1 - Teoria de agentes.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-dk.js?raw';
+import viz2 from './viz/02-ag.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />
