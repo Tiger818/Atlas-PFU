@@ -1,5 +1,7 @@
 # Atlas PFU · Inteligencia Artificial
 
+Web publicada en https://atlas-pfu.koala019281.workers.dev
+
 Web de estudio con los temas de la PFU en IA (UNIR), hecha con [Astro](https://astro.build) en estética Quiet Press.
 La carcasa (fuentes, CSS, índice desplegable, Papel ↔ Tinta, test interactivo, pie y navegación) está **una sola vez**
 en las plantillas; cada tema aporta solo su contenido.
