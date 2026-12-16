@@ -1,0 +1,10 @@
+// Cloudflare Workers: sirve la web estática de dist/.
+// En Workers Builds: comando de build «npm run build», comando de despliegue «npx wrangler deploy».
+{
+  "name": "atlas-pfu",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

@@ -77,6 +77,13 @@ def main():
     # --- Cuerpo: interior de <main>, sin scripts
     main_html = una(r'<main>(.*?)</main>', s).group(1)
     main_html = re.sub(r'<script[^>]*>.*?</script>', '', main_html, flags=re.S).strip() + '\n'
+    # Temas antiguos marcan el test por id: se añade data-quiz a la sección con las respuestas
+    if 'data-quiz' not in main_html:
+        secs = list(re.finditer(r'<section class="section-block[^"]*"[^>]*>', main_html))
+        for m in reversed(secs):
+            if 'class="ans"' in main_html[m.end():]:
+                main_html = main_html[:m.end() - 1] + ' data-quiz>' + main_html[m.end():]
+                break
 
     os.makedirs(os.path.join(destino, 'viz'), exist_ok=True)
     open(os.path.join(destino, 'cuerpo.html'), 'w', encoding='utf-8').write(main_html)

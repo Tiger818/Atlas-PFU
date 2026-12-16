@@ -44,8 +44,10 @@ python3 scripts/migrar_html.py "Tema 5 - Lenguajes.html" sistemas-inteligentes s
 Separa la portada (frontmatter), el cuerpo (`cuerpo.html`), el CSS propio (`tema.css`) y las visualizaciones
 (`viz/*.js`), y descarta lo que ya pone la plantilla.
 
-## Despliegue
+## CI y despliegue
 
-`.github/workflows/desplegar.yml` construye y publica en GitHub Pages en cada push a `main`
-(Settings → Pages → Source: GitHub Actions). La ruta base (`/atlas-pfu/`) la pone el propio workflow.
-También funciona tal cual en Cloudflare Pages, Netlify o AWS Amplify: comando `npm run build`, carpeta `dist`.
+- **CI (GitHub Actions)**: `.github/workflows/ci.yml` construye la web y ejecuta `npm run comprobar`
+  (cada tema con índice, test de 25 preguntas, al menos 8 apartados y sin marcadores `{{…}}`) en cada push y pull request.
+- **Despliegue (Cloudflare Workers Builds)**: el Worker `atlas-pfu` está conectado al repositorio; cada push a `main`
+  ejecuta `npm run build` y `npx wrangler deploy` (configuración en `wrangler.jsonc`).
+- A mano: `npm run desplegar` (necesita `npx wrangler login`).
