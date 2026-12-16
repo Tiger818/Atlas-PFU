@@ -1,0 +1,13 @@
+---
+import type { Asignatura } from '../../data/asignaturas';
+interface Props { asig: Asignatura; publicados: number[] }
+const { asig, publicados } = Astro.props;
+const total = asig.temas.length;
+const cerrados = asig.temas.filter((t) => t.estado === 'cerrado').length;
+const curso = asig.temas.filter((t) => t.estado === 'en-curso').length;
+const prep = asig.temas.filter((t) => publicados.includes(t.n) && !t.estado).length;
+const pct = (n: number) => `${(100 * n) / total}%`;
+---
+<div class="medidor" role="img" aria-label={`${cerrados} cerrados, ${curso} en curso y ${prep} con material de ${total} temas`}>
+  <i class="m-cerrado" style={`width:${pct(cerrados)}`}></i><i class="m-curso" style={`width:${pct(curso)}`}></i><i class="m-prep" style={`width:${pct(prep)}`}></i>
+</div>

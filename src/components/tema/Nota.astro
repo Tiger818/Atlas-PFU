@@ -1,0 +1,8 @@
+---
+// Recuadros: recordar (callout tip), sintesis, aviso (warn), peligro (danger), nota.
+interface Props { tipo?: 'recordar' | 'sintesis' | 'aviso' | 'peligro' | 'nota'; titulo?: string }
+const { tipo = 'recordar', titulo } = Astro.props;
+const rotulo = titulo ?? { recordar: 'PARA RECORDAR', sintesis: 'SÍNTESIS', aviso: 'ATENCIÓN', peligro: 'CUIDADO', nota: 'NOTA' }[tipo];
+const clase = { recordar: 'callout tip', sintesis: 'sintesis', aviso: 'callout warn', peligro: 'callout danger', nota: 'callout' }[tipo];
+---
+<div class={clase}><span class="label">— {rotulo.toUpperCase()}</span><slot /></div>

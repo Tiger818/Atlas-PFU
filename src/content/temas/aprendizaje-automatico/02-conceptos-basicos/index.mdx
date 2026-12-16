@@ -1,0 +1,25 @@
+---
+asignatura: aprendizaje-automatico
+numero: 2
+titulo: "Conceptos básicos de aprendizaje automático"
+titular: "Aprender <em>a partir de ejemplos</em>"
+entradilla: "Conceptos básicos del aprendizaje automático: qué significa que un programa aprenda, qué tipos de aprendizaje hay según las etiquetas, cómo se habla de modelos e hipótesis, cómo clasifica el algoritmo de los k vecinos, por qué un modelo que lo acierta todo en entrenamiento puede fallar fuera, cómo se elige con validación cruzada y cómo agrupa k-means, todo con Python y scikit-learn."
+ficha:
+  lectura: "≈ 65 min de lectura · más la práctica en Python"
+  nivel: "Introductorio · práctico"
+  previo: "Tema 1 · KDD y Python"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 2 - Conceptos basicos de aprendizaje automatico (v2).html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-dk.js?raw';
+import viz2 from './viz/02-kn.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />

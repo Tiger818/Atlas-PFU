@@ -1,0 +1,30 @@
+---
+// Lista de temas de una asignatura con prioridad, etiqueta y estado. Enlaza los que ya tienen página.
+import type { Asignatura } from '../../data/asignaturas';
+import { nn, rutaTema } from '../../data/asignaturas';
+import { url } from '../../lib/url';
+interface Props { asig: Asignatura; publicados: number[] }
+const { asig, publicados } = Astro.props;
+const ESTADO = { cerrado: 'CERRADO', 'en-curso': 'EN CURSO', 'sin-empezar': '' } as const;
+---
+<ol class="temas">
+  {asig.temas.map((t) => {
+    const hay = publicados.includes(t.n);
+    const Tag = hay ? 'a' : 'div';
+    return (
+      <li class={hay ? '' : 'sin'}>
+        <Tag class="fila" href={hay ? url(rutaTema(asig.slug, t.n)) : undefined}>
+          <span class="num">T{nn(t.n)}</span>
+          <span class="tit">{t.titulo}</span>
+          <span class="tags">
+            {t.estado && ESTADO[t.estado] && <span class={`chip est-${t.estado}`}>{ESTADO[t.estado]}</span>}
+            {t.prioridad && <span class={`chip prio-${t.prioridad}`}>{t.prioridad.toUpperCase()}</span>}
+            {t.etiqueta && <span class="chip">{t.etiqueta.toUpperCase()}</span>}
+            {t.cruce && <span class="chip" title="Tema equivalente en otra asignatura">↔ {t.cruce}</span>}
+            {hay ? <span class="ver">LEER →</span> : <span class="chip">SIN PÁGINA</span>}
+          </span>
+        </Tag>
+      </li>
+    );
+  })}
+</ol>

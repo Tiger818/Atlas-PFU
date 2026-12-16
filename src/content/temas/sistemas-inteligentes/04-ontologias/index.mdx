@@ -1,0 +1,25 @@
+---
+asignatura: sistemas-inteligentes
+numero: 4
+titulo: "Ontologías"
+titular: "<em>Ontologías</em>"
+entradilla: "Qué es una ontología, de qué piezas se compone, qué puede deducir una máquina a partir de sus axiomas y cómo se construye y se evalúa una con método."
+ficha:
+  lectura: "≈ 2 h 30 min de estudio"
+  nivel: "Intermedio"
+  previo: "Tema 3 · datos y conocimiento"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 4 - Ontologias (v4 Mono).html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-dk.js?raw';
+import viz2 from './viz/02-rm.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />

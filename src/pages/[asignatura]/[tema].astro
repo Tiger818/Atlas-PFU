@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import Tema from '../../layouts/Tema.astro';
+import { nn } from '../../data/asignaturas';
+import { temasPublicados } from '../../lib/temas';
+
+export async function getStaticPaths() {
+  const temas = await temasPublicados();
+  return temas.map((t) => {
+    const hermanos = temas.filter((h) => h.data.asignatura === t.data.asignatura);
+    const i = hermanos.indexOf(t);
+    const ref = (h?: typeof t) => h && { numero: h.data.numero, titulo: h.data.titulo };
+    return {
+      params: { asignatura: t.data.asignatura, tema: `tema-${nn(t.data.numero)}` },
+      props: { entrada: t, anterior: ref(hermanos[i - 1]), siguiente: ref(hermanos[i + 1]) },
+    };
+  });
+}
+const { entrada, anterior, siguiente } = Astro.props;
+const { Content } = await render(entrada);
+---
+<Tema data={entrada.data} anterior={anterior} siguiente={siguiente}>
+  <Content />
+</Tema>

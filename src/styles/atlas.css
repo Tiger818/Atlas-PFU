@@ -1,0 +1,68 @@
+/* ===== Atlas: piezas propias de la web (portada, migas, navegación entre temas) ===== */
+/* Mismo vocabulario Quiet Press: papel cálido, mono para rótulos, un acento por bloque. */
+
+.mast{flex-wrap:wrap}
+.migas{margin-left:14px;padding-left:14px;border-left:1px dashed var(--border-strong);display:flex;gap:8px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--faint)}
+.migas a{color:var(--muted);text-decoration:none;border-bottom:1px dashed var(--border-strong)}
+.migas a:hover{color:var(--text);border-color:var(--a1)}
+
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 0}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--border-strong);border-radius:2px;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--muted);background:var(--surface)}
+.chip.prio-alta{color:var(--a5);border-color:color-mix(in srgb,var(--a5) 55%,var(--border-strong))}
+.chip.prio-media{color:var(--a4);border-color:color-mix(in srgb,var(--a4) 55%,var(--border-strong))}
+.chip.prio-baja{color:var(--faint)}
+.chip.est-cerrado{color:var(--a2);border-color:color-mix(in srgb,var(--a2) 55%,var(--border-strong))}
+.chip.est-en-curso{color:var(--a1);border-color:color-mix(in srgb,var(--a1) 55%,var(--border-strong))}
+
+.tema-nav{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:72px 0 0}
+.tema-nav a{display:block;min-width:0;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--border-strong);border-radius:2px;color:var(--text);text-decoration:none}
+.tema-nav a:hover{border-top-color:var(--a1)}
+.tema-nav b{display:block;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--faint);margin-bottom:6px}
+.tema-nav span{font-family:Fraunces,serif;font-size:18px;line-height:1.3}
+.tema-nav .next{text-align:right}
+@media(max-width:600px){.tema-nav{grid-template-columns:1fr}.tema-nav .next{text-align:left}}
+
+/* Portada y asignaturas */
+.atlas-hero h1 em{font-style:italic}
+.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:36px 0 8px;border-top:1px dashed var(--border-strong);border-bottom:1px dashed var(--border-strong)}
+.resumen div{padding:12px 14px;border-right:1px dashed var(--border)}
+.resumen div:last-child{border-right:0}
+.resumen b{display:block;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--faint)}
+.resumen span{font-family:Fraunces,serif;font-size:28px}
+
+.asig{margin:64px 0 0}
+.asig-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.asig-head h2{font-family:Fraunces,serif;font-weight:700;font-variation-settings:'SOFT' 20,'opsz' 72;font-size:clamp(26px,4.6vw,38px);line-height:1.12;margin:0 0 6px}
+.asig-head h2 a{color:inherit;text-decoration:none}
+.asig-head h2 a:hover em{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.asig-head h2 em{font-style:italic;font-weight:300;color:var(--c)}
+.asig-meta{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+.medidor{height:4px;background:var(--surface-2);border-radius:2px;margin:12px 0 18px;overflow:hidden;display:flex}
+.medidor i{display:block;height:100%}
+.medidor .m-cerrado{background:var(--a2)}
+.medidor .m-curso{background:var(--a1)}
+.medidor .m-prep{background:color-mix(in srgb,var(--c) 55%,transparent)}
+
+.temas{list-style:none;margin:0;padding:0;border-top:1px dashed var(--border-strong)}
+.temas li{border-bottom:1px dashed var(--border)}
+.temas .fila{display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:center;padding:12px 4px;color:var(--text);text-decoration:none;min-width:0}
+.temas a.fila:hover{background:color-mix(in srgb,var(--c) 7%,transparent)}
+.temas .num{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--c)}
+.temas .tit{min-width:0;overflow-wrap:anywhere}
+.temas .sin .tit,.temas .sin .num{color:var(--faint)}
+.temas .tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.temas .tags .chip{height:22px;font-size:9.5px;padding:0 8px}
+.temas .ver{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--c);white-space:nowrap;display:inline-flex;align-items:center;height:22px}
+@media(max-width:600px){.temas .fila{grid-template-columns:36px 1fr}.temas .tags{grid-column:2;justify-content:flex-start}}
+
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;margin:24px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+
+/* Acento por atributo fuera de las secciones (portada, tarjetas sueltas) */
+[data-c="1"]{--c:var(--a1)}[data-c="2"]{--c:var(--a2)}[data-c="3"]{--c:var(--a3)}
+[data-c="4"]{--c:var(--a4)}[data-c="5"]{--c:var(--a5)}[data-c="6"]{--c:var(--a6)}
+
+/* Listas Markdown dentro de <Card> en los temas MDX: mismo aspecto que .objs */
+.card > ul:not([class]){list-style:none;padding:0;margin:0}
+.card > ul:not([class]) li{padding:9px 0 9px 28px;border-bottom:1px dashed var(--border);position:relative;overflow-wrap:anywhere}
+.card > ul:not([class]) li::before{content:'▸';position:absolute;left:4px;color:var(--c)}

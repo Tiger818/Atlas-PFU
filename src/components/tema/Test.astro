@@ -1,0 +1,10 @@
+---
+// Test interactivo: 25 preguntas desde un JSON (formato de preguntas.json de los generadores).
+// [{ q, options: [4], answer: 'A'..'D', explanation, level? }]
+interface Pregunta { q: string; options: string[]; answer: string; explanation: string }
+interface Props { preguntas: Pregunta[] }
+const { preguntas } = Astro.props;
+---
+{preguntas.map((p, i) => (
+  <details><summary>{i + 1}. {p.q}</summary><ol type="A">{p.options.map((o) => <li>{o}</li>)}</ol><span class="exp">{p.explanation}</span><span class="ans">— RESPUESTA: {p.answer}</span></details>
+))}

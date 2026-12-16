@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListaTemas from '../../components/atlas/ListaTemas.astro';
+import Medidor from '../../components/atlas/Medidor.astro';
+import { asignaturas, type Asignatura } from '../../data/asignaturas';
+import { temasPublicados } from '../../lib/temas';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return asignaturas.map((asig) => ({ params: { asignatura: asig.slug }, props: { asig } }));
+}
+const { asig } = Astro.props as { asig: Asignatura };
+const publicados = (await temasPublicados(asig.slug)).map((t) => t.data.numero);
+const n = asignaturas.indexOf(asig) + 1;
+---
+<Base title={`${asig.nombre} · Atlas PFU`} pie={`${asig.nombre.toUpperCase()} · ATLAS PFU · INTELIGENCIA ARTIFICIAL`}>
+<header>
+  <div class="mast">
+    <span class="dot"></span><span class="label" style="margin:0">— ASIGNATURA {n} · {asig.corto}</span>
+    <nav class="migas" aria-label="Ruta"><a href={url()}>ATLAS</a></nav>
+  </div>
+  <div class="hero rev" data-c={asig.c}>
+    <span class="label">· {asig.periodo.toUpperCase()}</span>
+    <h1 set:html={asig.nombre.replace(/^(.*?)(\S+(?: y \S+)?)$/, '$1<em>$2</em>')} />
+    <p>{asig.temas.length} temas oficiales. {publicados.length} ya tienen su página de estudio.</p>
+  </div>
+</header>
+<main>
+  <section class="asig" data-c={asig.c} style="margin-top:0">
+    <Medidor asig={asig} publicados={publicados} />
+    <ListaTemas asig={asig} publicados={publicados} />
+  </section>
+</main>
+</Base>

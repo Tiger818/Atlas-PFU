@@ -1,0 +1,13 @@
+---
+// Apartado numerado: «— §NN · NOMBRE», título con final en cursiva y entradilla.
+// Con quiz, la sección es el test interactivo (sin revelado al hacer scroll).
+interface Props { n: number | string; nombre: string; c?: number; titulo: string; enfasis?: string; lede?: string; quiz?: boolean; id?: string }
+const { n, nombre, c = 1, titulo, enfasis, lede, quiz = false, id } = Astro.props;
+const num = typeof n === 'number' ? String(n).padStart(2, '0') : n;
+---
+<section class={quiz ? 'section-block' : 'section-block rev'} data-c={c} data-quiz={quiz ? '' : undefined} id={id ?? (quiz ? 'sec-test' : `sec-${typeof n === 'number' ? n : n}`)}>
+  <span class="label">— §{num} · {nombre.toUpperCase()}</span>
+  <h2 class="section-title">{titulo}{enfasis && <> <em>{enfasis}</em></>}</h2>
+  {lede && <p class="lede">{lede}</p>}
+  <slot />
+</section>

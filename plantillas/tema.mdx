@@ -1,0 +1,87 @@
+---
+# Copia esta carpeta a src/content/temas/<asignatura>/<NN-slug>/index.mdx y rellena.
+asignatura: sistemas-inteligentes   # sistemas-inteligentes | ia-ingenieria-conocimiento | aprendizaje-automatico
+numero: 5
+titulo: "Lenguajes para ontologías"
+titular: "Lenguajes <em>para ontologías</em>"
+entradilla: "Una frase que diga de qué trata el tema y qué podrás hacer al terminarlo."
+ficha:
+  lectura: "≈ 2 h 30 min de estudio"
+  nivel: "Intermedio"
+  previo: "Tema 4 · ontologías"
+  edicion: "Enero 2027 · visualizaciones Mono con formas"
+borrador: true   # quítalo para que aparezca en la web
+---
+import Seccion from '../../../../components/tema/Seccion.astro';
+import Card from '../../../../components/tema/Card.astro';
+import Comprueba from '../../../../components/tema/Comprueba.astro';
+import P from '../../../../components/tema/P.astro';
+import Nota from '../../../../components/tema/Nota.astro';
+import Cap from '../../../../components/tema/Cap.astro';
+import Codigo from '../../../../components/tema/Codigo.astro';
+import Referencias from '../../../../components/tema/Referencias.astro';
+import Recurso from '../../../../components/tema/Recurso.astro';
+import Entrenamiento from '../../../../components/tema/Entrenamiento.astro';
+import Test from '../../../../components/tema/Test.astro';
+import preguntas from './preguntas.json';
+import ejemplo from './py/ejemplo.py?raw';
+import ejemploSalida from './py/ejemplo.out?raw';
+
+<Seccion n={1} nombre="Introducción" c={1} titulo="Un título con gancho," enfasis="y su final en cursiva" lede="La entradilla del apartado.">
+
+### Por qué empezar por aquí
+
+Texto en **Markdown** normal. Los `###` salen como subapartados (h3.sub) y las tablas se envuelven solas.
+
+<Card label="Objetivos" c={1}>
+- Distinguir…
+- Escribir…
+</Card>
+
+</Seccion>
+
+<Seccion n={2} nombre="RDF" c={6} titulo="Tripletas:" enfasis="sujeto, predicado y objeto">
+
+### Definición
+
+| Sujeto | Predicado | Objeto |
+|---|---|---|
+| C-17 | estaEn | ZonaB |
+
+<Cap>TABLA 1 · UNA TRIPLETA DEL ALMACÉN · ELABORACIÓN PROPIA</Cap>
+
+<Codigo titulo="Tripletas con rdflib" codigo={ejemplo} salida={ejemploSalida} />
+
+<Comprueba>
+  <P q="¿Pregunta para responder antes de abrir?">La respuesta.</P>
+</Comprueba>
+
+<Nota tipo="recordar">Una frase memorable.</Nota>
+
+</Seccion>
+
+<Seccion n={8} nombre="Referencias" c={6} titulo="Referencias" enfasis="bibliográficas" lede="Obras citadas en el tema, en formato APA.">
+  <Referencias refs={[
+    'Gruber, T. R. (1993). A translation approach to portable ontology specifications. <em>Knowledge Acquisition, 5</em>(2), 199–220. https://doi.org/10.1006/knac.1993.1008',
+  ]} />
+</Seccion>
+
+<Seccion n={9} nombre="A fondo" c={3} titulo="Para" enfasis="seguir profundizando">
+<div class="grid">
+  <Recurso tipo="Documentación oficial" enlace="https://www.w3.org/TR/rdf11-primer/" rotulo="W3C · RDF 1.1 Primer" c={3}>
+    **W3C (2014). *RDF 1.1 Primer*.** Qué aporta el recurso.
+  </Recurso>
+</div>
+</Seccion>
+
+<Seccion n={10} nombre="Entrenamientos" c={2} titulo="Cinco ejercicios" enfasis="en progresión">
+  <Entrenamiento n={1} titulo="Primer ejercicio">
+    El enunciado.
+    <Fragment slot="pista">Cómo pensarlo, sin dar la respuesta.</Fragment>
+    <Fragment slot="solucion">La solución explicada.</Fragment>
+  </Entrenamiento>
+</Seccion>
+
+<Seccion n="11" nombre="Test" c={5} titulo="Comprueba" enfasis="lo aprendido" lede="25 preguntas, una a una. Tras cada respuesta verás la explicación." quiz>
+  <Test preguntas={preguntas} />
+</Seccion>

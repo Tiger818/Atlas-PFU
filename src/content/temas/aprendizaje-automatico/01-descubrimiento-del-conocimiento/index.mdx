@@ -1,0 +1,24 @@
+---
+asignatura: aprendizaje-automatico
+numero: 1
+titulo: "Introducción a los procesos de descubrimiento del conocimiento"
+titular: "Descubrir conocimiento <em>en los datos</em>"
+entradilla: "Introducción a los procesos de descubrimiento del conocimiento: qué es el KDD, cómo se organiza un proyecto con CRISP-DM, qué tareas resuelve la minería de datos, por qué la preparación de los datos lo decide casi todo y cómo se da el primer paso con pandas y scikit-learn."
+ficha:
+  lectura: "≈ 80 min de lectura · más la práctica en Python"
+  nivel: "Introductorio · práctico"
+  previo: "Python básico · SI tema 3"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 1 - Introduccion a los procesos de descubrimiento del conocimiento (v2).html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import viz1 from './viz/01-dk.js?raw';
+import viz2 from './viz/02-rm.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />

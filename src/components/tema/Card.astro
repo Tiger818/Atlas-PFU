@@ -1,0 +1,6 @@
+---
+// Tarjeta con rótulo (objetivos, glosario, ejemplos). lista=true da la viñeta de objetivos.
+interface Props { label: string; c?: number }
+const { label, c = 1 } = Astro.props;
+---
+<div class="card" data-c={c}><span class="label">— {label.toUpperCase()}</span><slot /></div>

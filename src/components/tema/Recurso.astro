@@ -1,0 +1,6 @@
+---
+// Tarjeta de «A fondo»: tipo de recurso, texto y enlace verificado.
+interface Props { tipo: string; enlace: string; rotulo: string; c?: number }
+const { tipo, enlace, rotulo, c = 1 } = Astro.props;
+---
+<div class="card" data-c={c}><span class="label">— {tipo.toUpperCase()}</span><slot /><a href={enlace} target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">{rotulo.toUpperCase()} ↗</a></div>

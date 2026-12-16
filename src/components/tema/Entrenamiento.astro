@@ -1,0 +1,11 @@
+---
+// Ejercicio con «Cómo pensarlo» y «Solución» plegables.
+// Uso: <Entrenamiento n={1} titulo="…">Enunciado <Fragment slot="pista">…</Fragment><Fragment slot="solucion">…</Fragment></Entrenamiento>
+interface Props { n: number; titulo: string; c?: number }
+const { n, titulo, c = ((n - 1) % 6) + 1 } = Astro.props;
+---
+<div class="card" data-c={c}><span class="label">— ENTRENAMIENTO {n} · {titulo.toUpperCase()}</span>
+<p><strong>Enunciado.</strong></p><slot />
+<details><summary>Cómo pensarlo</summary><slot name="pista" /></details>
+<details><summary>Solución</summary><slot name="solucion" /></details>
+</div>

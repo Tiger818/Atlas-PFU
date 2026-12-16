@@ -1,0 +1,6 @@
+---
+// Inserta el script de una visualización Mono tal cual (importado con ?raw).
+interface Props { codigo: string }
+const { codigo } = Astro.props;
+---
+<script is:inline set:html={codigo} />

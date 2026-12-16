@@ -1,0 +1,25 @@
+---
+asignatura: sistemas-inteligentes
+numero: 2
+titulo: "Tema 2"
+titular: "Arquitecturas <em>de agentes</em>"
+entradilla: "Cómo se organiza un agente por dentro: qué módulos lo componen, qué guarda y cómo decide entre pensar con detenimiento o reaccionar con rapidez."
+ficha:
+  lectura: "≈ 45 min"
+  nivel: "Intermedio"
+  previo: "Tema 1 · agentes"
+  edicion: "Prototipo · visualización Mono con formas"
+origen: "tema-2-arquitecturas-de-agentes-mono.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-sec-10.js?raw';
+import viz2 from './viz/02-hv.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />

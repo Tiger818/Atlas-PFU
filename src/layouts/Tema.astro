@@ -1,0 +1,75 @@
+---
+// Plantilla de un tema: portada desde el frontmatter, índice desplegable,
+// test interactivo y navegación entre temas. El contenido llega por <slot />.
+import Base from './Base.astro';
+import { porSlug, nn, rutaTema } from '../data/asignaturas';
+import { url } from '../lib/url';
+
+interface Props {
+  data: {
+    asignatura: string; numero: number; titulo: string; titular: string; entradilla: string;
+    ficha: { lectura?: string; nivel?: string; previo?: string; edicion?: string };
+  };
+  anterior?: { numero: number; titulo: string };
+  siguiente?: { numero: number; titulo: string };
+}
+const { data, anterior, siguiente } = Astro.props;
+const asig = porSlug(data.asignatura);
+const cat = asig.temas.find((t) => t.n === data.numero);
+const fichas = [
+  ['LECTURA', data.ficha.lectura], ['NIVEL', data.ficha.nivel],
+  ['PREVIO', data.ficha.previo], ['EDICIÓN', data.ficha.edicion],
+].filter(([, v]) => v);
+---
+<Base
+  title={`Tema ${data.numero}. ${data.titulo} · ${asig.nombre}`}
+  description={data.entradilla}
+  pie={`TEMA ${nn(data.numero)} · ${data.titulo.toUpperCase()} · ${asig.nombre.toUpperCase()} · PFU EN IA`}
+>
+<header>
+  <div class="mast">
+    <span class="dot"></span>
+    <span class="label" style="margin:0">— {asig.nombre.toUpperCase()} · TEMA {nn(data.numero)}</span>
+    <nav class="migas" aria-label="Ruta">
+      <a href={url()}>ATLAS</a><span>/</span><a href={url(`${asig.slug}/`)}>{asig.corto}</a>
+    </nav>
+  </div>
+  <div class="hero rev">
+    <span class="label">· PFU EN INTELIGENCIA ARTIFICIAL</span>
+    <h1 set:html={data.titular} />
+    <p>{data.entradilla}</p>
+    {cat && (cat.etiqueta || cat.prioridad) && (
+      <div class="chips">
+        {cat.prioridad && <span class={`chip prio-${cat.prioridad}`}>PRIORIDAD {cat.prioridad.toUpperCase()}</span>}
+        {cat.etiqueta && <span class="chip">{cat.etiqueta.toUpperCase()}</span>}
+        {cat.cruce && <span class="chip">↔ {cat.cruce}</span>}
+      </div>
+    )}
+    <div class="ficha">
+      {fichas.map(([k, v]) => <div><b>{k}</b><span>{v}</span></div>)}
+    </div>
+  </div>
+</header>
+
+<main>
+<slot />
+
+<nav class="tema-nav" aria-label="Otros temas">
+  {anterior
+    ? <a class="prev" href={url(rutaTema(asig.slug, anterior.numero))}><b>← TEMA {nn(anterior.numero)}</b><span>{anterior.titulo}</span></a>
+    : <a class="prev" href={url(`${asig.slug}/`)}><b>← ASIGNATURA</b><span>{asig.nombre}</span></a>}
+  {siguiente
+    ? <a class="next" href={url(rutaTema(asig.slug, siguiente.numero))}><b>TEMA {nn(siguiente.numero)} →</b><span>{siguiente.titulo}</span></a>
+    : <a class="next" href={url()}><b>ATLAS →</b><span>Todas las asignaturas</span></a>}
+</nav>
+</main>
+
+<button class="toc-btn" id="toc-btn" aria-expanded="false" aria-controls="toc" title="Índice (tecla I)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg><span class="t">ÍNDICE</span><span class="n" id="toc-n"></span></button>
+<div class="toc-scrim" id="toc-scrim"></div>
+<nav class="toc" id="toc" aria-label="Índice del tema" aria-hidden="true"><div class="toc-head"><span>ÍNDICE DEL TEMA</span><button class="toc-x" id="toc-x" aria-label="Cerrar índice"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div><ol id="toc-list"></ol><div class="toc-foot">ESC O CLIC FUERA CIERRA · I ABRE</div></nav>
+
+<script>
+  import '../scripts/test.js';
+  import '../scripts/indice.js';
+</script>
+</Base>

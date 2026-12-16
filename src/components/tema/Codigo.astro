@@ -1,0 +1,10 @@
+---
+// Bloque de código con su salida. El código debe estar ejecutado: la salida se copia tal cual.
+// Uso: <Codigo titulo="K vecinos" codigo={`print(1)`} salida={`1`} />  (o importa un .py con ?raw)
+import { resaltarPython, esc } from '../../lib/python';
+interface Props { titulo: string; codigo: string; lenguaje?: string; salida?: string }
+const { titulo, codigo, lenguaje = 'PYTHON', salida } = Astro.props;
+const html = lenguaje.toUpperCase() === 'PYTHON' ? resaltarPython(codigo.trimEnd()) : esc(codigo.trimEnd());
+---
+<div class="code-block"><div class="code-head"><span>— {titulo.toUpperCase()}</span><span>{lenguaje.toUpperCase()}</span></div><pre set:html={html} /></div>
+{salida && <div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>{salida.trimEnd()}</pre></div>}

@@ -1,0 +1,8 @@
+---
+// Referencias APA plegables («Ver las N referencias en formato APA»). Admiten <em> y enlaces.
+interface Props { refs: string[] }
+const refs = [...Astro.props.refs].sort((a, b) => a.localeCompare(b, 'es'));
+---
+<details class="refs"><summary>{refs.length === 1 ? "Ver la referencia en formato APA" : `Ver las ${refs.length} referencias en formato APA`}</summary>
+<ul class="objs">{refs.map((r) => <li set:html={r} />)}</ul>
+</details>
