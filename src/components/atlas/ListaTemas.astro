@@ -21,8 +21,9 @@ const ESTADO = { cerrado: 'CERRADO', 'en-curso': 'EN CURSO', 'sin-empezar': '' }
             {t.prioridad && <span class={`chip prio-${t.prioridad}`}>{t.prioridad.toUpperCase()}</span>}
             {t.etiqueta && <span class="chip">{t.etiqueta.toUpperCase()}</span>}
             {t.cruce && <span class="chip" title="Tema equivalente en otra asignatura">↔ {t.cruce}</span>}
-            {hay ? <span class="ver">LEER →</span> : <span class="chip">SIN PÁGINA</span>}
+            {!hay && <span class="chip">SIN PÁGINA</span>}
           </span>
+          {hay && <span class="ver">LEER →</span>}
         </Tag>
       </li>
     );

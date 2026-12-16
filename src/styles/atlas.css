@@ -45,15 +45,15 @@
 
 .temas{list-style:none;margin:0;padding:0;border-top:1px dashed var(--border-strong)}
 .temas li{border-bottom:1px dashed var(--border)}
-.temas .fila{display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:center;padding:12px 4px;color:var(--text);text-decoration:none;min-width:0}
+.temas .fila{display:grid;grid-template-columns:44px 1fr auto;grid-template-areas:'num tit ver' '. tags tags';gap:8px 14px;align-items:center;padding:12px 4px;color:var(--text);text-decoration:none;min-width:0}
 .temas a.fila:hover{background:color-mix(in srgb,var(--c) 7%,transparent)}
-.temas .num{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--c)}
-.temas .tit{min-width:0;overflow-wrap:anywhere}
+.temas .num{grid-area:num;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--c)}
+.temas .tit{grid-area:tit;min-width:0;overflow-wrap:anywhere}
 .temas .sin .tit,.temas .sin .num{color:var(--faint)}
-.temas .tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.temas .tags{grid-area:tags;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}
 .temas .tags .chip{height:22px;font-size:9.5px;padding:0 8px}
-.temas .ver{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--c);white-space:nowrap;display:inline-flex;align-items:center;height:22px}
-@media(max-width:600px){.temas .fila{grid-template-columns:36px 1fr}.temas .tags{grid-column:2;justify-content:flex-start}}
+.temas .ver{grid-area:ver;justify-self:end;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--c);white-space:nowrap;display:inline-flex;align-items:center;height:22px}
+@media(max-width:600px){.temas .fila{grid-template-columns:36px 1fr auto}}
 
 .leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;margin:24px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
 .leyenda span{display:inline-flex;align-items:center;gap:6px}
