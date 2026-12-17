@@ -45,3 +45,28 @@ html[data-theme=paper] .knv .kn-ans .btn.no{filter:grayscale(1) contrast(.5) bri
 .knv .kn-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
 .knv .kn-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
 @media(max-width:780px){.knv .kn-ax{font-size:16px}.knv .kn-cap{font-size:16px}.knv .bdg text{font-size:16px}.knv .kn-qt{font-size:15px}}
+/* v5: espectro del etiquetado */
+.dk .spt{fill:var(--cx);font:600 13.5px 'JetBrains Mono',monospace;letter-spacing:.04em;pointer-events:none}
+.dk .sps{fill:var(--cx);font:400 12.5px 'JetBrains Mono',monospace;pointer-events:none}
+.dk .spd{fill:var(--cx);font:600 12.5px 'JetBrains Mono',monospace;pointer-events:none}
+.dk .sq{fill:none;stroke:var(--cx);stroke-width:1.4}
+.dk .sq.on{fill:var(--cx)}
+.dk .tk{stroke:var(--faint);stroke-width:1.5}
+.dk .axl line{stroke:var(--faint);stroke-width:1.5}
+.dk .axl polygon{fill:var(--faint)}
+.dk .sph text{fill:var(--muted);font:500 12.5px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.dk .spk text{fill:var(--muted);font:400 12.5px 'JetBrains Mono',monospace}
+.dk .spk .sk{fill:none;stroke:var(--muted);stroke-width:1.4}
+.dk .spk .sk.on{fill:var(--muted)}
+.dk .spk .rfz{fill:none;stroke:var(--border-strong);stroke-width:1.2;stroke-dasharray:5 4}
+.dk .spk .r1{fill:var(--text);font-weight:600}
+.dk .spb .b1{fill:var(--m);font:600 13.5px 'JetBrains Mono',monospace;letter-spacing:.16em}
+.dk .spb .b2{fill:var(--muted);font:400 12.5px 'JetBrains Mono',monospace}
+.dk .spb .ra{text-anchor:end}
+.dk svg.hz .bdg text{font-size:13px}
+.dk svg.vt{max-width:420px}
+.dk svg.vt .bdg text{font-size:15px}
+.dk svg.vt .spt{font-size:16px}
+.dk svg.vt .sps,.dk svg.vt .spk text,.dk svg.vt .spd{font-size:14px}
+.dk svg.vt .sph text{font-size:13.5px;letter-spacing:.04em}
+.dk svg.vt .spb .b1{font-size:16px}
