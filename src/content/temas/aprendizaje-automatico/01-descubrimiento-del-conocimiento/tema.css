@@ -1,0 +1,9 @@
+/* Reglas propias de este tema (no están en el CSS común) */
+.dk .stl text{text-anchor:end;pointer-events:none}
+.dk .stl .s1{fill:var(--text);font:600 13px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.dk .stl .s2{fill:var(--muted);font:400 11px 'JetBrains Mono',monospace;letter-spacing:.02em}
+.dk .cu.sd{pointer-events:none}
+.dk .bkd{stroke-dasharray:7 6}
+.dk .endb text{text-anchor:start}
+.dk .sw.a.dsh{background:repeating-linear-gradient(90deg,var(--m) 0 5px,transparent 5px 8px);border:0}
+@media(max-width:780px){.dk .stl .s1{font-size:18.5px;letter-spacing:.02em}}
