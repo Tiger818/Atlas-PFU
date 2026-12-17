@@ -36,3 +36,20 @@ html[data-theme=paper] .agv .ag-ans .btn.no{filter:grayscale(1) contrast(.5) bri
 .agv .ag-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
 .agv .ag-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
 @media(max-width:780px){.agv .ag-pos,.agv .ag-cap,.agv .bdg text{font-size:17px}.agv .ag-row,.agv.mem .ag-row{grid-template-columns:34px minmax(0,1.2fr) minmax(0,1fr) 46px;font-size:12px}.agv.mem .ag-row .mm{display:none}}
+/* v3: escalera acumulativa */
+.dk .bkt{fill:var(--cx);font:400 12.5px 'JetBrains Mono',monospace;pointer-events:none}
+.dk .bkt.nw{font-weight:600}
+.dk .cpt{fill:var(--text);font:600 13px 'JetBrains Mono',monospace;letter-spacing:.06em;pointer-events:none}
+.dk .cpn{fill:var(--muted);font:600 14px 'JetBrains Mono',monospace;pointer-events:none}
+.dk .gl{stroke:var(--border-strong);stroke-width:1.5}
+.dk .sph text{fill:var(--muted);font:500 12.5px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.dk .spb .b1{fill:var(--m);font:600 13.5px 'JetBrains Mono',monospace;letter-spacing:.16em}
+.dk .spb .b2{fill:var(--muted);font:400 12.5px 'JetBrains Mono',monospace}
+.dk .spb .ra{text-anchor:end}
+.dk svg.hz .bdg text{font-size:13px}
+.dk svg.nr .bdg text{font-size:15px}
+.dk svg.nr .bkt{font-size:13px}
+.dk svg.nr .cpt{font-size:13px;letter-spacing:.02em}
+.dk svg.nr .sph text{font-size:13.5px;letter-spacing:.04em}
+.dk svg.nr .spb .b1{font-size:16px}
+.mv .sw.h{background:var(--cl)}
