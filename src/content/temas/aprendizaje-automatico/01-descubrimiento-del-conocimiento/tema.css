@@ -6,4 +6,15 @@
 .dk .bkd{stroke-dasharray:7 6}
 .dk .endb text{text-anchor:start}
 .dk .sw.a.dsh{background:repeating-linear-gradient(90deg,var(--m) 0 5px,transparent 5px 8px);border:0}
-@media(max-width:780px){.dk .stl .s1{font-size:18.5px;letter-spacing:.02em}}
+@media(max-width:780px){.dk .stl .s1{font-size:18.5px;letter-spacing:.02em}.dk .bdg text{font-size:17.5px}}
+.dk .lstw{grid-area:lst;position:relative;min-width:0}
+.dk .lstw .lst{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}
+.dk .lstw .lst::-webkit-scrollbar{display:none}
+.dk .lstw .lvc{flex:0 0 calc((100% - 30px)/4);min-width:188px;scroll-snap-align:start}
+.dk .lsa{position:absolute;top:0;bottom:0;width:48px;height:auto;min-width:0;padding:0;display:grid;place-items:center;border:0;border-radius:2px;color:var(--text);opacity:0;pointer-events:none;transition:opacity .2s}
+.dk .lsa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dk .lsa.prv{left:0;background:linear-gradient(to right,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) 70%,transparent)}
+.dk .lsa.nxt{right:0;background:linear-gradient(to left,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) 70%,transparent)}
+.dk .lsa.on{opacity:1;pointer-events:auto}
+.dk .lsa:hover svg{stroke:var(--m)}
+@media (prefers-reduced-motion:reduce){.dk .lstw .lst{scroll-behavior:auto}.dk .lsa{transition:none}}
