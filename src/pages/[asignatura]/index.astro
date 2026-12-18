@@ -22,7 +22,7 @@ const n = asignaturas.indexOf(asig) + 1;
   <div class="hero rev" data-c={asig.c}>
     <span class="label">· {asig.periodo.toUpperCase()}</span>
     <h1 set:html={asig.nombre.replace(/^(.*?)(\S+(?: y \S+)?)$/, '$1<em>$2</em>')} />
-    <p>{asig.temas.length} temas oficiales. {publicados.length} ya tienen su página de estudio.</p>
+    <p>{asig.temas.length} temas oficiales. {publicados.length === 1 ? '1 ya tiene su página de estudio.' : `${publicados.length} ya tienen su página de estudio.`}</p>
   </div>
 </header>
 <main>

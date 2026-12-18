@@ -1,0 +1,25 @@
+---
+asignatura: ia-ingenieria-conocimiento
+numero: 1
+titulo: "Introducción a la Inteligencia Artificial y a la Ingeniería del Conocimiento"
+titular: "Qué es la IA y <em>cómo aprende lo que sabemos</em>"
+entradilla: "Introducción a la asignatura: qué es la inteligencia artificial y cómo se define, su historia de avances e inviernos, cómo la ingeniería del conocimiento lleva a un programa lo que sabe un experto, los paradigmas simbólico y conexionista, lo que la IA hace hoy y la ética y la regulación europea que la acompañan."
+ficha:
+  lectura: "≈ 65 min de lectura · más los ejercicios"
+  nivel: "Introductorio · conceptual"
+  previo: "Sistemas Inteligentes · temas 1 y 3"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 1 - Introduccion a la IA y a la Ingenieria del Conocimiento.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-cq.js?raw';
+import viz2 from './viz/02-kv.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />
