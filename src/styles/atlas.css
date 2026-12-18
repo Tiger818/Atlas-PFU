@@ -105,3 +105,27 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .zona h3.subr-tema{margin:18px 0 0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em}
 .zona .subr-lista a{color:inherit;text-decoration:none}
 .zona .subr-lista a:hover mark{background:color-mix(in srgb,var(--a4) 40%,transparent)}
+
+/* Índice del tema en la web (18 dic, lo pidió Johan): cabecera con la vuelta al atlas, el tema y sus vecinos */
+.toc{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.toc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 12px 0 14px}
+.toc .toc-home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;background:var(--surface-2);border:1px solid var(--border-strong);border-left:2px solid var(--a1);border-radius:2px;color:var(--text);text-decoration:none;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em}
+.toc .toc-home:hover{border-color:var(--a1);background:var(--surface-2)}
+.toc .toc-home svg{width:14px;height:14px;fill:none;stroke:var(--a1);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toc-tema{padding:18px 18px 16px;border-bottom:1px dashed var(--border-strong)}
+.toc-ruta{display:block;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.14em;line-height:1.7;color:var(--a1)}
+.toc .toc-ruta a{display:inline;padding:0;font:inherit;color:inherit;text-decoration:none;border-left:0;border-bottom:1px dashed color-mix(in srgb,var(--a1) 45%,transparent)}
+.toc .toc-ruta a:hover{background:none;color:inherit;border-bottom-color:var(--a1)}
+.toc-tit{margin:8px 0 0;font-family:Fraunces,serif;font-weight:300;font-variation-settings:'SOFT' 50,'opsz' 72;font-size:22px;line-height:1.2;color:var(--text)}
+.toc-tit em{font-style:italic;color:var(--a1)}
+.toc .toc-head{padding:14px 18px 0;border-bottom:0}
+.toc .toc-head span{font-size:10px}
+.toc ol{padding-top:4px}
+.toc .toc-vecinos{display:grid;grid-template-columns:1fr 1fr;border-top:1px dashed var(--border-strong)}
+.toc .toc-vecinos a{display:block;min-width:0;padding:12px 14px 12px 18px;border-left:0;color:var(--text);font-size:13px;line-height:1.3}
+.toc .toc-vecinos a.sig{text-align:right;padding:12px 18px 12px 14px;border-left:1px dashed var(--border)}
+.toc .toc-vecinos b{display:block;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--faint);margin-bottom:4px}
+.toc .toc-vecinos a:hover b{color:var(--a1)}
+.toc .toc-vecinos span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
+.toc .toc-foot{padding-top:10px}
+@media(hover:none){.toc .toc-foot{display:none}.toc{padding-bottom:env(safe-area-inset-bottom,0px)}}
