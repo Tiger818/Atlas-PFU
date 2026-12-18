@@ -1,0 +1,107 @@
+/* Reglas propias de este tema (no están en el CSS común) */
+/* código: sin ligaduras, para que «/=» o «!=» no se lean como un solo signo */
+.code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+/* ===== Figura 1: histograma del peso (estático) ===== */
+.fig1 .mv-stage{padding:10px 8px}
+.fig1 .mv-stage svg{max-width:620px}
+.fig1 svg.nr{display:none}
+@media (max-width:540px){.fig1 svg.hz{display:none}.fig1 svg.nr{display:block}}
+.fig1 .hb{fill:color-mix(in srgb,var(--m) 34%,var(--cl));stroke:var(--co);stroke-width:1.2}
+.fig1 .hg{stroke:var(--text);stroke-opacity:.12;stroke-width:1}
+.fig1 .hax{stroke:var(--text);stroke-opacity:.45;stroke-width:1.2}
+.fig1 .htk{stroke:var(--text);stroke-opacity:.45;stroke-width:1}
+.fig1 .ht{fill:var(--faint);font:500 12px 'JetBrains Mono',monospace}
+.fig1 .ht.mid,.fig1 .hl.mid{text-anchor:middle}.fig1 .ht.end,.fig1 .hl.end{text-anchor:end}
+.fig1 .hl{fill:var(--text);font:600 12px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.fig1 .hl.f{fill:var(--m)}.fig1 .hl.x{fill:var(--muted);font-weight:500}
+.fig1 .hmed{stroke:var(--m);stroke-width:3}
+.fig1 .hmu{stroke:var(--text);stroke-opacity:.7;stroke-width:2;stroke-dasharray:6 5}
+.fig1 svg.nr .ht,.fig1 svg.nr .hl{font-size:14px}
+.fig1 .cap{margin:10px 0 0}
+/* ===== Vallas de Tukey (distribución con umbral, de frente) ===== */
+.tkv .tgl{display:inline-flex;flex-wrap:wrap;gap:6px}
+.tkv .tgl .btn{padding:0 12px}
+.tkv .tgl .btn[aria-pressed=true]{background:color-mix(in srgb,var(--m) 16%,var(--surface));color:var(--text);border-color:var(--m)}
+.tkv .tk-ax{stroke:var(--text);stroke-opacity:.45;stroke-width:1.2}
+.tkv .tk-tk{stroke:var(--text);stroke-opacity:.45;stroke-width:1}
+.tkv .tk-tl{fill:var(--faint);font:500 12px 'JetBrains Mono',monospace;text-anchor:middle}
+.tkv .tk-cap{fill:var(--text);font:600 13px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.tkv .tk-lb{fill:var(--text);font:600 12px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.tkv .tk-lb.f{fill:var(--m)}.tkv .tk-lb.x{fill:var(--muted);font-weight:500}
+.tkv .tk-lb.mid{text-anchor:middle}.tkv .tk-lb.end{text-anchor:end}
+.tkv .tk-box{stroke:var(--co);stroke-width:2;fill:color-mix(in srgb,var(--m) 34%,var(--cl))}
+.tkv .tk-box.c{fill:color-mix(in srgb,var(--m) 62%,var(--cl));stroke-width:2.6}
+.tkv .tk-box.e{fill:color-mix(in srgb,var(--m) 80%,var(--cl));stroke-width:2.6}
+.tkv .tk-q{stroke:var(--text);stroke-width:2}
+.tkv .tk-med{stroke:var(--m);stroke-width:3}
+.tkv .tk-iqr{stroke:var(--m);stroke-width:2;fill:none}
+.tkv .tk-fn{stroke:var(--m);stroke-width:2;stroke-dasharray:6 5}
+.tkv .tk-fx{stroke:var(--text);stroke-opacity:.5;stroke-width:1.6;stroke-dasharray:2 5;stroke-linecap:round}
+.tkv .tk-wh{stroke:var(--text);stroke-width:2}
+.tkv .tk-brk{stroke:var(--text);stroke-opacity:.6;stroke-width:1.6;fill:none}
+.tkv circle.nd{stroke:var(--text);stroke-width:2;fill:var(--surface)}
+.tkv circle.nd.pend{stroke-opacity:.45}
+.tkv circle.nd.out{fill:color-mix(in srgb,var(--m) 80%,var(--cl));stroke:var(--co);stroke-width:2.4}
+.tkv circle.tk-ring{fill:none;stroke:var(--m);stroke-width:2.4}
+.tkv .bdg text{font-size:12px}
+.tkv .sw.tko{border-radius:50%;background:var(--surface);border:2px solid var(--text)}
+.tkv .sw.tka{border-radius:50%;background:color-mix(in srgb,var(--m) 80%,var(--cl));border-color:var(--co)}
+.tkv .sw.tkf{height:0;width:16px;border:0;border-top:2px dashed var(--m);border-radius:0;background:none;vertical-align:3px}
+.tkv .sw.tkx{height:0;width:16px;border:0;border-top:2px dotted var(--muted);border-radius:0;background:none;vertical-align:3px}
+.tkv .tk-lst{grid-area:lst}
+.tkv .tk-lst .label{display:block;margin:0 0 10px}
+.tkv .tk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:2px;font:400 12.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.tkv .tk-row:last-child{margin-bottom:0}
+.tkv .tk-row b{font-weight:500;color:var(--text);text-align:right}
+.tkv .tk-row.now{border-color:var(--m);border-left-color:var(--m);background:color-mix(in srgb,var(--m) 10%,transparent);color:var(--text)}
+.tkv .tk-empty{font-size:14px;color:var(--muted);margin:0}
+.tkv .tk-ans{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.tkv .tk-ans .btn{height:44px;padding:0 14px}
+.tkv .tk-ans .btn.no{filter:brightness(.55) saturate(.5)}
+html[data-theme=paper] .tkv .tk-ans .btn.no{filter:grayscale(1) contrast(.5) brightness(1.15)}
+.tkv .tk-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
+.tkv .tk-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+.tkv svg.nr .tk-tl,.tkv svg.nr .tk-lb{font-size:15px}.tkv svg.nr .tk-cap{font-size:15px}.tkv svg.nr .bdg text{font-size:15px}
+/* ===== Preparar sin fuga (carriles de entrenamiento y prueba, de frente) ===== */
+.plv .tgl{display:inline-flex;flex-wrap:wrap;gap:6px}
+.plv .tgl .btn{padding:0 12px}
+.plv .tgl .btn[aria-pressed=true]{background:color-mix(in srgb,var(--m) 16%,var(--surface));color:var(--text);border-color:var(--m)}
+.plv .pl-hd{fill:var(--text);font:600 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-anchor:middle}
+.plv .pl-ln{fill:var(--faint);font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em}
+.plv .pl-ln.on{fill:var(--text)}
+.plv .pl-tile rect{stroke:var(--co);stroke-width:2}
+.plv .pl-tile.n rect{fill:none;stroke:var(--border-strong);stroke-dasharray:5 4}
+.plv .pl-tile.d rect{fill:color-mix(in srgb,var(--m) 34%,var(--cl))}
+.plv .pl-tile.c rect{fill:color-mix(in srgb,var(--m) 62%,var(--cl));stroke-width:2.6}
+.plv .pl-tile.e rect{fill:color-mix(in srgb,var(--m) 80%,var(--cl));stroke-width:2.6}
+.plv .pl-tile.q rect{fill:var(--surface-2);stroke:var(--m);stroke-width:2.6;stroke-dasharray:none}
+.plv text.plt{fill:var(--cx);font:500 12.5px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}
+.plv text.plt.h{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.04em}
+.plv .pl-tile.n text.plt,.plv .pl-tile.q text.plt{fill:var(--faint)}
+.plv .pl-tile.q text.plt.h{fill:var(--m)}
+.plv text.plt.s{letter-spacing:.14em}.plv .pl-tile.n text.plt.s,.plv .pl-tile.q text.plt.s{fill:var(--muted)}
+.plv .pl-ar{stroke:var(--m);stroke-width:2.4;fill:none}
+.plv .pl-ar.n{stroke:var(--border-strong);stroke-width:1.6;stroke-dasharray:4 4}
+.plv .pl-ar.f{stroke-dasharray:6 4}
+.plv .pl-hp{fill:var(--m)}.plv .pl-hp.n{fill:var(--border-strong)}
+.plv .bdg text{font-size:12px}
+.plv .sw.d{background:color-mix(in srgb,var(--m) 34%,var(--cl));border-color:var(--co)}
+.plv .sw.plp{height:0;width:16px;border:0;border-top:2.4px solid var(--m);border-radius:0;background:none;vertical-align:3px}
+.plv .sw.plf{height:0;width:16px;border:0;border-top:2.4px dashed var(--m);border-radius:0;background:none;vertical-align:3px}
+.plv .pl-lst{grid-area:lst}
+.plv .pl-lst .label{display:block;margin:0 0 10px}
+.plv .pl-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:2px;font:400 12.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.plv .pl-row:last-child{margin-bottom:0}
+.plv .pl-row b{font-weight:500;color:var(--text)}
+.plv .pl-row .tag{font:500 9.5px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint);white-space:nowrap}
+.plv .pl-row.now{border-color:var(--m);border-left-color:var(--m);background:color-mix(in srgb,var(--m) 10%,transparent);color:var(--text)}
+.plv .pl-row.leak .tag{color:var(--m)}
+.plv .pl-empty{font-size:14px;color:var(--muted);margin:0}
+.plv .pl-ans{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.plv .pl-ans .btn{height:44px;padding:0 14px}
+.plv .pl-ans .btn.no{filter:brightness(.55) saturate(.5)}
+html[data-theme=paper] .plv .pl-ans .btn.no{filter:grayscale(1) contrast(.5) brightness(1.15)}
+.plv .pl-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
+.plv .pl-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+@media(max-width:600px){.plv .pl-row{grid-template-columns:minmax(0,1fr) auto}.plv .pl-row>span:first-child{grid-column:1/-1}}
+.plv svg.nr text.plt{font-size:14px}.plv svg.nr text.plt.h{font-size:13px}.plv svg.nr .pl-ln,.plv svg.nr .pl-hd{font-size:13px}.plv svg.nr .bdg text{font-size:14px}

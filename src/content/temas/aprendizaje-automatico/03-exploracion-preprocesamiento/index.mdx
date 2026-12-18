@@ -1,0 +1,25 @@
+---
+asignatura: aprendizaje-automatico
+numero: 3
+titulo: "Exploración y preprocesamiento de datos"
+titular: "Mirar los datos <em>antes de usarlos</em>"
+entradilla: "Exploración y preprocesamiento de datos: cómo se describe y se dibuja una tabla, cómo se detectan los valores atípicos, qué hacer con los duplicados y los huecos, cómo se escalan, codifican y seleccionan los atributos y cómo se encadena todo en un pipeline de scikit-learn sin que la prueba se cuele en el entrenamiento."
+ficha:
+  lectura: "≈ 75 min de lectura · más la práctica en Python"
+  nivel: "Intermedio · práctico"
+  previo: "Tema 2 · k vecinos y validación"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 3 - Exploracion y preprocesamiento de datos.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-tk.js?raw';
+import viz2 from './viz/02-pl.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />
