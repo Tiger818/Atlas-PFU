@@ -3,6 +3,11 @@ var root=document.getElementById('rm');if(!root)return;
 var $=function(x){return document.getElementById(x)},RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),ICP='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11L13 8z"/></svg>',ICA='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10"/><rect x="9.5" y="3" width="3" height="10"/></svg>';
 var INI=['peso_mayor_40','carretilla_libre','fragil','zona_B'];
 var R=[['R1',['peso_mayor_40'],'necesita_carretilla'],['R2',['necesita_carretilla','carretilla_libre'],'asignar_carretilla'],['R3',['fragil','asignar_carretilla'],'velocidad_reducida'],['R4',['zona_B','asignar_carretilla'],'usar_muelle_2']];
+var NMx=function(x){return x.replace(/_/g,' ').replace(/\bfragil\b/,'frágil');};
+var OP=['necesita carretilla','asignar carretilla','velocidad reducida','usar muelle 2'];
+var FIX={};
+var MQr=window.matchMedia?matchMedia('(max-width:780px)'):null,VBr=[0,24,760,160];
+function nh(n){return n+(n==1?' hecho':' hechos');}
 var on={};INI.forEach(function(x){on[x]=true;});
 var steps=[],k=0,timer=null,pred=false,waiting=false,tries=0,fb=null,wrong=[],score=[0,0];
 var NS='http://www.w3.org/2000/svg';
@@ -28,22 +33,30 @@ function band(svg,ab,anim,key){var p0=ab[0],p1=ab[1],dx=p1[0]-p0[0],dy=p1[1]-p0[
 function badge(svg,a,lab,c){var g=el('g',{class:'bdg'+(c?' c':''),'aria-hidden':'true'}),t=tx('',0,0,lab);g.appendChild(t);svg.appendChild(g);
  var tw=0;try{tw=t.getBBox().width;}catch(e){}var wd=Math.max(24,(tw||lab.length*7.8)+14),hh=Math.max(21,(t.getBBox?t.getBBox().height:15)+6),x=a[2]=='L'?a[0]-wd:a[0];
  t.setAttribute('x',x+wd/2);t.setAttribute('y',a[1]+hh*0.21);g.insertBefore(el('rect',{x:x,y:a[1]-hh/2,width:wd,height:hh,rx:3}),t);}
+function cyl(par,cx,cy,rx,ry,h,st){var g=el('g',{class:'cu '+st});
+ g.appendChild(el('path',{class:'lf',d:'M'+(cx-rx)+' '+cy+' L'+(cx-rx)+' '+(cy+h)+' A'+rx+' '+ry+' 0 0 0 '+(cx+rx)+' '+(cy+h)+' L'+(cx+rx)+' '+cy+' A'+rx+' '+ry+' 0 0 1 '+(cx-rx)+' '+cy+' Z'}));
+ g.appendChild(el('ellipse',{class:'tp',cx:cx,cy:cy,rx:rx,ry:ry}));par.appendChild(g);return g;}
 function stage(f){if(bandRaf){cancelAnimationFrame(bandRaf);bandRaf=null;}
- var svg=$('rm-svg');svg.textContent='';defs(svg);var sw_=svg.getBoundingClientRect().width||640;SK=Math.max(1,Math.min(1.8,0.9*640/sw_));
- var fin=!waiting&&k===steps.length&&steps.length>0,enter=fin&&endKey!==String(k)+base().join();endKey=fin?String(k)+base().join():'';
- var sR,sM,sW='d',bR=null,bWc=false,ar=0;
- if(fin){sR=sM=sW='e';ar=2;bWc=true;}
- else if(waiting){sR='c';sM=k>0?'d':'n';bR='?';}
- else if(k>0){sR='d';sM='c';bR=R[steps[k-1].r][0];bWc=true;ar=1;}
- else{sR=steps.length?'q':'n';sM='n';}
- var rs=(enter&&!RM)?' rise':'';
- [['rg',sR],['mo',sM],['me',sW]].forEach(function(p,j){var g=shape(svg,p[0],p[1],rs);if(rs)g.style.animationDelay=(j*0.09)+'s';});
- if(ar){band(svg,GEO.ar.rm,false);band(svg,GEO.ar.mw,ar===1,k+'|'+base().join());}
- [['BASE DE REGLAS','4 reglas SI… ENTONCES',150,42],['MEMORIA DE TRABAJO','hechos conocidos',490,42],['MOTOR DE INFERENCIA','elige y dispara',320,254]].forEach(function(l){
-  svg.appendChild(tx('cpn mid',l[2],l[3],l[0]));svg.appendChild(tx('cpa mid',l[2],l[3]+14,l[1]));});
- if(bR)badge(svg,GEO.bd.rg,bR,true);
- badge(svg,GEO.bd.me,f.length+' HECHOS',bWc);
- if(fin){var bn=el('g',{class:'endb','aria-hidden':'true'});bn.appendChild(tx('t1',320,92,'EL MOTOR SE DETIENE'));bn.appendChild(tx('t2',320,110,steps.length+(steps.length>1?' reglas disparadas':' regla disparada')));svg.appendChild(bn);}}
+ var svg=$('rm-svg');svg.textContent='';var pw=svg.parentNode.getBoundingClientRect().width||760,mob=pw<700;svg.classList.toggle('vert',mob);svg.style.maxWidth=mob?'420px':'';svg.style.margin=mob?'0 auto':'';VBr=mob?[0,0,340,400]:[0,24,760,160];svg.setAttribute('viewBox',VBr.join(' '));
+ defs(svg);var mr=svg.querySelector('#rm-gm rect');if(mr){mr.setAttribute('x',VBr[0]);mr.setAttribute('y',VBr[1]);mr.setAttribute('width',VBr[2]);mr.setAttribute('height',VBr[3]);}
+ var sw_=svg.getBoundingClientRect().width||VBr[2];SK=Math.max(1,Math.min(1.8,0.9*VBr[2]/sw_));
+ var S=steps.length,n=S+1,fin=!waiting&&k===S&&S>0,P=[],rx,ry,h;
+ if(mob){rx=21;ry=11;h=20;for(var j=0;j<n;j++)P.push([42,30+j*78]);}
+ else{rx=27;ry=15;h=30;var x0=380-(n-1)*75;for(var j=0;j<n;j++)P.push([x0+j*150,88]);}
+ var hide=function(j){return waiting&&j>k;};
+ // flechas entre estados: hechas (acento), la de este paso se anima, pendientes a trazos
+ for(var j=0;j<S;j++){var a=P[j],b=P[j+1],p0,p1;
+  if(mob){p0=[a[0],a[1]+h+ry+6];p1=[b[0],b[1]-ry-5];}else{p0=[a[0]+rx+8,a[1]+h/2];p1=[b[0]-rx-7,b[1]+h/2];}
+  if(j<k)band(svg,[p0,p1],j===k-1&&!fin,k+'|'+base().join());
+  else svg.appendChild(el('line',{class:'rmf',x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1]}));
+  var r=steps[j].r,lab1=hide(j+1)?'R?':R[r][0],lab2=hide(j+1)?'':OP[r],on_=j<k;
+  if(mob){var ly=(p0[1]+p1[1])/2;svg.appendChild(tx('rmo st'+(on_?' on':''),76,ly+5,lab1+(lab2?' · '+lab2:'')));}
+  else{var lx=(a[0]+b[0])/2;svg.appendChild(tx('rmr'+(on_?' on':''),lx,a[1]-ry-31,lab1));svg.appendChild(tx('rmo'+(on_?' on':''),lx,a[1]-ry-13,lab2));}}
+ for(var j=0;j<n;j++){var st=fin?(j===S?'e':'d'):(j<k?'d':(j===k?'c':'n'));cyl(svg,P[j][0],P[j][1],rx,ry,h,st);
+  var cap=hide(j)?'?':nh(base().length+j),cur=j===k&&!fin||fin&&j===S;
+  if(mob)svg.appendChild(tx('rmc st'+(cur?' on':''),76,P[j][1]+h/2+5,'t'+j+' · '+cap));
+  else{svg.appendChild(tx('rmt'+(cur?' on':''),P[j][0],P[j][1]+h+ry+19,'t'+j));svg.appendChild(tx('rmc'+(cur?' on':''),P[j][0],P[j][1]+h+ry+37,cap));}}
+ if(!S){svg.appendChild(tx('rmc'+(mob?' st':''),mob?76:380,mob?P[0][1]+h+ry+40:P[0][1]-ry-16,'ninguna regla se dispara'));}}
 function ap(par,tag,c,t){var e=document.createElement(tag);if(c)e.className=c;if(t!==undefined)e.textContent=t;par.appendChild(e);return e;}
 function fbk(par,c,lab,t){var f=ap(par,'span','fbk '+c),bb=document.createElement('b');bb.textContent=lab;f.appendChild(bb);f.appendChild(document.createTextNode(t));return f;}
 function mini(){var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 16 16');s.setAttribute('aria-hidden','true');
@@ -53,31 +66,41 @@ function elig(f){return R.map(function(r,j){return j;}).filter(function(j){var r
 function compute(){var f=base(),out=[];for(;;){var e=elig(f);if(!e.length)break;out.push({r:e[0],add:R[e[0]][2],cs:e.map(function(j){return R[j][0];})});f.push(R[e[0]][2]);}steps=out;}
 function factsAt(n){var f=base();for(var j=0;j<n;j++)f.push(steps[j].add);return f;}
 function render(){
- var f=factsAt(k),fired=(!waiting&&k>0)?steps[k-1].r:-1,done=steps.slice(0,waiting?k:Math.max(0,k-1)).map(function(s){return s.r;}),el_=elig(f);
+ var f=factsAt(k),done=steps.slice(0,waiting?k:Math.max(0,k-1)).map(function(s){return s.r;}),el_=elig(f);
  stage(f);
  root.classList.toggle('pred',pred);root.classList.toggle('ask',waiting);root.classList.toggle('end',!waiting&&k===steps.length&&steps.length>0);
  var rl=$('rm-rules');rl.textContent='';
- R.forEach(function(r,j){var c='rule'+(j===fired?' fired':(done.indexOf(j)>=0?' done':(el_.indexOf(j)>=0&&!waiting?' elig':'')));
-  if(waiting){if(wrong.indexOf(j)>=0)c+=' no';if(tries>=2&&j==steps[k].r)c+=' hint';}
+ var ctx=waiting?null:(k>0?factsAt(k-1):factsAt(0)),fj=(!waiting&&k>0)?steps[k-1].r:-1,eC=ctx?elig(ctx):[];
+ R.forEach(function(r,j){var miss=ctx?r[1].filter(function(c){return ctx.indexOf(c)<0;}):[],had=ctx&&ctx.indexOf(r[2])>=0,tag='',c='rule';
+  if(waiting){if(done.indexOf(j)>=0){c+=' done';tag='✓ YA DISPARADA';}if(wrong.indexOf(j)>=0)c+=' no';if(tries>=2&&j==steps[k].r)c+=' hint';}
+  else if(fj<0){if(had){c+=' done';tag='✓ YA DISPARADA';}else if(!miss.length){c+=' elig';tag='SE PUEDE DISPARAR';}else{c+=' seen';tag='✕ FALTA '+NMx(miss[0]).toUpperCase();}}
+  else if(j===fj){c+=' fired';tag='▶ SE DISPARA';}
+  else if(j<fj){c+=' seen'+(had?' done':'');tag=had?'✓ YA DISPARADA · SE SALTA':'✕ FALTA '+NMx(miss[0]).toUpperCase();}
+  else{c+=' later'+(had?' done':'');tag=had?'✓ YA DISPARADA':(eC.indexOf(j)>=0?'TAMBIÉN VALÍA · VA DESPUÉS':'NO SE LLEGA A MIRAR');}
   var d=ap(rl,'div',c);d.setAttribute('role','button');d.setAttribute('tabindex',waiting?'0':'-1');
   ap(d,'span','rid',String(j+1));
-  var tx=ap(d,'span','');tx.appendChild(document.createTextNode('SI '));
-  r[1].forEach(function(cn,q){if(q)tx.appendChild(document.createTextNode(' Y '));ap(tx,'code','',cn);});
-  tx.appendChild(document.createTextNode(' → '));ap(tx,'code','',r[2]);
-  ap(d,'span','tag',j===fired?'SE DISPARA':(done.indexOf(j)>=0?'✓ DISPARADA':(el_.indexOf(j)>=0&&!waiting?'APLICABLE':'')));
+  var bx=ap(d,'span','rbd');ap(bx,'span','rop',OP[j]);var cd=ap(bx,'span','rcn','si: ');
+  r[1].forEach(function(cn,q){if(q)cd.appendChild(document.createTextNode(' y '));ap(cd,'code',ctx&&ctx.indexOf(cn)<0&&/seen/.test(c)?'mis':'',NMx(cn));});
+  ap(d,'span','tag',tag);
   d.addEventListener('click',function(){pick(j);});
   d.addEventListener('keydown',function(ev){if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();pick(j);}});});
  var fc=$('rm-facts');fc.textContent='';var b0=base();
- f.forEach(function(x){var nw=!waiting&&k>0&&x===steps[k-1].add,c='fact'+(b0.indexOf(x)>=0?'':(nw?' new':' der')),s=ap(fc,'span',c);s.appendChild(mini());ap(s,'span','',x);});
+ var g1=ap(fc,'div','fgr');ap(g1,'span','fsl','HECHOS INICIALES · t0');var w1=ap(g1,'div','facts');
+ b0.forEach(function(x){var rs=FIX[x]!==undefined&&f.indexOf(R[FIX[x]][2])>=0,s=ap(w1,'span','fact'+(rs?' res':''));s.appendChild(mini());ap(s,'span','',NMx(x));if(rs)ap(s,'span','fok','RESUELTO');});
+ if(!b0.length)ap(w1,'span','fnone','ninguno');
+ var g2=ap(fc,'div','fgr');ap(g2,'span','fsl','HECHOS DEDUCIDOS');var w2=ap(g2,'div','facts'),nd=0;
+ f.forEach(function(x){if(b0.indexOf(x)>=0)return;nd++;var nw=!waiting&&k>0&&x===steps[k-1].add,s=ap(w2,'span','fact'+(nw?' new':' der'));s.appendChild(mini());ap(s,'span','',NMx(x));});
+ if(!nd)ap(w2,'span','fnone','todavía ninguno');
  var nr=$('rm-narr');nr.textContent='';
  if(waiting){ap(nr,'span','nk','PASO '+k+' / '+steps.length+' · PREDICE');ap(nr,'span','qq','¿Qué regla se dispara ahora?');
   nr.appendChild(document.createTextNode('Pulsa la regla o escribe su número (1–4).'));if(fb&&!fb.ok)fbk(nr,'no',fb.lab,fb.t).style.margin='10px 0 0';}
  else{var head,msg;
-  if(k===0){head='PUNTO DE PARTIDA';msg='El motor conoce '+b0.length+' hechos y todavía no ha disparado ninguna regla.';}
-  else{var s=steps[k-1],r=R[s.r];head=r[0]+' SE DISPARA';msg=(r[1].length>1?'Se cumplen ':'Se cumple ')+r[1].join(' y ')+', así que '+r[0]+' añade «'+s.add+'» a la memoria de trabajo.'+(s.cs.length>1?' Había un conjunto conflicto ('+s.cs.join(' y ')+'): el motor elige la primera por orden.':'');}
+  if(k===0){head='PUNTO DE PARTIDA';msg='La memoria de trabajo empieza con '+nh(b0.length)+' (t0). Abajo verás, regla a regla, cuál puede dispararse ahora.';}
+  else{var s=steps[k-1],r=R[s.r];head=r[0]+' SE DISPARA';var pf=factsAt(k-1),sk=[];for(var q=0;q<s.r;q++){var rq=R[q];if(pf.indexOf(rq[2])>=0)sk.push(rq[0]+' ya se disparó');else sk.push(rq[0]+' no, porque falta «'+NMx(rq[1].filter(function(c){return pf.indexOf(c)<0;})[0])+'»');}
+  msg='El motor mira las reglas de arriba abajo. '+(sk.length?sk.join('; ')+'. ':'')+'La primera que puede dispararse es '+r[0]+', porque en la memoria están '+r[1].map(function(c){return '«'+NMx(c)+'»';}).join(' y ')+'. Añade «'+NMx(s.add)+'»: la memoria pasa de '+nh(pf.length)+' a '+nh(pf.length+1)+'.'+(s.cs.length>1?' Había un conjunto conflicto ('+s.cs.join(' y ')+'): gana la primera por orden y '+s.cs.slice(1).join(' y ')+' espera'+(s.cs.length>2?'n':'')+' su turno.':'');}
   if(k===steps.length){var pend=R.filter(function(r){return f.indexOf(r[2])<0;});
    if(!steps.length)msg='Con estos hechos ninguna regla puede dispararse: el motor se detiene sin concluir nada.';else msg+=' Ya no hay reglas aplicables: el motor se detiene.';
-   if(pend.length){var falt=[];pend.forEach(function(r){r[1].forEach(function(c){if(f.indexOf(c)<0&&falt.indexOf(c)<0)falt.push(c);});});msg+=' No se han podido disparar '+pend.map(function(r){return r[0];}).join(', ')+' porque faltan: '+falt.join(', ')+'.';}}
+   if(pend.length){var falt=[];pend.forEach(function(r){r[1].forEach(function(c){if(f.indexOf(c)<0&&falt.indexOf(c)<0)falt.push(c);});});msg+=' '+pend.map(function(r){return r[0];}).join(', ')+(pend.length>1?' no se disparan':' no se dispara')+' porque falta «'+falt.map(NMx).join('» y «')+'»: ese hecho no está en la memoria.';}}
   var fin=k===steps.length&&steps.length>0;ap(nr,'span','nk','PASO '+k+' / '+steps.length+' · '+(fin?'FINAL · '+head:head));if(fb&&fb.ok)fbk(nr,'ok',fb.lab,fb.t);if(fin)ap(nr,'span','qq','El motor se detiene: '+f.length+' hechos en la memoria');nr.appendChild(document.createTextNode(msg));
   if(pred)ap(nr,'span','ph',k===steps.length?'RESULTADO · '+score[0]+' DE '+score[1]+' A LA PRIMERA':'PULSA ▶ PARA SEGUIR HASTA LA SIGUIENTE PREGUNTA');}
  $('rm-score').textContent=score[1]?score[0]+' / '+score[1]:'—';
@@ -90,14 +113,14 @@ function next(){if(k>=steps.length){stop();return;}
  if(pred){if(!waiting){waiting=true;tries=0;wrong=[];fb=null;stop();render();}else{stop();nudge();}return;}
  fb=null;k++;render();}
 function pick(j){if(!waiting)return;var ans=steps[k].r,f=factsAt(k),e=elig(f),r=R[j];
- if(j==ans){score[1]++;if(!tries)score[0]++;fb={ok:true,lab:tries?'✓ AHORA SÍ':'✓ CORRECTO',t:r[0]+' tiene sus condiciones en la memoria y es la primera aplicable. '};waiting=false;tries=0;wrong=[];k++;render();return;}
+ if(j==ans){score[1]++;if(!tries)score[0]++;fb={ok:true,lab:tries?'✓ AHORA SÍ':'✓ CORRECTO',t:r[0]+' es la primera de la lista con todas sus condiciones en la memoria. '};waiting=false;tries=0;wrong=[];k++;render();return;}
  tries++;if(wrong.indexOf(j)<0)wrong.push(j);
- var why;if(f.indexOf(r[2])>=0)why=r[0]+' ya se disparó: «'+r[2]+'» ya está en la memoria y el motor no la repite.';
- else if(e.indexOf(j)<0){var fl=r[1].filter(function(c){return f.indexOf(c)<0;});why=r[0]+' no puede dispararse: falta «'+fl.join('» y «')+'» en la memoria.';}
- else why=r[0]+' también es aplicable, pero hay un conjunto conflicto y el motor elige por orden: gana la primera de la lista.';
- fb={ok:false,lab:'✕ NO',t:tries>=2?'Se dispara '+R[ans][0]+': es la primera regla cuyas condiciones están todas en la memoria. Púlsala para seguir.':why};render();nudge();}
+ var why;if(f.indexOf(r[2])>=0)why=r[0]+' ya se disparó: «'+NMx(r[2])+'» ya está en la memoria y el motor no la repite.';
+ else if(e.indexOf(j)<0){var fl=r[1].filter(function(c){return f.indexOf(c)<0;});why=r[0]+' no puede dispararse todavía: falta «'+fl.map(NMx).join('» y «')+'» en la memoria.';}
+ else why=r[0]+' también se puede disparar, pero hay un conjunto conflicto y el motor mira de arriba abajo: gana la que va antes.';
+ fb={ok:false,lab:'✕ NO',t:tries>=2?'Se dispara '+R[ans][0]+': mirando de arriba abajo, es la primera con todas sus condiciones en la memoria. Púlsala para seguir.':why};render();nudge();}
 function reset(){stop();waiting=false;fb=null;k=0;compute();if(pred){score=[0,0];next();}else render();}
-INI.forEach(function(x){var b=ap($('rm-tg'),'button','btn',x);b.type='button';b.setAttribute('aria-pressed','true');
+INI.forEach(function(x){var b=ap($('rm-tg'),'button','btn',NMx(x));b.type='button';b.setAttribute('aria-pressed','true');
  b.addEventListener('click',function(){on[x]=!on[x];b.setAttribute('aria-pressed',String(on[x]));reset();});});
 $('rm-rs').onclick=reset;
 $('rm-bk').onclick=function(){stop();if(waiting){waiting=false;fb=null;render();return;}if(k>0){fb=null;k--;render();}};
@@ -110,7 +133,7 @@ root.addEventListener('keydown',function(ev){var t=ev.target.tagName;if(t=='SELE
  if(waiting&&/^[1-4]$/.test(ev.key)){ev.preventDefault();pick(+ev.key-1);return;}
  if(ev.key=='ArrowRight'&&t!='BUTTON'){ev.preventDefault();stop();next();}else if(ev.key=='ArrowLeft'&&t!='BUTTON'){ev.preventDefault();$('rm-bk').click();}});
 stop();compute();render();
-var rzr_;window.addEventListener('resize',function(){clearTimeout(rzr_);rzr_=setTimeout(render,150);});
+var rzr_;window.addEventListener('resize',function(){clearTimeout(rzr_);rzr_=setTimeout(render,150);});if(MQr&&MQr.addEventListener)MQr.addEventListener('change',render);
 window.__rm={steps:function(){return steps;},next:next,pick:pick,state:function(){return {k:k,waiting:waiting};},geo:GEO};
 }catch(e){var n=document.getElementById('rm-narr');if(n)n.textContent='No se pudo iniciar la visualización.';}
 })();

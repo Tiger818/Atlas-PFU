@@ -25,6 +25,7 @@ COMUNES = {
     'revelado': "classList.add('js')",
     'test': "querySelector('[data-quiz]')",
     'indice': "getElementById('toc-btn')",
+    'barra': "dataset.barra",  # barra de las visualizaciones: en el atlas la pone src/scripts/barra.js
 }
 
 
