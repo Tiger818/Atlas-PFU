@@ -11,7 +11,7 @@
     "run_worker_first": ["/privado", "/privado/*"]
   },
   // Espacio KV con el estado de los temas y el material privado (Wrangler lo crea en el primer despliegue).
-  "kv_namespaces": [{ "binding": "ATLAS" }],
+  "kv_namespaces": [{ "binding": "ATLAS", "id": "c5231222e76c49379e49a5c6574000ca" }],
   // ACCESS_TEAM: nombre del equipo de Zero Trust (<equipo>.cloudflareaccess.com).
   // ACCESS_AUD: «Application Audience (AUD) Tag» de la aplicación de Access que protege /privado.
   "vars": {
