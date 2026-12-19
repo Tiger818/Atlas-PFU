@@ -345,6 +345,3 @@ details.refs{margin:16px 0 0}
 details.refs .objs{margin:12px 0 4px}
 details.glosario{margin:22px 0 0}
 details.glosario .objs{margin:12px 0 4px}
-.puntos{list-style:none;padding:0;margin:0 0 14px}
-.puntos li{padding:4px 0 4px 22px;position:relative;overflow-wrap:anywhere}
-.puntos li::before{content:'▸';position:absolute;left:3px;color:var(--c)}
