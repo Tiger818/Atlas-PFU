@@ -58,12 +58,18 @@ const nCruce = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.cruce).l
     })}
   </section>
 
-  <div class="filtros" role="toolbar" aria-label="Filtrar temas" data-filtros>
-    <span class="filtros-rot">VER</span>
-    <button type="button" aria-pressed="true" data-filtro="todos">TODOS <i>{total}</i></button>
-    <button type="button" aria-pressed="false" data-filtro="con">CON PÁGINA <i>{nCon}</i></button>
-    <button type="button" aria-pressed="false" data-filtro="alta">PRIORIDAD ALTA <i>{nAlta}</i></button>
-    <button type="button" aria-pressed="false" data-filtro="cruce">↔ SE REPITEN <i>{nCruce}</i></button>
+  <div class="filtros" data-filtros>
+    <div class="filtros-grupo" role="group" aria-label="Filtrar temas">
+      <button type="button" aria-pressed="true" data-filtro="todos" data-n={total}><span>TODOS</span><i>{total}</i></button>
+      <button type="button" aria-pressed="false" data-filtro="con" data-n={nCon}><span>CON PÁGINA</span><i>{nCon}</i></button>
+      <button type="button" aria-pressed="false" data-filtro="alta" data-n={nAlta}><span>PRIORIDAD ALTA</span><i>{nAlta}</i></button>
+      <button type="button" aria-pressed="false" data-filtro="cruce" data-n={nCruce}><span>↔ SE REPITEN</span><i>{nCruce}</i></button>
+      <span class="filtros-ind" aria-hidden="true"></span>
+    </div>
+    <span class="filtros-res" aria-live="polite" data-filtros-res>{total} de {total} temas</span>
+    <nav class="filtros-ir" aria-label="Ir a la asignatura">
+      {asignaturas.map((a) => <a href={`#${a.slug}`} data-c={a.c} data-ir={a.slug}>{a.corto}</a>)}
+    </nav>
   </div>
 
   {asignaturas.map((a, i) => (
@@ -86,16 +92,47 @@ const nCruce = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.cruce).l
     alta: (li) => li.dataset.prio === 'alta',
     cruce: (li) => 'cruce' in li.dataset,
   };
-  barra?.querySelectorAll<HTMLButtonElement>('[data-filtro]').forEach((b) =>
-    b.addEventListener('click', () => {
-      barra.querySelectorAll('[data-filtro]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-      const f = pasa[b.dataset.filtro!];
-      document.querySelectorAll<HTMLElement>('section.asig').forEach((s) => {
-        let n = 0;
-        s.querySelectorAll<HTMLElement>('.temas > li').forEach((li) => { const v = f(li); li.hidden = !v; if (v) n++; });
-        s.querySelector<HTMLElement>('.asig-vacia')!.hidden = n > 0;
-      });
-    }),
-  );
+  if (barra) {
+    const grupo = barra.querySelector<HTMLElement>('.filtros-grupo')!;
+    const ind = barra.querySelector<HTMLElement>('.filtros-ind')!;
+    const res = barra.querySelector<HTMLElement>('[data-filtros-res]')!;
+    const total = barra.querySelector<HTMLElement>('[data-filtro="todos"]')!.dataset.n;
+    // La raya del filtro activo se desliza bajo el botón: solo cambia transform y width, nunca el layout.
+    const mover = () => {
+      const b = grupo.querySelector<HTMLElement>('[aria-pressed="true"]')!;
+      ind.style.width = `${b.offsetWidth}px`;
+      ind.style.transform = `translateX(${b.offsetLeft}px)`;
+    };
+    grupo.querySelectorAll<HTMLButtonElement>('[data-filtro]').forEach((b) =>
+      b.addEventListener('click', () => {
+        grupo.querySelectorAll('[data-filtro]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        mover();
+        const f = pasa[b.dataset.filtro!];
+        let vis = 0;
+        document.querySelectorAll<HTMLElement>('section.asig').forEach((s) => {
+          let n = 0;
+          s.querySelectorAll<HTMLElement>('.temas > li').forEach((li) => { const v = f(li); li.hidden = !v; if (v) n++; });
+          s.querySelector<HTMLElement>('.asig-vacia')!.hidden = n > 0;
+          vis += n;
+        });
+        res.textContent = `${vis} de ${total} temas`;
+      }),
+    );
+    mover();
+    addEventListener('resize', mover);
+    document.fonts?.ready.then(mover);
+    // Asignatura en pantalla (la última cuya cabecera ya pasó bajo la barra): se marca en «ir a».
+    const ir = [...barra.querySelectorAll<HTMLElement>('[data-ir]')];
+    const secciones = [...document.querySelectorAll<HTMLElement>('section.asig')];
+    let pendiente = false;
+    const marcar = () => {
+      pendiente = false;
+      const linea = barra.getBoundingClientRect().bottom + 24;
+      const actual = secciones.filter((s) => s.getBoundingClientRect().top <= linea).pop();
+      ir.forEach((a) => a.classList.toggle('aqui', !!actual && a.dataset.ir === actual.id));
+    };
+    addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(marcar); } }, { passive: true });
+    marcar();
+  }
 </script>
 </Base>
