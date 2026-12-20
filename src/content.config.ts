@@ -28,6 +28,10 @@ const temas = defineCollection({
     origen: z.string().optional(), // HTML del que se migró
     formato: z.enum(['html', 'mdx']).default('mdx'),
     borrador: z.boolean().default(false),
+  }).refine((d) => d.titular.replace(/<[^>]+>/g, '').trim() !== d.titulo.trim(), {
+    // La portada enseña el título oficial y debajo el titular: tienen que decir cosas distintas.
+    message: 'El titular repite el título oficial: escribe una frase propia (con el final en <em>).',
+    path: ['titular'],
   }),
 });
 

@@ -12,10 +12,8 @@ const pub = (slug: string) => temas.filter((t) => t.data.asignatura === slug).ma
 const publicados = Object.fromEntries(asignaturas.map((a) => [a.slug, pub(a.slug)]));
 const titulares = (slug: string) =>
   Object.fromEntries(
-    temas
-      // Solo si el titular dice algo más que el título oficial.
-      .filter((t) => t.data.asignatura === slug && t.data.titular.replace(/<[^>]+>/g, '').trim() !== t.data.titulo.trim())
-      .map((t) => [t.data.numero, t.data.titular]),
+    // El esquema (content.config.ts) ya exige que el titular no repita el título oficial.
+    temas.filter((t) => t.data.asignatura === slug).map((t) => [t.data.numero, t.data.titular]),
   );
 const total = asignaturas.reduce((n, a) => n + a.temas.length, 0);
 const conEm = (nombre: string) => nombre.replace(/^(.*?)(\S+(?: y \S+)?)$/, '$1<em>$2</em>');
