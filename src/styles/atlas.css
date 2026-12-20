@@ -135,7 +135,7 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .atlas-hero p{font-size:18px}
 .hero-claves{list-style:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:8px 26px;margin:22px 0 0;padding:0;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .hero-claves li{display:inline-flex;align-items:baseline;gap:8px}
-.hero-claves b{font-weight:500;color:var(--a1)}
+.hero-claves li::before{content:'·';color:var(--a1)}
 
 .mapa{margin:8px 0 0;padding:18px 18px 14px;background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--a1);border-radius:2px}
 .mapa-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin:0 0 14px}
