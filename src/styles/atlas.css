@@ -142,6 +142,7 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .mapa-cifras{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .mapa-cifras b{font:400 20px Fraunces,serif;letter-spacing:0;color:var(--text);margin-right:2px}
 .mapa-cifras i{font-style:normal;color:var(--dim);margin:0 4px}
+.mapa-cifras > span{white-space:nowrap}
 .mapa-rejilla{display:grid;gap:18px}
 .mapa-fila{display:grid;grid-template-columns:56px repeat(var(--cols),minmax(0,1fr));gap:5px;align-items:center}
 .mapa-asig{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--c);text-decoration:none}
@@ -161,7 +162,7 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .mapa-ley .celda{width:14px;font-size:0;--c:var(--muted)}
 .mapa-ley .celda.alta{border-style:dashed}
 .mapa-ley .celda.alta::after{top:3.5px;right:3.5px;width:5px;height:5px}
-@media(max-width:600px){.mapa{padding:14px 12px 12px}.mapa-fila{grid-template-columns:40px repeat(var(--cols),minmax(0,1fr));gap:3px}.mapa-rejilla{gap:14px}.celda{font-size:9px}.celda.alta::after{top:2px;right:2px;width:4px;height:4px}.mapa-asig{font-size:9.5px;letter-spacing:.04em}}
+@media(max-width:600px){.mapa{padding:14px 12px 12px}}
 
 .portada-asigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:40px 0 0}
 .tarjeta-asig{display:flex;flex-direction:column;min-width:0;padding:16px 16px 14px;background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--c);border-radius:2px;color:var(--text);text-decoration:none;transition:border-color .15s,background .15s}
@@ -208,9 +209,10 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 }
 .filtros + .asig{margin-top:36px}
 .asig{scroll-margin-top:64px}
-@media(max-width:760px){.hero-claves{grid-template-columns:repeat(2,auto);justify-content:center;text-align:left}}
+@media(max-width:899px){.hero-claves{grid-template-columns:repeat(2,auto);justify-content:center;text-align:left}}
 @media(max-width:600px){
-  .hero-claves{grid-template-columns:auto;justify-content:center}
+  .hero-claves{grid-template-columns:repeat(2,auto);gap:6px 14px;font-size:9.5px;letter-spacing:.06em}
+  .atlas-hero{padding-top:44px;padding-bottom:22px}.atlas-hero p{font-size:16px}
   .mapa-cifras{font-size:9.5px;letter-spacing:.06em}.mapa-cifras b{font-size:16px}
   .portada-asigs{gap:10px;margin-top:28px}
   .tarjeta-asig{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;padding:14px}
@@ -224,7 +226,7 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
   .filtros-grupo button{flex:none;height:34px;padding:0 10px}
   .filtros-ir{display:none}
 }
-@media(min-width:761px){.hero-claves li{white-space:nowrap}.hero-claves{gap:8px 22px;letter-spacing:.08em}}
+@media(min-width:900px){.hero-claves li{white-space:nowrap}.hero-claves{gap:8px 22px;letter-spacing:.08em}}
 
 /* Líneas de correspondencia del mapa (20 dic, las pidió Johan): rectas por los huecos, acento a4, se dibujan al pasar */
 .mapa-rejilla{position:relative}
@@ -243,3 +245,22 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 @media(max-width:600px){.mapa-lineas .ml-linea{stroke-width:1.75}.mapa-lineas .ml-fondo{stroke-width:4}}
 /* El alto de la página cambia al filtrar: reservar siempre el sitio de la barra de scroll para que nada se desplace */
 html{scrollbar-gutter:stable}
+
+/* Mapa en el móvil (20 dic, lo pidió Johan): una columna por asignatura, casillas grandes con el título */
+.celda .ct{display:none}
+@media(max-width:600px){
+  .mapa-rejilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;align-items:start}
+  .mapa-fila{grid-template-columns:minmax(0,1fr);grid-template-rows:26px;grid-auto-rows:56px;gap:6px;align-items:stretch}
+  .mapa-asig{align-self:center;font-size:11px;letter-spacing:.1em;padding-left:2px}
+  .mapa-rejilla .celda{aspect-ratio:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:5px 7px;text-align:left}
+  .mapa-rejilla .celda .cn{flex:none;font:600 9.5px 'JetBrains Mono',monospace;line-height:13px;letter-spacing:.06em}
+  .mapa-rejilla .celda .ct{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0;font:400 11px/14px 'IBM Plex Sans',sans-serif;color:var(--muted);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  .mapa-rejilla .celda.hay .ct{color:var(--bg);font-weight:500}
+  .mapa-rejilla .celda.eco .ct{color:var(--text)}
+  .mapa-rejilla .celda.hay.eco .ct{color:var(--bg)}
+  .mapa-rejilla .celda.alta::after{top:8px;right:6px}
+  .mapa-rejilla .celda.gem::before{left:auto;right:16px;top:9.5px;bottom:auto;width:10px;transform:none}
+  .mapa-rejilla .celda.gem:not(.alta)::before{right:6px}
+  .mapa-leyenda{gap:6px 14px;font-size:9.5px;letter-spacing:.06em}
+  .mapa-ley .celda{width:12px}
+}

@@ -27,7 +27,7 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
 <figure class="mapa rev" style={`--cols:${cols}`} data-mapa>
   <figcaption class="mapa-cab">
     <span class="label" style="margin:0">— MAPA DEL ATLAS</span>
-    <span class="mapa-cifras"><b>{hechos}</b> con página <i>·</i> <b>{total - hechos}</b> por hacer <i>·</i> <b>{total}</b> oficiales</span>
+    <span class="mapa-cifras"><span><b>{hechos}</b> con página</span> <i>·</i> <span><b>{total - hechos}</b> por hacer</span> <i>·</i> <span><b>{total}</b> oficiales</span></span>
   </figcaption>
   <div class="mapa-rejilla">
     <svg class="mapa-lineas" aria-hidden="true" data-mapa-lineas></svg>
@@ -48,7 +48,7 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
               data-gemelos={gemelos(t.cruce).join(' ') || undefined}
               data-texto={texto}
               aria-label={texto}
-            >{nn(t.n)}</Tag>
+            ><span class="cn">{nn(t.n)}</span><span class="ct">{t.titulo}</span></Tag>
           );
         })}
       </div>
@@ -88,6 +88,21 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
       let [A, B] = [caja(de), caja(a)];
       const alReves = A.f > B.f;
       if (alReves) [A, B] = [B, A];
+      if (enColumnas()) {
+        // Móvil: cada asignatura es una columna. La línea sale por el lado, baja o sube por el pasillo
+        // entre columnas y, si salta una columna, la cruza por el hueco justo encima del destino.
+        const col = (i: number) => (filas[i].getBoundingClientRect().right + filas[i + 1].getBoundingClientRect().left) / 2 - o.left;
+        const ay = A.y + A.h / 2, by = B.y + B.h / 2;
+        const pts: [number, number][] = [[A.x + A.w, ay], [col(A.f), ay]];
+        if (B.f - A.f > 1) {
+          const hueco = parseFloat(getComputedStyle(filas[0]).rowGap) || 6;
+          const yr = B.y - hueco / 2;
+          pts.push([col(A.f), yr], [col(B.f - 1), yr], [col(B.f - 1), by]);
+        } else pts.push([col(A.f), by]);
+        pts.push([B.x, by]);
+        if (alReves) pts.reverse();
+        return pts;
+      }
       const ax = A.x + A.w / 2, bx = B.x + B.w / 2;
       const pts: [number, number][] = [[ax, A.y + A.h], [ax, pasillo(A.f)]];
       if (B.f - A.f > 1) {
@@ -98,14 +113,17 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
       } else pts.push([bx, pasillo(A.f)]);
       pts.push([bx, B.y]);
       if (alReves) pts.reverse();
-      return { d: 'M' + pts.map((p) => p.map((v) => Math.round(v * 10) / 10).join(' ')).join('L'), fin: pts[pts.length - 1], ini: pts[0], abajo: !alReves };
+      return pts;
     };
+    const enColumnas = () => getComputedStyle(rejilla).gridTemplateColumns.trim().split(/\s+/).length > 1;
     const dibujar = (c: HTMLElement, ids: string[]) => {
       svg.replaceChildren();
       ids.forEach((id, i) => {
         const t = rejilla.querySelector<HTMLElement>(`[data-id="${id}"]`);
         if (!t) return;
-        const { d, ini, fin, abajo } = ruta(c, t);
+        const pts = ruta(c, t);
+        const d = 'M' + pts.map((p) => p.map((v) => Math.round(v * 10) / 10).join(' ')).join('L');
+        const ini = pts[0], fin = pts[pts.length - 1], antes = pts[pts.length - 2];
         const linea = el('path', { d, class: 'ml-linea' }) as SVGPathElement;
         svg.append(el('path', { d, class: 'ml-fondo' }), linea);
         const L = linea.getTotalLength();
@@ -113,8 +131,10 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
         linea.style.animationDelay = `${i * 90}ms`;
         // Origen: cuadrado en el borde del tema; final: punta de flecha sobre el equivalente.
         svg.append(el('rect', { x: ini[0] - 3.5, y: ini[1] - 3.5, width: 7, height: 7, class: 'ml-origen' }));
-        const [x, y] = fin, k = abajo ? -1 : 1;
-        const punta = el('path', { d: `M${x - 4.5} ${y + 6 * k}L${x} ${y}L${x + 4.5} ${y + 6 * k}Z`, class: 'ml-punta' }) as SVGPathElement;
+        // Punta en la dirección del último tramo.
+        const [x, y] = fin, dx = Math.sign(fin[0] - antes[0]), dy = Math.sign(fin[1] - antes[1]);
+        const bx = x - dx * 6, by = y - dy * 6, px = -dy * 4.5, py = dx * 4.5;
+        const punta = el('path', { d: `M${bx + px} ${by + py}L${x} ${y}L${bx - px} ${by - py}Z`, class: 'ml-punta' }) as SVGPathElement;
         punta.style.animationDelay = `${i * 90 + 280}ms`;
         svg.append(punta);
       });
