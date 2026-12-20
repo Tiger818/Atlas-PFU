@@ -48,21 +48,25 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
       </div>
     ))}
   </div>
-  <p class="mapa-pie" aria-live="polite" data-mapa-pie>
-    <span class="mapa-ley"><i class="celda hay"></i> con página</span>
-    <span class="mapa-ley"><i class="celda"></i> por hacer</span>
-    <span class="mapa-ley"><i class="celda alta"></i> prioridad alta</span>
-    <span class="mapa-ayuda">Pasa por una casilla para ver el tema y sus equivalentes.</span>
-  </p>
+  <div class="mapa-pie">
+    <p class="mapa-leyenda">
+      <span class="mapa-ley"><i class="celda hay"></i> con página</span>
+      <span class="mapa-ley"><i class="celda"></i> por hacer</span>
+      <span class="mapa-ley"><i class="celda alta"></i> prioridad alta</span>
+    </p>
+    <!-- Altura fija: al cambiar el texto no se mueve nada de la página. -->
+    <p class="mapa-info" aria-live="polite" data-mapa-info>Pasa por una casilla o tócala para ver el tema y sus equivalentes.</p>
+  </div>
 </figure>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-mapa]').forEach((mapa) => {
-    const pie = mapa.querySelector<HTMLElement>('[data-mapa-pie]')!;
-    const ley = pie.innerHTML;
+    const info = mapa.querySelector<HTMLElement>('[data-mapa-info]')!;
+    const ayuda = info.textContent;
     const limpiar = () => {
       mapa.querySelectorAll('.eco,.foco').forEach((c) => c.classList.remove('eco', 'foco'));
-      pie.innerHTML = ley;
+      info.textContent = ayuda;
+      info.classList.remove('activo');
     };
     const mostrar = (c: HTMLElement) => {
       limpiar();
@@ -73,10 +77,8 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
         if (o.dataset.gemelos!.split(' ').includes(c.dataset.id!)) ids.push(o.dataset.id!);
       });
       ids.forEach((id) => mapa.querySelector(`[data-id="${id}"]`)?.classList.add('eco'));
-      const p = document.createElement('span');
-      p.className = 'mapa-tema';
-      p.textContent = c.dataset.texto!;
-      pie.replaceChildren(p);
+      info.textContent = c.dataset.texto!;
+      info.classList.add('activo');
     };
     mapa.querySelectorAll<HTMLElement>('.mapa-rejilla .celda').forEach((c) => {
       c.addEventListener('pointerenter', () => mostrar(c));
