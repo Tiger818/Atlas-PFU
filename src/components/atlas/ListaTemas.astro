@@ -4,8 +4,8 @@
 import type { Asignatura } from '../../data/asignaturas';
 import { nn, rutaTema } from '../../data/asignaturas';
 import { url } from '../../lib/url';
-interface Props { asig: Asignatura; publicados: number[] }
-const { asig, publicados } = Astro.props;
+interface Props { asig: Asignatura; publicados: number[]; titulares?: Record<number, string> }
+const { asig, publicados, titulares = {} } = Astro.props;
 ---
 <ol class="temas">
   {asig.temas.map((t) => {
@@ -13,10 +13,10 @@ const { asig, publicados } = Astro.props;
     const Tag = hay ? 'a' : 'div';
     const clave = `${asig.slug}/${t.n}`;
     return (
-      <li class={hay ? '' : 'sin'} data-tema={clave}>
+      <li class={hay ? '' : 'sin'} data-tema={clave} data-prio={t.prioridad} data-cruce={t.cruce ? '' : undefined}>
         <Tag class="fila" href={hay ? url(rutaTema(asig.slug, t.n)) : undefined}>
           <span class="num">T{nn(t.n)}</span>
-          <span class="tit">{t.titulo}</span>
+          <span class="tit">{t.titulo}{hay && titulares[t.n] && <span class="titular" set:html={titulares[t.n]} />}</span>
           <span class="tags">
             <span class="chip est" data-estado-de={clave} hidden></span>
             {t.prioridad && <span class={`chip prio-${t.prioridad}`}>{t.prioridad.toUpperCase()}</span>}

@@ -1,15 +1,31 @@
 ---
 import Base from '../layouts/Base.astro';
 import ListaTemas from '../components/atlas/ListaTemas.astro';
+import Mapa from '../components/atlas/Mapa.astro';
 import Medidor from '../components/atlas/Medidor.astro';
-import { asignaturas } from '../data/asignaturas';
+import { asignaturas, nn, type TemaCatalogo } from '../data/asignaturas';
 import { temasPublicados } from '../lib/temas';
 import { url } from '../lib/url';
 
 const temas = await temasPublicados();
 const pub = (slug: string) => temas.filter((t) => t.data.asignatura === slug).map((t) => t.data.numero);
+const publicados = Object.fromEntries(asignaturas.map((a) => [a.slug, pub(a.slug)]));
+const titulares = (slug: string) =>
+  Object.fromEntries(
+    temas
+      // Solo si el titular dice algo más que el título oficial.
+      .filter((t) => t.data.asignatura === slug && t.data.titular.replace(/<[^>]+>/g, '').trim() !== t.data.titulo.trim())
+      .map((t) => [t.data.numero, t.data.titular]),
+  );
 const total = asignaturas.reduce((n, a) => n + a.temas.length, 0);
-const [primera, ...resto] = asignaturas.map((a) => a.nombre.split(' '));
+const conEm = (nombre: string) => nombre.replace(/^(.*?)(\S+(?: y \S+)?)$/, '$1<em>$2</em>');
+// Siguiente tema sin página: el de más prioridad y, a igualdad, el de número más bajo.
+const peso = (t: TemaCatalogo) => ({ alta: 0, media: 1, baja: 2 })[t.prioridad ?? 'baja'] + (t.prioridad ? 0 : 1);
+const siguiente = (temasAsig: TemaCatalogo[], hechos: number[]) =>
+  temasAsig.filter((t) => !hechos.includes(t.n)).sort((x, y) => peso(x) - peso(y) || x.n - y.n)[0];
+const nAlta = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.prioridad === 'alta').length, 0);
+const nCon = temas.length;
+const nCruce = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.cruce).length, 0);
 ---
 <Base title="Atlas PFU · Inteligencia Artificial" description="Temas de estudio de la PFU en Inteligencia Artificial: Sistemas Inteligentes, IA e Ingeniería del Conocimiento y Aprendizaje Automático." pie="ATLAS PFU · INTELIGENCIA ARTIFICIAL · ESTUDIO POR MI CUENTA">
 <header>
@@ -17,29 +33,73 @@ const [primera, ...resto] = asignaturas.map((a) => a.nombre.split(' '));
   <div class="hero rev atlas-hero">
     <span class="label">· TRES ASIGNATURAS, {total} TEMAS</span>
     <h1>Atlas de <em>Inteligencia Artificial</em></h1>
-    <p>Los temas de la PFU reelaborados como apuntes interactivos: teoría por apartados, visualizaciones paso a paso, entrenamientos con solución y un test de 25 preguntas por tema.</p>
-    <div class="resumen">
-      <div><b>TEMAS CON PÁGINA</b><span>{temas.length}</span></div>
-      <div><b>TEMAS OFICIALES</b><span>{total}</span></div>
-      <div><b>POR HACER</b><span>{total - temas.length}</span></div>
-    </div>
+    <p>Los temas de la PFU reelaborados como apuntes interactivos.</p>
+    <ul class="hero-claves" aria-label="Qué trae cada tema">
+      <li><b>01</b>Teoría por apartados</li>
+      <li><b>02</b>Visualizaciones paso a paso</li>
+      <li><b>03</b>Entrenamientos con solución</li>
+      <li><b>04</b>Test de 25 preguntas</li>
+    </ul>
   </div>
+  <Mapa publicados={publicados} />
 </header>
 <main>
-  <div class="leyenda" aria-label="Leyenda">
-    <span><span class="chip prio-alta">ALTA</span><span class="chip prio-media">MEDIA</span><span class="chip prio-baja">BAJA</span> prioridad</span>
-    <span><span class="chip">↔</span> se repite en otra asignatura</span>
+  <section class="portada-asigs" aria-label="Asignaturas">
+    {asignaturas.map((a, i) => {
+      const hechos = publicados[a.slug];
+      const sig = siguiente(a.temas, hechos);
+      return (
+        <a class="tarjeta-asig rev" data-c={a.c} href={`#${a.slug}`}>
+          <span class="label">— ASIGNATURA {i + 1} · {a.corto}</span>
+          <h2 set:html={conEm(a.nombre)} />
+          <span class="ta-periodo">{a.periodo}</span>
+          <span class="ta-cifra"><b>{hechos.length}</b> / {a.temas.length}<small>temas con página</small></span>
+          <Medidor asig={a} publicados={hechos} />
+          {sig && <span class="ta-sig"><b>SIGUIENTE POR HACER</b>T{nn(sig.n)} · {sig.titulo}</span>}
+        </a>
+      );
+    })}
+  </section>
+
+  <div class="filtros" role="toolbar" aria-label="Filtrar temas" data-filtros>
+    <span class="filtros-rot">VER</span>
+    <button type="button" aria-pressed="true" data-filtro="todos">TODOS <i>{total}</i></button>
+    <button type="button" aria-pressed="false" data-filtro="con">CON PÁGINA <i>{nCon}</i></button>
+    <button type="button" aria-pressed="false" data-filtro="alta">PRIORIDAD ALTA <i>{nAlta}</i></button>
+    <button type="button" aria-pressed="false" data-filtro="cruce">↔ SE REPITEN <i>{nCruce}</i></button>
   </div>
+
   {asignaturas.map((a, i) => (
     <section class="asig rev" data-c={a.c} id={a.slug}>
       <span class="label">— ASIGNATURA {i + 1} · {a.corto}</span>
       <div class="asig-head">
-        <h2><a href={url(`${a.slug}/`)} set:html={a.nombre.replace(/^(.*?)(\S+(?: y \S+)?)$/, '$1<em>$2</em>')} /></h2>
+        <h2><a href={url(`${a.slug}/`)} set:html={conEm(a.nombre)} /></h2>
         <span class="asig-meta">{a.periodo.toUpperCase()}</span>
       </div>
-      <Medidor asig={a} publicados={pub(a.slug)} />
-      <ListaTemas asig={a} publicados={pub(a.slug)} />
+      <Medidor asig={a} publicados={publicados[a.slug]} />
+      <ListaTemas asig={a} publicados={publicados[a.slug]} titulares={titulares(a.slug)} />
+      <p class="asig-vacia" hidden>Ningún tema de esta asignatura con este filtro.</p>
     </section>
   ))}
 </main>
+<script>
+  const barra = document.querySelector<HTMLElement>('[data-filtros]');
+  const pasa: Record<string, (li: HTMLElement) => boolean> = {
+    todos: () => true,
+    con: (li) => !li.classList.contains('sin'),
+    alta: (li) => li.dataset.prio === 'alta',
+    cruce: (li) => 'cruce' in li.dataset,
+  };
+  barra?.querySelectorAll<HTMLButtonElement>('[data-filtro]').forEach((b) =>
+    b.addEventListener('click', () => {
+      barra.querySelectorAll('[data-filtro]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      const f = pasa[b.dataset.filtro!];
+      document.querySelectorAll<HTMLElement>('section.asig').forEach((s) => {
+        let n = 0;
+        s.querySelectorAll<HTMLElement>('.temas > li').forEach((li) => { const v = f(li); li.hidden = !v; if (v) n++; });
+        s.querySelector<HTMLElement>('.asig-vacia')!.hidden = n > 0;
+      });
+    }),
+  );
+</script>
 </Base>

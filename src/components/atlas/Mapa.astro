@@ -1,0 +1,88 @@
+---
+// Mapa del atlas: los temas oficiales de las tres asignaturas como casillas, una fila por asignatura.
+// Llena = tiene página (enlaza); a trazos = por hacer; punto = prioridad alta.
+// Al pasar por una casilla se iluminan los temas equivalentes de otra asignatura («↔»).
+import { asignaturas, nn, rutaTema } from '../../data/asignaturas';
+import { url } from '../../lib/url';
+interface Props { publicados: Record<string, number[]> }
+const { publicados } = Astro.props;
+
+const cortoASlug = Object.fromEntries(asignaturas.map((a) => [a.corto, a.slug]));
+// «IA-IC T11» → ['ia-ingenieria-conocimiento/11']; «AA T1-T2» → dos; «AA» (sin tema) → ninguno.
+const gemelos = (cruce?: string) => {
+  const m = cruce?.match(/^(\S+)(?: T(\d+)(?:-T(\d+))?)?$/);
+  if (!m || !m[2] || !cortoASlug[m[1]]) return [];
+  const [a, b] = [+m[2], +(m[3] ?? m[2])];
+  return Array.from({ length: b - a + 1 }, (_, i) => `${cortoASlug[m[1]]}/${a + i}`);
+};
+const cols = Math.max(...asignaturas.map((a) => a.temas.length));
+const total = asignaturas.reduce((n, a) => n + a.temas.length, 0);
+const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
+---
+<figure class="mapa rev" style={`--cols:${cols}`} data-mapa>
+  <figcaption class="mapa-cab">
+    <span class="label" style="margin:0">— MAPA DEL ATLAS</span>
+    <span class="mapa-cifras"><b>{hechos}</b> con página <i>·</i> <b>{total - hechos}</b> por hacer <i>·</i> <b>{total}</b> oficiales</span>
+  </figcaption>
+  <div class="mapa-rejilla">
+    {asignaturas.map((a) => (
+      <div class="mapa-fila" data-c={a.c}>
+        <a class="mapa-asig" href={`#${a.slug}`}>{a.corto}</a>
+        {a.temas.map((t) => {
+          const hay = (publicados[a.slug] ?? []).includes(t.n);
+          const Tag = hay ? 'a' : 'span';
+          const texto = `${a.corto} · T${nn(t.n)} · ${t.titulo}${hay ? '' : ' · por hacer'}${t.cruce ? ` · se repite en ${t.cruce}` : ''}`;
+          return (
+            <Tag
+              class:list={['celda', { hay, alta: t.prioridad === 'alta' }]}
+              href={hay ? url(rutaTema(a.slug, t.n)) : undefined}
+              tabindex={hay ? undefined : 0}
+              role={hay ? undefined : 'img'}
+              data-id={`${a.slug}/${t.n}`}
+              data-gemelos={gemelos(t.cruce).join(' ') || undefined}
+              data-texto={texto}
+              aria-label={texto}
+            >{nn(t.n)}</Tag>
+          );
+        })}
+      </div>
+    ))}
+  </div>
+  <p class="mapa-pie" aria-live="polite" data-mapa-pie>
+    <span class="mapa-ley"><i class="celda hay"></i> con página</span>
+    <span class="mapa-ley"><i class="celda"></i> por hacer</span>
+    <span class="mapa-ley"><i class="celda alta"></i> prioridad alta</span>
+    <span class="mapa-ayuda">Pasa por una casilla para ver el tema y sus equivalentes.</span>
+  </p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-mapa]').forEach((mapa) => {
+    const pie = mapa.querySelector<HTMLElement>('[data-mapa-pie]')!;
+    const ley = pie.innerHTML;
+    const limpiar = () => {
+      mapa.querySelectorAll('.eco,.foco').forEach((c) => c.classList.remove('eco', 'foco'));
+      pie.innerHTML = ley;
+    };
+    const mostrar = (c: HTMLElement) => {
+      limpiar();
+      c.classList.add('foco');
+      const ids = (c.dataset.gemelos || '').split(' ').filter(Boolean);
+      // También al revés: los temas que apuntan a este.
+      mapa.querySelectorAll<HTMLElement>('[data-gemelos]').forEach((o) => {
+        if (o.dataset.gemelos!.split(' ').includes(c.dataset.id!)) ids.push(o.dataset.id!);
+      });
+      ids.forEach((id) => mapa.querySelector(`[data-id="${id}"]`)?.classList.add('eco'));
+      const p = document.createElement('span');
+      p.className = 'mapa-tema';
+      p.textContent = c.dataset.texto!;
+      pie.replaceChildren(p);
+    };
+    mapa.querySelectorAll<HTMLElement>('.mapa-rejilla .celda').forEach((c) => {
+      c.addEventListener('pointerenter', () => mostrar(c));
+      c.addEventListener('focus', () => mostrar(c));
+    });
+    mapa.querySelector('.mapa-rejilla')!.addEventListener('pointerleave', limpiar);
+    mapa.addEventListener('focusout', (e) => { if (!mapa.contains((e as FocusEvent).relatedTarget as Node)) limpiar(); });
+  });
+</script>
