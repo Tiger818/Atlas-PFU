@@ -1,0 +1,25 @@
+---
+asignatura: ia-ingenieria-conocimiento
+numero: 2
+titulo: "Búsqueda"
+titular: "Encontrar el camino <em>sin mirarlo todo</em>"
+entradilla: "Cómo resuelve un agente un problema buscando: formularlo bien, explorar sin pistas en anchura, en profundidad o por coste, guiarse con una heurística en la búsqueda voraz y en A*, y mejorar una solución completa con la escalada y el recocido simulado. Todo con el robot del almacén y su código en Python."
+ficha:
+  lectura: "≈ 70 min de lectura · más los ejercicios"
+  nivel: "Intermedio · práctico"
+  previo: "IA-IC · tema 1 y Sistemas Inteligentes · tema 1"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 2 - Busqueda.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-bu.js?raw';
+import viz2 from './viz/02-es.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />
