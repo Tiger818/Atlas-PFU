@@ -52,7 +52,6 @@ const nCruce = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.cruce).l
         <a class="tarjeta-asig rev" data-c={a.c} href={`#${a.slug}`}>
           <span class="label">— ASIGNATURA {i + 1} · {a.corto}</span>
           <h2 set:html={conEm(a.nombre)} />
-          <span class="ta-periodo">{a.periodo}</span>
           <span class="ta-cifra"><b>{hechos.length}</b> / {a.temas.length}<small>temas con página</small></span>
           <Medidor asig={a} publicados={hechos} />
           {sig && <span class="ta-sig"><b>SIGUIENTE POR HACER</b>T{nn(sig.n)} · {sig.titulo}</span>}
@@ -74,7 +73,6 @@ const nCruce = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.cruce).l
       <span class="label">— ASIGNATURA {i + 1} · {a.corto}</span>
       <div class="asig-head">
         <h2><a href={url(`${a.slug}/`)} set:html={conEm(a.nombre)} /></h2>
-        <span class="asig-meta">{a.periodo.toUpperCase()}</span>
       </div>
       <Medidor asig={a} publicados={publicados[a.slug]} />
       <ListaTemas asig={a} publicados={publicados[a.slug]} titulares={titulares(a.slug)} />

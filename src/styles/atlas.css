@@ -169,7 +169,6 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .tarjeta-asig .label{font-size:10px;margin-bottom:8px}
 .tarjeta-asig h2{margin:0;font-family:Fraunces,serif;font-weight:700;font-variation-settings:'SOFT' 20,'opsz' 72;font-size:21px;line-height:1.18}
 .tarjeta-asig h2 em{font-style:italic;font-weight:300;color:var(--c)}
-.ta-periodo{margin-top:6px;font-size:13px;color:var(--muted)}
 .ta-cifra{margin-top:auto;padding-top:16px;font:300 15px Fraunces,serif;color:var(--faint)}
 .ta-cifra b{font-weight:400;font-size:34px;color:var(--text)}
 .ta-cifra small{display:block;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
@@ -205,10 +204,10 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
   .mapa-cifras{font-size:9.5px;letter-spacing:.06em}.mapa-cifras b{font-size:16px}
   .portada-asigs{gap:10px;margin-top:28px}
   .tarjeta-asig{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;padding:14px}
-  .tarjeta-asig .label,.tarjeta-asig h2,.tarjeta-asig .medidor,.ta-sig{grid-column:1/-1}
+  .tarjeta-asig .label,.tarjeta-asig .medidor,.ta-sig{grid-column:1/-1}
   .tarjeta-asig h2{font-size:19px}
-  .ta-periodo{grid-column:1;align-self:end;margin:0;font-size:12px}
-  .ta-cifra{grid-column:2;grid-row:3;padding-top:0;text-align:right}.ta-cifra b{font-size:26px}.ta-cifra small{display:none}
+  .tarjeta-asig h2{grid-column:1}
+  .ta-cifra{grid-column:2;grid-row:2;align-self:end;padding-top:0;text-align:right}.ta-cifra b{font-size:26px}.ta-cifra small{display:none}
   .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:36px}
   .filtros::-webkit-scrollbar{display:none}
   .filtros button{flex:none;height:32px;padding:0 10px}
