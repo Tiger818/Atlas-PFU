@@ -10,7 +10,9 @@ export function getStaticPaths() {
   return asignaturas.map((asig) => ({ params: { asignatura: asig.slug }, props: { asig } }));
 }
 const { asig } = Astro.props as { asig: Asignatura };
-const publicados = (await temasPublicados(asig.slug)).map((t) => t.data.numero);
+const temas = await temasPublicados(asig.slug);
+const publicados = temas.map((t) => t.data.numero);
+const titulares = Object.fromEntries(temas.map((t) => [t.data.numero, t.data.titular]));
 const n = asignaturas.indexOf(asig) + 1;
 ---
 <Base title={`${asig.nombre} · Atlas PFU`} pie={`${asig.nombre.toUpperCase()} · ATLAS PFU · INTELIGENCIA ARTIFICIAL`}>
@@ -28,7 +30,7 @@ const n = asignaturas.indexOf(asig) + 1;
 <main>
   <section class="asig" data-c={asig.c} style="margin-top:0">
     <Medidor asig={asig} publicados={publicados} />
-    <ListaTemas asig={asig} publicados={publicados} />
+    <ListaTemas asig={asig} publicados={publicados} titulares={titulares} />
   </section>
 </main>
 </Base>

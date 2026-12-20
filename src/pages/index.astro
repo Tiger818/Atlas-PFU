@@ -1,15 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import ListaTemas from '../components/atlas/ListaTemas.astro';
+import Mapa from '../components/atlas/Mapa.astro';
 import Medidor from '../components/atlas/Medidor.astro';
-import { asignaturas } from '../data/asignaturas';
+import { asignaturas, nn, type TemaCatalogo } from '../data/asignaturas';
 import { temasPublicados } from '../lib/temas';
 import { url } from '../lib/url';
 
 const temas = await temasPublicados();
 const pub = (slug: string) => temas.filter((t) => t.data.asignatura === slug).map((t) => t.data.numero);
+const publicados = Object.fromEntries(asignaturas.map((a) => [a.slug, pub(a.slug)]));
+const titulares = (slug: string) =>
+  Object.fromEntries(
+    // El esquema (content.config.ts) ya exige que el titular no repita el título oficial.
+    temas.filter((t) => t.data.asignatura === slug).map((t) => [t.data.numero, t.data.titular]),
+  );
 const total = asignaturas.reduce((n, a) => n + a.temas.length, 0);
-const [primera, ...resto] = asignaturas.map((a) => a.nombre.split(' '));
+const conEm = (nombre: string) => nombre.replace(/^(.*?)(\S+(?: y \S+)?)$/, '$1<em>$2</em>');
+// Siguiente tema sin página: el de más prioridad y, a igualdad, el de número más bajo.
+const peso = (t: TemaCatalogo) => ({ alta: 0, media: 1, baja: 2 })[t.prioridad ?? 'baja'] + (t.prioridad ? 0 : 1);
+const siguiente = (temasAsig: TemaCatalogo[], hechos: number[]) =>
+  temasAsig.filter((t) => !hechos.includes(t.n)).sort((x, y) => peso(x) - peso(y) || x.n - y.n)[0];
+const nAlta = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.prioridad === 'alta').length, 0);
+const nCon = temas.length;
+const nCruce = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.cruce).length, 0);
 ---
 <Base title="Atlas PFU · Inteligencia Artificial" description="Temas de estudio de la PFU en Inteligencia Artificial: Sistemas Inteligentes, IA e Ingeniería del Conocimiento y Aprendizaje Automático." pie="ATLAS PFU · INTELIGENCIA ARTIFICIAL · ESTUDIO POR MI CUENTA">
 <header>
@@ -17,29 +31,108 @@ const [primera, ...resto] = asignaturas.map((a) => a.nombre.split(' '));
   <div class="hero rev atlas-hero">
     <span class="label">· TRES ASIGNATURAS, {total} TEMAS</span>
     <h1>Atlas de <em>Inteligencia Artificial</em></h1>
-    <p>Los temas de la PFU reelaborados como apuntes interactivos: teoría por apartados, visualizaciones paso a paso, entrenamientos con solución y un test de 25 preguntas por tema.</p>
-    <div class="resumen">
-      <div><b>TEMAS CON PÁGINA</b><span>{temas.length}</span></div>
-      <div><b>TEMAS OFICIALES</b><span>{total}</span></div>
-      <div><b>POR HACER</b><span>{total - temas.length}</span></div>
-    </div>
+    <p>Los temas de la PFU reelaborados como apuntes interactivos.</p>
+    <ul class="hero-claves" aria-label="Qué trae cada tema">
+      <li>Teoría por apartados</li>
+      <li>Visualizaciones paso a paso</li>
+      <li>Entrenamientos con solución</li>
+      <li>Test de 25 preguntas</li>
+    </ul>
   </div>
+  <Mapa publicados={publicados} />
 </header>
 <main>
-  <div class="leyenda" aria-label="Leyenda">
-    <span><span class="chip prio-alta">ALTA</span><span class="chip prio-media">MEDIA</span><span class="chip prio-baja">BAJA</span> prioridad</span>
-    <span><span class="chip">↔</span> se repite en otra asignatura</span>
+  <section class="portada-asigs" aria-label="Asignaturas">
+    {asignaturas.map((a, i) => {
+      const hechos = publicados[a.slug];
+      const sig = siguiente(a.temas, hechos);
+      return (
+        <a class="tarjeta-asig rev" data-c={a.c} href={`#${a.slug}`}>
+          <span class="label">— ASIGNATURA {i + 1} · {a.corto}</span>
+          <h2 set:html={conEm(a.nombre)} />
+          <span class="ta-cifra"><b>{hechos.length}</b> / {a.temas.length}<small>temas con página</small></span>
+          <Medidor asig={a} publicados={hechos} />
+          {sig && <span class="ta-sig"><b>SIGUIENTE POR HACER</b>T{nn(sig.n)} · {sig.titulo}</span>}
+        </a>
+      );
+    })}
+  </section>
+
+  <div class="filtros" data-filtros>
+    <div class="filtros-grupo" role="group" aria-label="Filtrar temas">
+      <button type="button" aria-pressed="true" data-filtro="todos" data-n={total}><span>TODOS</span><i>{total}</i></button>
+      <button type="button" aria-pressed="false" data-filtro="con" data-n={nCon}><span>CON PÁGINA</span><i>{nCon}</i></button>
+      <button type="button" aria-pressed="false" data-filtro="alta" data-n={nAlta}><span>PRIORIDAD ALTA</span><i>{nAlta}</i></button>
+      <button type="button" aria-pressed="false" data-filtro="cruce" data-n={nCruce}><span>↔ SE REPITEN</span><i>{nCruce}</i></button>
+      <span class="filtros-ind" aria-hidden="true"></span>
+    </div>
+    <span class="filtros-res" aria-live="polite" data-filtros-res>{total} de {total} temas</span>
+    <nav class="filtros-ir" aria-label="Ir a la asignatura">
+      {asignaturas.map((a) => <a href={`#${a.slug}`} data-c={a.c} data-ir={a.slug}>{a.corto}</a>)}
+    </nav>
   </div>
+
   {asignaturas.map((a, i) => (
     <section class="asig rev" data-c={a.c} id={a.slug}>
       <span class="label">— ASIGNATURA {i + 1} · {a.corto}</span>
       <div class="asig-head">
-        <h2><a href={url(`${a.slug}/`)} set:html={a.nombre.replace(/^(.*?)(\S+(?: y \S+)?)$/, '$1<em>$2</em>')} /></h2>
-        <span class="asig-meta">{a.periodo.toUpperCase()}</span>
+        <h2><a href={url(`${a.slug}/`)} set:html={conEm(a.nombre)} /></h2>
       </div>
-      <Medidor asig={a} publicados={pub(a.slug)} />
-      <ListaTemas asig={a} publicados={pub(a.slug)} />
+      <Medidor asig={a} publicados={publicados[a.slug]} />
+      <ListaTemas asig={a} publicados={publicados[a.slug]} titulares={titulares(a.slug)} />
+      <p class="asig-vacia" hidden>Ningún tema de esta asignatura con este filtro.</p>
     </section>
   ))}
 </main>
+<script>
+  const barra = document.querySelector<HTMLElement>('[data-filtros]');
+  const pasa: Record<string, (li: HTMLElement) => boolean> = {
+    todos: () => true,
+    con: (li) => !li.classList.contains('sin'),
+    alta: (li) => li.dataset.prio === 'alta',
+    cruce: (li) => 'cruce' in li.dataset,
+  };
+  if (barra) {
+    const grupo = barra.querySelector<HTMLElement>('.filtros-grupo')!;
+    const ind = barra.querySelector<HTMLElement>('.filtros-ind')!;
+    const res = barra.querySelector<HTMLElement>('[data-filtros-res]')!;
+    const total = barra.querySelector<HTMLElement>('[data-filtro="todos"]')!.dataset.n;
+    // La raya del filtro activo se desliza bajo el botón: solo cambia transform y width, nunca el layout.
+    const mover = () => {
+      const b = grupo.querySelector<HTMLElement>('[aria-pressed="true"]')!;
+      ind.style.width = `${b.offsetWidth}px`;
+      ind.style.transform = `translateX(${b.offsetLeft}px)`;
+    };
+    grupo.querySelectorAll<HTMLButtonElement>('[data-filtro]').forEach((b) =>
+      b.addEventListener('click', () => {
+        grupo.querySelectorAll('[data-filtro]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        mover();
+        const f = pasa[b.dataset.filtro!];
+        let vis = 0;
+        document.querySelectorAll<HTMLElement>('section.asig').forEach((s) => {
+          let n = 0;
+          s.querySelectorAll<HTMLElement>('.temas > li').forEach((li) => { const v = f(li); li.hidden = !v; if (v) n++; });
+          s.querySelector<HTMLElement>('.asig-vacia')!.hidden = n > 0;
+          vis += n;
+        });
+        res.textContent = `${vis} de ${total} temas`;
+      }),
+    );
+    mover();
+    addEventListener('resize', mover);
+    document.fonts?.ready.then(mover);
+    // Asignatura en pantalla (la última cuya cabecera ya pasó bajo la barra): se marca en «ir a».
+    const ir = [...barra.querySelectorAll<HTMLElement>('[data-ir]')];
+    const secciones = [...document.querySelectorAll<HTMLElement>('section.asig')];
+    let pendiente = false;
+    const marcar = () => {
+      pendiente = false;
+      const linea = barra.getBoundingClientRect().bottom + 24;
+      const actual = secciones.filter((s) => s.getBoundingClientRect().top <= linea).pop();
+      ir.forEach((a) => a.classList.toggle('aqui', !!actual && a.dataset.ir === actual.id));
+    };
+    addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(marcar); } }, { passive: true });
+    marcar();
+  }
+</script>
 </Base>
