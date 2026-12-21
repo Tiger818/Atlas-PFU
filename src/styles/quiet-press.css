@@ -70,7 +70,7 @@ footer{padding:64px 20px 40px;color:var(--faint);font:400 12px 'JetBrains Mono',
 .bar{display:grid;grid-template-columns:repeat(6,1fr);height:3px;margin-bottom:16px}
 .bar i:nth-child(1){background:var(--a1)}.bar i:nth-child(2){background:var(--a2)}.bar i:nth-child(3){background:var(--a3)}.bar i:nth-child(4){background:var(--a4)}.bar i:nth-child(5){background:var(--a5)}.bar i:nth-child(6){background:var(--a6)}
 .js .rev{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
-.quiz-on details{display:none}
+.quiz-on details:not(.plegable){display:none}
 .qwrap{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--c);border-radius:2px;padding:18px;margin:18px 0}
 .qhead{display:flex;justify-content:space-between;gap:12px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--faint);margin-bottom:10px}
 .qbar{height:2px;background:var(--border);margin-bottom:18px}.qbar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}

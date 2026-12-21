@@ -272,3 +272,31 @@ html{scrollbar-gutter:stable}
   .filtros-grupo button:nth-of-type(n+3){border-bottom:0}
   .filtros-grupo button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* Apartados plegables (src/scripts/plegar.js) */
+.plegable>summary{display:flex;align-items:center;gap:6px 14px;list-style:none;-webkit-tap-highlight-color:transparent}
+.plegable>summary::-webkit-details-marker{display:none}
+.plegable>summary::before{content:'';flex:none;width:7px;height:7px;margin:0 3px 0 2px;border:solid var(--c);border-width:0 1.8px 1.8px 0;transform:rotate(-45deg);transition:transform .2s}
+.plegable[open]>summary::before{transform:rotate(45deg)}
+.plegable>summary:focus-visible,.plegable-fin:focus-visible,.plegable-todo:focus-visible{outline:2px solid var(--c,var(--a1));outline-offset:2px}
+.plegable-a{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--text)}
+.plegable-n{margin-left:auto;text-align:right;font:500 11px/1.5 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--faint)}
+.plegable-apartado{background:none;border:0;padding:0;margin:0}
+.plegable-apartado>summary{min-height:48px;padding:10px 16px;background:var(--surface);border:1px solid var(--border-strong);border-left:2px solid var(--c);border-radius:2px}
+.plegable-apartado>summary:hover{border-color:var(--c)}
+.plegable-apartado[open]>summary{margin-bottom:26px}
+.plegable-preguntas{margin:34px 0 18px;padding:0;background:none}
+.plegable-preguntas>summary{min-height:56px;padding:10px 16px}
+.plegable-preguntas>summary .sub{margin:0;font-size:19px}
+.plegable-preguntas>:not(summary){margin-left:16px;margin-right:16px}
+.plegable-preguntas[open]{padding-bottom:8px}
+.plegable-fin,.plegable-todo{background:var(--surface);color:var(--muted);border:1px solid var(--border-strong);border-radius:2px;padding:0 14px;min-height:40px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer}
+.plegable-fin{display:block;margin:26px 0 0 auto}
+.plegable-fin:hover,.plegable-todo:hover{color:var(--text);border-color:var(--c,var(--a1))}
+.plegable-barra{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:20px}
+.plegable-barra .plegable-n{margin:0;text-align:left}
+.plegable-barra .plegable-todo{min-width:124px}
+.toc .toc-head .plegable-todo{min-width:104px;min-height:32px;padding:0 10px;font-size:10px}
+@media(max-width:600px){.plegable-apartado>summary{flex-wrap:wrap}.plegable-f{display:none}}
+@media(prefers-reduced-motion:reduce){.plegable>summary::before{transition:none}}
+@media print{.plegable-barra,.plegable-fin,.plegable-apartado>summary{display:none}}

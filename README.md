@@ -25,9 +25,12 @@ npm run preview   # sirve dist/
 | Carcasa común (fuentes, barra, Papel ↔ Tinta, pie) | `src/layouts/Base.astro` |
 | Componentes para escribir temas en MDX | `src/components/tema/` |
 | CSS Quiet Press común / piezas del atlas | `src/styles/quiet-press.css`, `src/styles/atlas.css` |
-| Scripts comunes (revelado, test, índice) | `src/scripts/` |
+| Scripts comunes (revelado, test, índice, apartados plegables) | `src/scripts/` |
 
 Un cambio en el CSS, el índice o el test se aplica a todos los temas a la vez.
+
+Los apartados se pliegan solos (`src/scripts/plegar.js`): el contenido se escribe entero, sin marcar nada, y al cargar
+quedan a la vista el título y la entradilla de cada uno. Por eso conviene que todo apartado tenga su `lede`.
 
 ## Añadir un tema
 
