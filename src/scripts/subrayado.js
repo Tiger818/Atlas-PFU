@@ -4,7 +4,7 @@
 // Se guardan en KV a través de la API privada; sin sesión este script no hace nada.
 const BASE = (document.documentElement.dataset.base || '/').replace(/\/?$/, '/');
 const API = BASE + 'privado/api/subrayados/';
-const FUERA = 'script,style,svg,button,input,select,textarea,.tema-nav,.material-privado,.subr-bar,.subr-pop';
+const FUERA = 'script,style,svg,button,input,select,textarea,.tema-nav,.material-privado,.subr-bar,.subr-pop,.plegable-a,.plegable-n';
 const CTX = 40;
 
 const main = document.querySelector('main[data-tema]');
@@ -158,7 +158,7 @@ async function iniciar() {
   const h = location.hash.match(/^#subr-([a-z0-9]+)$/);
   const destino = h && document.getElementById('subr-' + h[1]);
   if (destino) {
-    destino.closest('details')?.setAttribute('open', '');
+    for (let d = destino.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     destino.scrollIntoView({ block: 'center' });
     main.querySelectorAll(`mark[data-subr="${h[1]}"]`).forEach((m) => m.classList.add('destello'));
   }
