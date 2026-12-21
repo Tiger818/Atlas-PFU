@@ -182,7 +182,7 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .filtros-grupo{position:relative;display:flex;flex:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:2px}
 .filtros-grupo button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;background:none;color:var(--muted);border:0;border-right:1px dashed var(--border-strong);font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;cursor:pointer;transition:color .15s,background .15s}
 .filtros-grupo button:last-of-type{border-right:0}
-.filtros-grupo button i{display:inline-grid;place-items:center;min-width:22px;height:18px;padding:0 4px;box-sizing:border-box;font-style:normal;font-size:10px;letter-spacing:0;color:var(--faint);border:1px solid var(--border-strong);border-radius:2px;transition:color .15s,border-color .15s,background .15s}
+.filtros-grupo button i{flex:none;display:inline-grid;place-items:center;min-width:22px;height:18px;padding:0 4px;box-sizing:border-box;font-style:normal;font-size:10px;letter-spacing:0;color:var(--faint);border:1px solid var(--border-strong);border-radius:2px;transition:color .15s,border-color .15s,background .15s}
 .filtros-grupo button:hover{color:var(--text);background:color-mix(in srgb,var(--a1) 6%,transparent)}
 .filtros-grupo button:focus-visible{outline:2px solid var(--a1);outline-offset:-2px}
 .filtros-grupo button[aria-pressed="true"]{color:var(--text);background:color-mix(in srgb,var(--a1) 11%,transparent)}
@@ -221,9 +221,8 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
   .tarjeta-asig h2{grid-column:1}
   .ta-cifra{grid-column:2;grid-row:2;align-self:end;padding-top:0;text-align:right}.ta-cifra b{font-size:26px}.ta-cifra small{display:none}
   .filtros{margin-top:36px;padding:8px 20px}
-  .filtros-grupo{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
-  .filtros-grupo::-webkit-scrollbar{display:none}
-  .filtros-grupo button{flex:none;height:34px;padding:0 10px}
+  .filtros-grupo{flex:1;min-width:0}
+  .filtros-grupo button{flex:1 1 auto;justify-content:center;height:34px;padding:0 8px}
   .filtros-ir{display:none}
 }
 @media(min-width:900px){.hero-claves li{white-space:nowrap}.hero-claves{gap:8px 22px;letter-spacing:.08em}}
@@ -263,4 +262,13 @@ html{scrollbar-gutter:stable}
   .mapa-rejilla .celda.gem:not(.alta)::before{right:6px}
   .mapa-leyenda{gap:6px 14px;font-size:9.5px;letter-spacing:.06em}
   .mapa-ley .celda{width:12px}
+}
+
+/* Filtros en el móvil en vertical (21 dic, lo pidió Johan): sin deslizar, los cuatro a la vista en 2 × 2 */
+@media(max-width:560px){
+  .filtros-grupo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filtros-grupo button{min-width:0;justify-content:space-between;height:36px;padding:0 10px;letter-spacing:.05em;border-right:1px dashed var(--border-strong);border-bottom:1px dashed var(--border-strong)}
+  .filtros-grupo button:nth-of-type(2n){border-right:0}
+  .filtros-grupo button:nth-of-type(n+3){border-bottom:0}
+  .filtros-grupo button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
