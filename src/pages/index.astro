@@ -101,7 +101,8 @@ const nCruce = asignaturas.reduce((n, a) => n + a.temas.filter((t) => t.cruce).l
     const mover = () => {
       const b = grupo.querySelector<HTMLElement>('[aria-pressed="true"]')!;
       ind.style.width = `${b.offsetWidth}px`;
-      ind.style.transform = `translateX(${b.offsetLeft}px)`;
+      // En el móvil los filtros van en 2 × 2: la raya baja también a la fila del botón.
+      ind.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop + b.offsetHeight - grupo.clientHeight}px)`;
     };
     grupo.querySelectorAll<HTMLButtonElement>('[data-filtro]').forEach((b) =>
       b.addEventListener('click', () => {
