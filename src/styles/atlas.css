@@ -143,7 +143,7 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .mapa-cifras b{font:400 20px Fraunces,serif;letter-spacing:0;color:var(--text);margin-right:2px}
 .mapa-cifras i{font-style:normal;color:var(--dim);margin:0 4px}
 .mapa-cifras > span{white-space:nowrap}
-.mapa-rejilla{display:grid;gap:18px}
+.mapa-rejilla{display:grid;gap:28px}
 .mapa-fila{display:grid;grid-template-columns:56px repeat(var(--cols),minmax(0,1fr));gap:5px;align-items:center}
 .mapa-asig{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--c);text-decoration:none}
 .mapa-asig:hover{text-decoration:underline;text-underline-offset:4px}
@@ -249,7 +249,7 @@ html{scrollbar-gutter:stable}
 /* Mapa en el móvil (20 dic, lo pidió Johan): una columna por asignatura, casillas grandes con el título */
 .celda .ct{display:none}
 @media(max-width:600px){
-  .mapa-rejilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;align-items:start}
+  .mapa-rejilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;align-items:start}
   .mapa-fila{grid-template-columns:minmax(0,1fr);grid-template-rows:26px;grid-auto-rows:56px;gap:6px;align-items:stretch}
   .mapa-asig{align-self:center;font-size:11px;letter-spacing:.1em;padding-left:2px}
   .mapa-rejilla .celda{aspect-ratio:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:5px 7px;text-align:left}

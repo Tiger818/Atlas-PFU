@@ -84,14 +84,17 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
       const o = rejilla.getBoundingClientRect();
       const filas = [...rejilla.querySelectorAll<HTMLElement>('.mapa-fila')];
       const caja = (e: HTMLElement) => { const q = e.getBoundingClientRect(); return { x: q.left - o.left, y: q.top - o.top, w: q.width, h: q.height, f: filas.indexOf(e.closest('.mapa-fila') as HTMLElement) }; };
-      const pasillo = (i: number) => (filas[i].getBoundingClientRect().bottom + filas[i + 1].getBoundingClientRect().top) / 2 - o.top;
+      
       let [A, B] = [caja(de), caja(a)];
       const alReves = A.f > B.f;
       if (alReves) [A, B] = [B, A];
+      // El pasillo se recorre más cerca del origen: así el último tramo, el que lleva la punta, es más largo.
+      const sesgo = alReves ? 0.65 : 0.35;
+      const pasillo = (i: number) => { const t = filas[i].getBoundingClientRect().bottom, b = filas[i + 1].getBoundingClientRect().top; return t + (b - t) * sesgo - o.top; };
       if (enColumnas()) {
         // Móvil: cada asignatura es una columna. La línea sale por el lado, baja o sube por el pasillo
         // entre columnas y, si salta una columna, la cruza por el hueco justo encima del destino.
-        const col = (i: number) => (filas[i].getBoundingClientRect().right + filas[i + 1].getBoundingClientRect().left) / 2 - o.left;
+        const col = (i: number) => { const l = filas[i].getBoundingClientRect().right, r = filas[i + 1].getBoundingClientRect().left; return l + (r - l) * sesgo - o.left; };
         const ay = A.y + A.h / 2, by = B.y + B.h / 2;
         const pts: [number, number][] = [[A.x + A.w, ay], [col(A.f), ay]];
         if (B.f - A.f > 1) {
@@ -130,9 +133,12 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
         };
         pts[0] = recorta(pts[0], pts[1], 4);
         pts[pts.length - 1] = recorta(pts[pts.length - 1], pts[pts.length - 2], 4);
+        // Largo de la punta: cabe siempre en el último tramo y deja ver un cuello de línea antes de ella.
+        const tramo = Math.hypot(pts[pts.length - 1][0] - pts[pts.length - 2][0], pts[pts.length - 1][1] - pts[pts.length - 2][1]);
+        const lp = Math.max(5, Math.min(9, tramo - 3));
         const ini = pts[0], fin = pts[pts.length - 1], antes = pts[pts.length - 2];
         // La línea acaba en la base de la punta, no en su vértice, para que la punta quede limpia.
-        const trazo = pts.slice(0, -1).concat([recorta(fin, antes, 6)]);
+        const trazo = pts.slice(0, -1).concat([recorta(fin, antes, lp - 1)]);
         const d = 'M' + trazo.map((p) => p.map((v) => Math.round(v * 10) / 10).join(' ')).join('L');
         const linea = el('path', { d, class: 'ml-linea' }) as SVGPathElement;
         svg.append(el('path', { d, class: 'ml-fondo' }), linea);
@@ -143,7 +149,7 @@ const hechos = Object.values(publicados).reduce((n, l) => n + l.length, 0);
         marcas.push(el('rect', { x: ini[0] - 3.5, y: ini[1] - 3.5, width: 7, height: 7, class: 'ml-origen' }));
         // Punta en la dirección del último tramo, con un fondo del color de la tarjeta que la recorta.
         const [x, y] = fin, dx = Math.sign(fin[0] - antes[0]), dy = Math.sign(fin[1] - antes[1]);
-        const bx = x - dx * 8, by = y - dy * 8, px = -dy * 5.5, py = dx * 5.5;
+        const bx = x - dx * lp, by = y - dy * lp, px = -dy * lp * 0.7, py = dx * lp * 0.7;
         const punta = el('path', { d: `M${bx + px} ${by + py}L${x} ${y}L${bx - px} ${by - py}Z`, class: 'ml-punta' }) as SVGPathElement;
         punta.style.animationDelay = `${i * 90 + 280}ms`;
         const halo = punta.cloneNode() as SVGPathElement;
