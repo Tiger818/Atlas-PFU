@@ -297,6 +297,6 @@ html{scrollbar-gutter:stable}
 .plegable-barra .plegable-n{margin:0;text-align:left}
 .plegable-barra .plegable-todo{min-width:124px}
 .toc .toc-head .plegable-todo{min-width:104px;min-height:32px;padding:0 10px;font-size:10px}
-@media(max-width:600px){.plegable-a{white-space:nowrap}.plegable-f{display:none}}
+@media(max-width:600px){.plegable-apartado>summary{flex-wrap:wrap}.plegable-f{display:none}}
 @media(prefers-reduced-motion:reduce){.plegable>summary::before{transition:none}}
 @media print{.plegable-barra,.plegable-fin,.plegable-apartado>summary{display:none}}
