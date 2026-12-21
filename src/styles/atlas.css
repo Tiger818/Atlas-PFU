@@ -233,7 +233,8 @@ mark.subr.destello{animation:subr-destello 1.6s ease-out 2}
 .mapa-lineas .ml-fondo{fill:none;stroke:var(--surface);stroke-width:7;stroke-linejoin:miter;opacity:.9}
 .mapa-lineas .ml-linea{fill:none;stroke:var(--a4);stroke-width:2.5;stroke-linejoin:miter;stroke-linecap:square;stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:ml-trazo .32s ease-out forwards}
 .mapa-lineas .ml-origen{fill:var(--a4)}
-.mapa-lineas .ml-punta{fill:var(--a4);opacity:0;animation:ml-aparece .15s ease-out forwards}
+.mapa-lineas .ml-punta{fill:var(--a4);stroke:var(--a4);stroke-width:1;stroke-linejoin:miter;opacity:0;animation:ml-aparece .15s ease-out forwards}
+.mapa-lineas .ml-punta-fondo{fill:var(--surface);stroke:var(--surface);stroke-width:5}
 @keyframes ml-trazo{to{stroke-dashoffset:0}}
 @keyframes ml-aparece{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.mapa-lineas .ml-linea{animation:none;stroke-dashoffset:0}.mapa-lineas .ml-punta{animation:none;opacity:1}}
@@ -300,3 +301,18 @@ html{scrollbar-gutter:stable}
 @media(max-width:600px){.plegable-apartado>summary{flex-wrap:wrap}.plegable-f{display:none}}
 @media(prefers-reduced-motion:reduce){.plegable>summary::before{transition:none}}
 @media print{.plegable-barra,.plegable-fin,.plegable-apartado>summary{display:none}}
+
+/* Ficha del tema (21 dic, lo pidió Johan): una fila, 2 × 2 o una lista, sin huérfanos ni filas altísimas */
+.ficha{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));overflow:hidden}
+.ficha div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px 16px;margin-bottom:-1px;border-bottom:1px dashed var(--border)}
+.ficha b{line-height:1.2}
+.ficha span{display:block;font-size:14px;line-height:1.45;overflow-wrap:break-word;text-wrap:balance}
+@media(max-width:760px){
+  .ficha{grid-template-columns:repeat(min(var(--n,4),2),minmax(0,1fr))}
+  .ficha div:nth-child(2n){border-right:0}
+}
+@media(max-width:440px){
+  .ficha{grid-template-columns:minmax(0,1fr)}
+  .ficha div{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:baseline;gap:12px;padding:10px 4px;border-right:0;text-align:left}
+  .ficha span{text-wrap:pretty}
+}
