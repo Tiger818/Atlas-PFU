@@ -49,8 +49,8 @@ function stage(f){if(bandRaf){cancelAnimationFrame(bandRaf);bandRaf=null;}
   if(mob){p0=[a[0],a[1]+h+ry+6];p1=[b[0],b[1]-ry-5];}else{p0=[a[0]+rx+8,a[1]+h/2];p1=[b[0]-rx-7,b[1]+h/2];}
   if(j<k)band(svg,[p0,p1],j===k-1&&!fin,k+'|'+base().join());
   else svg.appendChild(el('line',{class:'rmf',x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1]}));
-  var r=steps[j].r,lab1=hide(j+1)?'R?':R[r][0],lab2=hide(j+1)?'':OP[r],on_=j<k;
-  if(mob){var ly=(p0[1]+p1[1])/2;svg.appendChild(tx('rmo st'+(on_?' on':''),76,ly+5,lab1+(lab2?' · '+lab2:'')));}
+  var r=steps[j].r,lab1=hide(j+1)?'R?':R[r][0]+' añade',lab2=hide(j+1)?'':OP[r],on_=j<k;
+  if(mob){var ly=(p0[1]+p1[1])/2;svg.appendChild(tx('rmo st'+(on_?' on':''),76,ly+5,lab1+(lab2?': '+lab2:'')));}
   else{var lx=(a[0]+b[0])/2;svg.appendChild(tx('rmr'+(on_?' on':''),lx,a[1]-ry-31,lab1));svg.appendChild(tx('rmo'+(on_?' on':''),lx,a[1]-ry-13,lab2));}}
  for(var j=0;j<n;j++){var st=fin?(j===S?'e':'d'):(j<k?'d':(j===k?'c':'n'));cyl(svg,P[j][0],P[j][1],rx,ry,h,st);
   var cap=hide(j)?'?':nh(base().length+j),cur=j===k&&!fin||fin&&j===S;

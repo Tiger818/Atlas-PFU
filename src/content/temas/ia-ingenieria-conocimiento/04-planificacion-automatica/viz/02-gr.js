@@ -14,7 +14,7 @@ function row(par,c,l,r){var d=ap(par,'div','pv-row'+(c?' '+c:''));ap(d,'span',''
 function fbk(par,c,lab,t){var f=ap(par,'span','fbk '+c),bb=document.createElement('b');bb.textContent=lab;f.appendChild(bb);f.appendChild(document.createTextNode(t));return f;}
 function stage(svg,k,p,q,fin){var G=D.g[k],e=E[ei],n=e.K+1,y=0;svg.setAttribute('viewBox','0 0 '+G.W+' '+G.H);
  for(var i=0;i<n;i++){var fs=e.f.filter(function(f){return f[1]===i;}),on=i<=p.c,x0=k==='hz'?i*(G.W-G.cw-4)/(n-1)+2:0,rw=k==='hz'?fs.length:Math.ceil(fs.length/3);
-  svg.appendChild(tg('gr-h'+(on?'':' z'),k==='hz'?x0+G.cw/2:2,k==='hz'?17:y+15,'CAPA '+i));
+  svg.appendChild(tg('gr-h'+(on?'':' z'),k==='hz'?x0+G.cw/2:2,k==='hz'?17:y+15,'CAPA '+i+(k==='hz'?'':[' · LO QUE YA ES CIERTO',' · TRAS UNA RONDA DE ACCIONES',' · TRAS DOS RONDAS',' · TRAS TRES RONDAS',' · TRAS CUATRO RONDAS'][i])));
   if(on)fs.forEach(function(f,j){var x=k==='hz'?x0:(j%3)*(G.cw+G.gx),yy=k==='hz'?G.top+j*G.py:y+G.hd+Math.floor(j/3)*G.py,u=p.u.indexOf(f[0])>=0,
     c=u?'u':(!q&&i===p.c&&i>0&&!p.u.length&&!fin?'c':'b');
    var g=el('g',{class:'gr-f '+c+(D.mt.indexOf(f[0])>=0?' m':''),'data-k':f[0]});g.appendChild(el('rect',{x:x+1.5,y:yy+1.5,width:G.cw-3,height:G.ch-3,rx:3}));

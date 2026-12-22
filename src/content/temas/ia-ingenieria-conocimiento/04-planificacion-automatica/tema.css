@@ -1,5 +1,4 @@
 /* Reglas propias de este tema (no están en el CSS común) */
-.code-block pre{margin:0;padding:16px;overflow-x:auto;font:400 13px/1.75 'JetBrains Mono',monospace;color:var(--text);min-width:0}
 /* código: sin ligaduras, para que «!=» o «<=» no se lean como un solo signo */
 .code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 /* aire entre una lista y el párrafo que la sigue */
@@ -47,13 +46,13 @@ html[data-theme=paper] .pv .pv-ans .btn.no{filter:grayscale(1) contrast(.5) brig
 .piv .pi-f.m rect{stroke:var(--m);stroke-width:3}
 .piv .pi-p{margin:8px 0 0;font:400 12.5px/1.6 'JetBrains Mono',monospace;color:var(--muted)}
 .piv .sw.pit{background:var(--ct)}
-.piv .sw.pin{background:none}
+.piv .sw.pin{background:none;border-color:var(--muted)}
 .piv .sw.pia{background:color-mix(in srgb,var(--m) 78%,var(--cl))}
 .piv .sw.pid{background:none;border:1.5px dashed var(--m)}
 .piv .sw.pim{background:none;border:3px solid var(--m)}
 /* ===== El problema relajado capa a capa ===== */
 .grv .gr-h{fill:var(--text);font:600 13.4px 'JetBrains Mono',monospace;text-anchor:middle;letter-spacing:.06em}
-.grv svg.nr .gr-h{text-anchor:start;font-size:14px}
+.grv svg.nr .gr-h{text-anchor:start;font-size:14px;letter-spacing:0}
 .grv .gr-h.z{fill:var(--faint);font-weight:400}
 .grv .gr-f rect{fill:var(--ct);stroke:var(--co);stroke-width:1.2}
 .grv .gr-f.c rect{fill:color-mix(in srgb,var(--m) 40%,var(--cl))}
@@ -85,6 +84,7 @@ html[data-theme=paper] .pv .pv-ans .btn.no{filter:grayscale(1) contrast(.5) brig
 .mef .me-b.h rect{fill:color-mix(in srgb,var(--m) 48%,var(--cl))}
 .mef .me-x{fill:var(--cx);font:700 14px 'JetBrains Mono',monospace;text-anchor:middle}
 .mef .me-d{fill:var(--text);font:600 14.2px 'JetBrains Mono',monospace;text-anchor:end}
+.mef .me-e{fill:var(--text);font:600 13.8px 'JetBrains Mono',monospace;text-anchor:middle}
 .mef .legend{margin:10px 0 0;display:flex;flex-flow:row wrap;gap:8px 22px}
 .mef .sw.mei{background:color-mix(in srgb,var(--m) 16%,var(--surface));border:3px solid var(--m)}
 .mef .sw.meg{background:color-mix(in srgb,var(--m) 46%,var(--surface));border:3px solid var(--m)}
