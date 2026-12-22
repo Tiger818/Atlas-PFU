@@ -1,5 +1,4 @@
 /* Reglas propias de este tema (no están en el CSS común) */
-.code-block pre{margin:0;padding:16px;overflow-x:auto;font:400 13px/1.75 'JetBrains Mono',monospace;color:var(--text);min-width:0}
 /* código: sin ligaduras, para que «!=» o «<=» no se lean como un solo signo */
 .code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 /* ===== Visualizaciones paso a paso con Predecir (base común) ===== */
@@ -31,6 +30,8 @@ html[data-theme=paper] .pv .pv-ans .btn.no{filter:grayscale(1) contrast(.5) brig
 .hzf svg.nr .hz-h{font-size:14.2px}
 .hzf svg.nr .hz-h.i{text-anchor:end}
 .hzf .hz-n{fill:var(--text);font:500 14px 'IBM Plex Sans',system-ui,sans-serif}
+.hzf .hz-n.e{text-anchor:end;fill:var(--muted)}
+.hzf .hz-n.h{fill:var(--muted)}
 .hzf .hz-b{stroke:var(--co);stroke-width:1.2}
 .hzf .hz-b.a,.hzf .hz-v.a circle{fill:color-mix(in srgb,var(--m) 14%,var(--cl))}
 .hzf .hz-b.b,.hzf .hz-v.b circle{fill:color-mix(in srgb,var(--m) 48%,var(--cl))}
@@ -63,6 +64,7 @@ html[data-theme=paper] .pv .pv-ans .btn.no{filter:grayscale(1) contrast(.5) brig
 html[data-theme=paper] .csv .cs-c.a rect{fill:var(--text)}html[data-theme=paper] .csv .cs-c.a .cs-m{fill:var(--surface)}
 .csv .cs-c.n rect{fill:none;stroke:none}.csv .cs-c.n .cs-m{fill:color-mix(in srgb,var(--cx) 62%,var(--cl));font-weight:400;text-decoration:line-through}
 .csv .cs-n.x .cs-c.n .cs-m{fill:var(--muted)}
+.csv .cs-rs{fill:var(--muted);font:500 13.6px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:end}
 .csv .cs-r{fill:var(--muted);font:500 13.2px 'JetBrains Mono',monospace}.csv .cs-r.m{text-anchor:middle;font-size:13.5px}
 .csv .sw.csx{background:var(--surface-2);border:1.5px dashed var(--m)}
 .csv .sw.csa{background:var(--cx);border-color:var(--cl)}
@@ -108,8 +110,11 @@ html[data-theme=paper] .csv .sw.csa{background:var(--text)}
 .tff .tf-e.m,.tff .tf-h.m{text-anchor:middle}
 .tff .tf-h{fill:var(--muted);font:500 13px 'JetBrains Mono',monospace;letter-spacing:.04em}
 .tff svg.nr .tf-e,.tff svg.nr .tf-h{font-size:14.2px;letter-spacing:0}
+.tff svg.nr .tf-z{font-size:13.9px;letter-spacing:0}
 .tff .tf-v{fill:var(--text);font:600 14px 'JetBrains Mono',monospace}
 .tff .tf-v.i{text-anchor:end}
+.tff .tf-z{fill:var(--muted);font:600 13px 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.04em;text-anchor:middle}
+.tff .tf-z.m1{fill:var(--m);text-anchor:start}
 .tff .legend{margin:10px 0 0}
 .tff .sw.tfu{background:none;border:0;border-top:2px dashed var(--border-strong);height:0;width:18px;vertical-align:3px;border-radius:0}
 .tff .cap{margin:10px 0 0}

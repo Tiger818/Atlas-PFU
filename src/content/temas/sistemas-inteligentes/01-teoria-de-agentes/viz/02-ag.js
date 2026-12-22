@@ -51,7 +51,7 @@ function render(){var fin=!waiting&&k===T;
  [['ag-a',ag],['ag-e',dyn],['ag-m',med]].forEach(function(z){Array.prototype.forEach.call($(z[0]).children,function(b,j){b.setAttribute('aria-pressed',String(j===z[1]));});});
  var rw=$('ag-rows');rw.textContent='';var n=waiting?k+1:k;
  if(!n)ap(rw,'p','ag-empty','Todavía no ha percibido nada. Pulsa ▶ para el primer paso.');
- else{var h=ap(rw,'div','ag-row hd');['T','PERCIBE','HACE'].concat(ag?['MEMORIA']:[]).concat([med?'Δ B':'Δ A']).forEach(function(x,j,arr){var s=ap(h,'span',(ag&&j===3?'mm':'')+(j===arr.length-1?' dl':''),x);});
+ else{var h=ap(rw,'div','ag-row hd');['T','PERCIBE','HACE'].concat(ag?['MEMORIA']:[]).concat(['SUMA']).forEach(function(x,j,arr){var s=ap(h,'span',(ag&&j===3?'mm':'')+(j===arr.length-1?' dl':''),x);});
   for(var j=0;j<n;j++){var s=run.st[j],q=waiting&&j===k,d=ap(rw,'div','ag-row'+((q||(!waiting&&j===k-1))?' cur':''));
    ap(d,'span','','t'+s.t);ap(d,'span','',pc(s));ap(d,'span','',q?'?':s.act);if(ag)ap(d,'span','mm',s.seen.map(function(x){return POS[x];}).join(' '));ap(d,'span','dl',q?'':delta(s));}}
  var nr=$('ag-narr');nr.textContent='';var v=meas(run.st,k);
@@ -83,7 +83,7 @@ function pick(j){if(!waiting)return;var s=run.st[k],ans=ACT.indexOf(s.act),had=d
  fb={ok:false,lab:'✕ NO',t:tries>=2?'Hace '+s.act+'. '+s.why+' Púlsala para seguir.':hint};render();nudge();
  if(had){var b=root.querySelector('.ag-ans .btn[data-a="'+(j===0?1:0)+'"]');if(b)b.focus();}}
 function reset(){stop();waiting=false;fb=null;k=0;run=simulate(ag,dyn);if(pred){score=[0,0];next();}else render();}
-[['ag-a',['SIN MEMORIA','CON MEMORIA'],function(j){ag=j;reset();}],['ag-e',['ESTÁTICO','DINÁMICO'],function(j){dyn=j;reset();}],['ag-m',['A','B'],function(j){med=j;stop();render();}]].forEach(function(z){
+[['ag-a',['SIN MEMORIA','CON MEMORIA'],function(j){ag=j;reset();}],['ag-e',['ESTÁTICO','DINÁMICO'],function(j){dyn=j;reset();}],['ag-m',['A · PAQUETES','B · PUNTOS'],function(j){med=j;stop();render();}]].forEach(function(z){
  z[1].forEach(function(l,j){var b=ap($(z[0]),'button','btn',l);b.type='button';b.addEventListener('click',function(){z[2](j);});});});
 $('ag-rs').onclick=reset;
 $('ag-bk').onclick=function(){stop();if(waiting){waiting=false;fb=null;render();return;}if(k>0){fb=null;k--;render();}};

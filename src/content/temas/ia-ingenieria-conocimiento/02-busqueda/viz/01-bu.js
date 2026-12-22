@@ -5,7 +5,7 @@ var D={"mapa": ["P.#.....", ".##.###.", "........", ".###~##~", ".......M"], "al
 var ai=0,st=0,timer=null,pred=false,waiting=false,qi=0,tries=0,fb=null,wrong=[],score=[0,0];
 // lienzo fijo por modo: no cambia entre pasos ni entre algoritmos
 var L={hz:{W:520,H:328,X:44,Y:36,S:56,lx:24,ly:24},nr:{W:360,H:240,X:30,Y:30,S:40,lx:14,ly:20}};
-var KL={p:'Nº EN LA FRONTERA = PASOS DESDE EL MUELLE',g:'Nº EN LA FRONTERA = g, COSTE ACUMULADO',h:'Nº EN LA FRONTERA = h, DISTANCIA MANHATTAN',f:'Nº EN LA FRONTERA = f = g + h'};
+var KL={p:'EL NÚMERO = PASOS DESDE EL MUELLE',g:'EL NÚMERO = LO QUE CUESTA LLEGAR DESDE EL MUELLE, g',h:'EL NÚMERO = DISTANCIA MANHATTAN HASTA EL PUESTO, h',f:'EL NÚMERO = COSTE HASTA AHÍ + DISTANCIA AL PUESTO, g + h'};
 function A(){return D.algs[ai];}
 function N(){return A().exp.length;}
 function NN(){return N()+2;}
@@ -33,7 +33,7 @@ function stage(){var svg=$('bu-svg');svg.textContent='';var k=lay(),G=L[k],a=A()
   svg.appendChild(g);}}
 function ap(par,tag,c,t){var e=document.createElement(tag);if(c)e.className=c;if(t!==undefined)e.textContent=t;par.appendChild(e);return e;}
 function fbk(par,c,lab,t){var f=ap(par,'span','fbk '+c),bb=document.createElement('b');bb.textContent=lab;f.appendChild(bb);f.appendChild(document.createTextNode(t));return f;}
-function vtxt(nm,full){var a=A(),v=a.vals[nm];if(a.key==='f')return full?'g '+v.g+' + h '+v.h+' = '+v.f:'g '+v.g+' · h '+v.h;return a.key+' '+v[a.key];}
+function vtxt(nm,full){var a=A(),v=a.vals[nm];if(a.key==='f')return full?'g '+v.g+' + h '+v.h+' = '+v.f:'g '+v.g+' · h '+v.h;return a.key==='p'?v.p+(v.p===1?' paso':' pasos'):(a.key==='g'?'coste ':'distancia ')+v[a.key];}
 function row(par,c,l,r){var d=ap(par,'div','bu-row'+(c?' '+c:''));ap(d,'span','',l);ap(d,'b','',r);return d;}
 function rows(){var a=A(),rw=$('bu-rows'),n=N(),fin=!waiting&&st===n+1,s=Math.min(st,n),fr=a.fr[s],q=waiting?Q():null;rw.textContent='';
  if(q){q.cand.forEach(function(nm,j){row(rw,'',(j+1)+' · '+nm,vtxt(nm,false));});return;}

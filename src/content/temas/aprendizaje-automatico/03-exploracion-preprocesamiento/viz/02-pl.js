@@ -14,14 +14,14 @@ function badge(svg,x,y,lab,c,W){var g=el('g',{class:'bdg'+(c?' c':''),'aria-hidd
  var bb={width:lab.length*8,height:16};try{bb=t.getBBox();}catch(e){}var wd=bb.width+16,hh=Math.max(24,bb.height+8);x=Math.max(6,Math.min(W-6-wd,x));
  t.setAttribute('x',x+wd/2);t.setAttribute('y',y+hh*0.21);var rg=el('g',{});rg.appendChild(el('rect',{x:x,y:y-hh/2,width:wd,height:hh,rx:3}));g.insertBefore(rg,t);return g;}
 // Textos de las fichas: [cabeza, línea 1, línea 2] para entrenamiento (fit) y prueba (transform)
-function tTr(s){var c=C(),w=leak(s)?'AJUSTA 1.200':'AJUSTA 900';
+function tTr(s){var c=C(),AJ=lay()==='nr'?'AJUSTA CON ':'AJUSTA ',w=AJ+(leak(s)?'1.200':'900');
  if(s===0)return [w,'mediana','del peso: '+f(c.med)];
  if(s===1)return [w,'media '+f(c.mu),'desviación '+f(c.sd)];
  if(s===2)return [w,'zonas','A, B y C'];
- return ['AJUSTA 900','guarda los','900 envíos'];}
+ return [AJ+'900','guarda los','900 envíos'];}
 function tTe(s){var c=C();
  if(s===0)return ['APLICA',D.hte+' huecos','→ '+f(c.med)];
- if(s===1)return ['APLICA','resta '+f(c.mu),'divide '+f(c.sd)];
+ if(s===1)return ['APLICA','resta '+f(c.mu),'divide por '+f(c.sd)];
  if(s===2)return ['APLICA','zona en','3 columnas'];
  return ['PREDICE','acierto en','prueba: '+f(c.acc,3)];}
 var L={hz:{W:520,H:286},nr:{W:360,H:494}};

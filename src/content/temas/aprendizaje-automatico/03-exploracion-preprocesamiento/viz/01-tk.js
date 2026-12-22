@@ -6,7 +6,7 @@ var CL=['DENTRO','ATÍPICO','EXTREMO'],CLm=['dentro de las vallas','atípico','e
 var ei=0,st=0,timer=null,pred=false,waiting=false,tries=0,fb=null,wrong=[],score=[0,0];
 // lienzo fijo por modo: no cambia entre pasos ni entre ejemplos
 var L={hz:{W:520,H:276,X0:30,X1:500,yCap:24,yMed:54,yQ:78,yB0:88,yB1:122,yD:154,yAx:204,yTl:224,yF:246,yF3:266,r:7,LV:[0,1,-1,2]},
-       nr:{W:360,H:300,X0:22,X1:342,yCap:24,yMed:56,yQ:82,yB0:92,yB1:128,yD:160,yAx:212,yTl:234,yF:258,yF3:284,r:6,LV:[0,1,-1,2,3]}};
+       nr:{W:360,H:316,X0:22,X1:342,yCap:24,yMed:56,yQ:82,yB0:92,yB1:128,yD:160,yAx:212,yTl:234,yF:279,yF3:303,r:6,LV:[0,1,-1,2,3]}};
 function lay(){return (MQ&&MQ.matches)?'nr':'hz';}
 function el(n,a){var e=document.createElementNS(NS,n);for(var q in a)e.setAttribute(q,a[q]);return e;}
 function tx(c,x,y,t){var e=el('text',{class:c,x:x,y:y});e.textContent=t;return e;}
@@ -30,9 +30,9 @@ function stage(){var svg=$('tk-svg');svg.textContent='';var k=lay(),G=L[k],e=E[e
  var xq1=sx(e.q1),xq2=sx(e.q2),xq3=sx(e.q3);
  // vallas (paso 4 en adelante)
  if(st>=4){[e.lo,e.hi].forEach(function(v,j){var x=sx(v);svg.appendChild(el('line',{class:'tk-fn',x1:x,y1:G.yB0-4,x2:x,y2:G.yAx-4}));
-   var lb=tx('tk-lb f'+(j?' end':''),j?x-6:x+6,G.yF,(k==='nr'?'':(j?'VALLA ':'VALLA '))+f1(v));svg.appendChild(lb);});
+   var lb=tx('tk-lb f'+(j?' end':''),j?x-6:x+6,G.yF,(k==='nr'?'':'VALLA ')+f1(v));svg.appendChild(lb);if(k==='nr')svg.appendChild(tx('tk-lb f'+(j?' end':''),j?x-6:x+6,G.yF-23,'VALLA'));});
   [e.lo3,e.hi3].forEach(function(v,j){if(v<a||v>b)return;var x=sx(v);svg.appendChild(el('line',{class:'tk-fx',x1:x,y1:G.yB0-4,x2:x,y2:G.yAx-4}));
-   svg.appendChild(tx('tk-lb x'+(j?' end':''),j?x-6:x+6,G.yF3,(k==='nr'?'':'3 IQR ')+f1(v)));});
+   svg.appendChild(tx('tk-lb x'+(j?' end':''),j?x-6:x+6,G.yF3,'EXTERIOR '+f1(v)));});
   var yw=(G.yB0+G.yB1)/2;svg.appendChild(el('line',{class:'tk-wh',x1:sx(e.wl),y1:yw,x2:xq1,y2:yw}));svg.appendChild(el('line',{class:'tk-wh',x1:xq3,y1:yw,x2:sx(e.wh),y2:yw}));
   [e.wl,e.wh].forEach(function(v){var x=sx(v);svg.appendChild(el('line',{class:'tk-wh',x1:x,y1:yw-9,x2:x,y2:yw+9}));});}
  // caja (paso 2)

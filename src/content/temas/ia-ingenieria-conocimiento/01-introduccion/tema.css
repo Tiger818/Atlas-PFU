@@ -1,21 +1,20 @@
 /* Reglas propias de este tema (no están en el CSS común) */
-.code-block pre{margin:0;padding:16px;overflow-x:auto;font:400 13px/1.75 'JetBrains Mono',monospace;color:var(--text);min-width:0}
 /* código: sin ligaduras, para que «!=» o «<=» no se lean como un solo signo */
 .code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 /* ===== Figura 1: línea de tiempo de la IA (estática) ===== */
-.tlf .mv-stage{padding:12px 8px}
+.tlf .mv-stage{padding:14px 8px}
 .tlf .mv-stage svg{max-width:620px}
 .tlf svg.nr{display:none}
-@media (max-width:540px){.tlf svg.hz{display:none}.tlf svg.nr{display:block;max-width:400px;margin:0 auto}}
+@media (max-width:640px){.tlf svg.hz{display:none}.tlf svg.nr{display:block;max-width:420px;margin:0 auto}}
 .tlf .tl-ax{stroke:var(--text);stroke-opacity:.45;stroke-width:1.4}
 .tlf .tl-tk{stroke:var(--text);stroke-opacity:.45;stroke-width:1}
-.tlf .tl-ld{stroke:var(--border-strong);stroke-width:1.2}
-.tlf .tl-inv{fill:var(--text);fill-opacity:.12}
+.tlf .tl-inv{fill:var(--text);fill-opacity:.16}
 .tlf .tl-d{fill:var(--m);stroke:var(--surface);stroke-width:1.5}
-.tlf .tl-y{fill:var(--m);font:700 12px 'JetBrains Mono',monospace;letter-spacing:.04em}
-.tlf .tl-n{fill:var(--text);font:600 12.5px 'IBM Plex Sans',system-ui,sans-serif}
+.tlf .tl-y{fill:var(--m);font:700 14px 'JetBrains Mono',monospace;letter-spacing:.04em}
+.tlf .tl-n{fill:var(--text);font:600 14.5px 'IBM Plex Sans',system-ui,sans-serif}
+.tlf .tl-q{fill:var(--muted);font:400 13.6px 'IBM Plex Sans',system-ui,sans-serif}
+.tlf .tl-i{fill:var(--muted);font:500 13.7px 'JetBrains Mono',monospace;letter-spacing:.02em}
 .tlf .end{text-anchor:end}
-.tlf svg.nr .tl-y{font-size:14px}.tlf svg.nr .tl-n{font-size:14.5px}
 .tlf .cap{margin:10px 0 0}
 /* ===== Los cuatro enfoques (cuadrante, de frente) ===== */
 .cqv .cq-cell rect.cb{stroke:var(--co);stroke-width:2}
@@ -45,8 +44,8 @@
 .cqv .cq-ax.on{fill:var(--m)}.cqv .cq-ax.mid{text-anchor:middle}
 .cqv .sw.cqc{background:color-mix(in srgb,var(--m) 62%,var(--cl));border:2px solid var(--co)}
 .cqv .sw.d{background:color-mix(in srgb,var(--m) 34%,var(--cl));border-color:var(--co)}
-.cqv .sw.cqn{background:none;border:1.5px dashed var(--border-strong)}
-.cqv .sw.cqm{background:var(--surface);border:2px solid var(--co);border-radius:50%}
+.cqv .sw.cqn{background:none;border:1.5px dashed var(--muted)}
+.cqv .sw.cqm{background:var(--surface);border:2px solid var(--muted);border-radius:50%}
 .cqv .cq-lst{grid-area:lst}
 .cqv .cq-lst .label{display:block;margin:0 0 10px}
 .cqv .cq-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:2px;font:400 12.5px 'JetBrains Mono',monospace;color:var(--muted)}

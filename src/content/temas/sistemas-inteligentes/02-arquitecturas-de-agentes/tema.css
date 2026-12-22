@@ -23,3 +23,13 @@ html:not([data-theme=paper]) .hv[data-pal=d]{--a6:#b58cf7;--a1:#4fd8ff;--a2:#9be
 .hv2 .slt{font-size:11px;letter-spacing:0}.hv2 .sla{font-size:10.5px}
 @media(min-width:781px){.hv2 .cpn{font-size:13px}.hv2 .cpa{font-size:11px}}
 @media(max-width:780px){.hv2 .slt{display:none}.hv2 .sla{display:inline;font:600 15px 'JetBrains Mono',monospace;fill:var(--cx)}.hv2 .endb .t1{font-size:16px}}
+/* Agente híbrido en el móvil: cajas de frente con su nombre */
+.hv2 .hvp{fill:var(--ct);stroke:var(--co);stroke-width:1.4}
+.hv2 .cu.d .hvp{fill:color-mix(in srgb,var(--m) 34%,var(--cl))}.hv2 .cu.c .hvp{fill:color-mix(in srgb,var(--m) 62%,var(--cl))}.hv2 .cu.e .hvp{fill:color-mix(in srgb,var(--m) 80%,var(--cl));stroke-width:2.4}
+.hv2 .hvn{fill:var(--cx);font:600 12.9px 'JetBrains Mono',monospace;text-anchor:middle;pointer-events:none}
+.hv2 .hvs{fill:var(--cx);font:400 13.2px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.hv2 .hvf{fill:var(--m);font:600 13px 'JetBrains Mono',monospace;text-anchor:middle}
+.hv2.ask .cu.cand .hvp{cursor:pointer;stroke:var(--m);stroke-width:2}.hv2.ask .cu.hint .hvp{stroke-width:3.4}
+.hv2 .slt{display:inline;font-size:13.3px;letter-spacing:0}
+.hv2 .cpn{font-size:13.8px}.hv2 .cpa{display:inline;font:400 13.6px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--muted)}
+.hv2 .endb .t1{font-size:13.8px;letter-spacing:.08em}.hv2 .endb .t2{display:inline;font-size:13.4px}

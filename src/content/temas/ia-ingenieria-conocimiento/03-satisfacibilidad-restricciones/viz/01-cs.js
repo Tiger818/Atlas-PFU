@@ -15,8 +15,8 @@ function fbk(par,c,lab,t){var f=ap(par,'span','fbk '+c),bb=document.createElemen
 function stage(svg,k,p,q,fin){var G=D.g[k];svg.setAttribute('viewBox','0 0 '+G.W+' '+G.H);
  var hl=q?[]:(p.hl||[]),ko=q?[]:(p.ko||[]);
  D.ar.forEach(function(e){var l=G.l[e];svg.appendChild(el('line',{class:'cs-l'+(ko.indexOf(e)>=0?' k':hl.indexOf(e)>=0?' h':''),x1:l[0],y1:l[1],x2:l[2],y2:l[3],'data-a':e[0],'data-b':e[1]}));});
- if(k==='hz'){svg.appendChild(tx('cs-r',G.p.C[0]+9,210,'NO'));svg.appendChild(tx('cs-r',G.p.C[0]+9,231,'CONTIGUOS'));}
- else svg.appendChild(tx('cs-r m',(G.p.Q[0]+G.p.C[0])/2,378,'Q Y C: NO CONTIGUOS'));
+ if(k==='hz'){svg.appendChild(tx('cs-r',G.p.C[0]+9,210,'TAMPOCO'));svg.appendChild(tx('cs-r',G.p.C[0]+9,231,'CONTIGUOS'));}
+ else svg.appendChild(tx('cs-rs',354,379,'Químicos y congelado: tampoco en muelles contiguos'));
  Object.keys(D.nom).forEach(function(x){var s=p.n[x],c=G.p[x],x0=c[0]-G.w/2,y0=c[1]-G.h/2,cl=s[0];
   if(q){if(cl==='c'||cl==='x')cl=s[1].indexOf('a')>=0?'d':'b';if(q.qx===x)cl+=' q';}else if(fin&&s[1].indexOf('a')>=0)cl='e';
   var g=el('g',{class:'cs-n '+cl,'data-k':x});g.appendChild(el('rect',{class:'cs-b',x:x0,y:y0,width:G.w,height:G.h,rx:3}));
