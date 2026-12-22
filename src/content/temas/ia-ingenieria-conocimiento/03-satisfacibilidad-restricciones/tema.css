@@ -1,0 +1,115 @@
+/* Reglas propias de este tema (no están en el CSS común) */
+.code-block pre{margin:0;padding:16px;overflow-x:auto;font:400 13px/1.75 'JetBrains Mono',monospace;color:var(--text);min-width:0}
+/* código: sin ligaduras, para que «!=» o «<=» no se lean como un solo signo */
+.code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+/* ===== Visualizaciones paso a paso con Predecir (base común) ===== */
+.pv .tgl{display:inline-flex;flex-wrap:wrap;gap:6px}
+.pv .tgl .btn{padding:0 12px}
+.pv .tgl .btn[aria-pressed=true]{background:color-mix(in srgb,var(--m) 16%,var(--surface));color:var(--text);border-color:var(--m)}
+.pv .pv-lst{grid-area:lst}
+.pv .sw.b{background:var(--ct)}
+.pv .pv-lst .label{display:block;margin:0 0 10px}
+.pv .pv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:2px;font:400 12.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.pv .pv-row:last-child{margin-bottom:0}
+.pv .pv-row b{font-weight:500;color:var(--text);text-align:right}
+.pv .pv-row.now{border-color:var(--m);border-left-color:var(--m);background:color-mix(in srgb,var(--m) 10%,transparent);color:var(--text)}
+.pv .pv-row.sep{margin-top:12px}
+.pv .pv-ans{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.pv .pv-ans .btn{height:44px;padding:0 14px}
+.pv .pv-ans .btn.no{filter:brightness(.55) saturate(.5)}
+html[data-theme=paper] .pv .pv-ans .btn.no{filter:grayscale(1) contrast(.5) brightness(1.15)}
+.pv .pv-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
+.pv .pv-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+/* ===== Figura 1: del horario al grafo de restricciones (estática) ===== */
+.hzf .mv-stage{padding:14px 10px}
+.hzf svg{display:block;width:100%;height:auto}
+.hzf svg.nr{display:none}
+@media (max-width:760px){.hzf svg.hz{display:none}.hzf svg.nr{display:block;max-width:420px;margin:0 auto}}
+.hzf .hz-g{stroke:var(--border);stroke-width:1}
+.hzf .hz-h{fill:var(--muted);font:500 13.4px 'JetBrains Mono',monospace;text-anchor:middle}
+.hzf .hz-h.i{text-anchor:start}
+.hzf svg.nr .hz-h{font-size:14.2px}
+.hzf svg.nr .hz-h.i{text-anchor:end}
+.hzf .hz-n{fill:var(--text);font:500 14px 'IBM Plex Sans',system-ui,sans-serif}
+.hzf .hz-b{stroke:var(--co);stroke-width:1.2}
+.hzf .hz-b.a,.hzf .hz-v.a circle{fill:color-mix(in srgb,var(--m) 14%,var(--cl))}
+.hzf .hz-b.b,.hzf .hz-v.b circle{fill:color-mix(in srgb,var(--m) 48%,var(--cl))}
+.hzf .hz-o{fill:color-mix(in srgb,var(--m) 14%,transparent);stroke:var(--m);stroke-width:2}
+.hzf .hz-v circle{stroke:var(--co);stroke-width:1.5}
+.hzf .hz-t{fill:var(--cx);font:700 17px 'JetBrains Mono',monospace;text-anchor:middle}
+.hzf .hz-l{stroke:var(--border-strong);stroke-width:2}
+.hzf .hz-l.h{stroke:var(--m);stroke-width:3.5}
+.hzf .legend{margin:10px 0 0}
+.hzf .sw.hza{background:color-mix(in srgb,var(--m) 14%,var(--cl))}
+.hzf .sw.hzb{background:color-mix(in srgb,var(--m) 48%,var(--cl))}
+.hzf .sw.hzo{background:color-mix(in srgb,var(--m) 14%,transparent);border:2px solid var(--m)}
+.hzf .cap{margin:10px 0 0}
+/* ===== Los muelles como grafo de restricciones ===== */
+.csv .cs-l{stroke:var(--border-strong);stroke-width:2}
+.csv .cs-l.h{stroke:var(--m);stroke-width:3}
+.csv .cs-l.k{stroke:var(--m);stroke-width:3;stroke-dasharray:6 5}
+.csv .cs-b{fill:var(--ct);stroke:var(--co);stroke-width:1.5}
+.csv .cs-n.d .cs-b{fill:color-mix(in srgb,var(--m) 34%,var(--cl))}
+.csv .cs-n.c .cs-b{fill:color-mix(in srgb,var(--m) 62%,var(--cl));stroke-width:2.6}
+.csv .cs-n.e .cs-b{fill:color-mix(in srgb,var(--m) 80%,var(--cl));stroke-width:2.6}
+.csv .cs-n.x .cs-b{fill:var(--surface-2);stroke:var(--m);stroke-width:2.6;stroke-dasharray:6 5}
+.csv .cs-n.q .cs-b{stroke:var(--m);stroke-width:3.4}
+.csv .cs-t{fill:var(--cx);font:600 14px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}
+.csv svg.nr .cs-t{font-size:15px}
+.csv .cs-n.x .cs-t{fill:var(--text)}
+.csv .cs-m{fill:var(--cx);font:600 14px 'JetBrains Mono',monospace;text-anchor:middle}
+.csv .cs-c rect{fill:var(--cl);stroke:var(--co);stroke-width:1}
+.csv .cs-c.a rect{fill:var(--cx)}.csv .cs-c.a .cs-m{fill:var(--cl);font-weight:700}
+html[data-theme=paper] .csv .cs-c.a rect{fill:var(--text)}html[data-theme=paper] .csv .cs-c.a .cs-m{fill:var(--surface)}
+.csv .cs-c.n rect{fill:none;stroke:none}.csv .cs-c.n .cs-m{fill:color-mix(in srgb,var(--cx) 62%,var(--cl));font-weight:400;text-decoration:line-through}
+.csv .cs-n.x .cs-c.n .cs-m{fill:var(--muted)}
+.csv .cs-r{fill:var(--muted);font:500 13.2px 'JetBrains Mono',monospace}.csv .cs-r.m{text-anchor:middle;font-size:13.5px}
+.csv .sw.csx{background:var(--surface-2);border:1.5px dashed var(--m)}
+.csv .sw.csa{background:var(--cx);border-color:var(--cl)}
+html[data-theme=paper] .csv .sw.csa{background:var(--text)}
+.csv .sw.csn{background:none;border:0;border-bottom:2px solid var(--muted);height:6px;vertical-align:3px;border-radius:0}
+.csv .sw.csl{background:var(--border-strong);border:0;height:2px;width:16px;vertical-align:3px}
+.csv .sw.csk{background:none;border:0;border-top:2px dashed var(--m);height:0;width:16px;vertical-align:3px;border-radius:0}
+/* ===== DPLL paso a paso ===== */
+.dpv .dp-b{fill:var(--ct);stroke:var(--co);stroke-width:1.5}
+.dpv .dp-n.d .dp-b{fill:color-mix(in srgb,var(--m) 34%,var(--cl))}
+.dpv .dp-n.c .dp-b{fill:color-mix(in srgb,var(--m) 62%,var(--cl));stroke-width:2.6}
+.dpv .dp-n.e .dp-b{fill:color-mix(in srgb,var(--m) 80%,var(--cl));stroke-width:2.6}
+.dpv .dp-x{fill:var(--cx);font:700 17px 'JetBrains Mono',monospace;text-anchor:middle}
+.dpv .dp-v{fill:var(--cx);font:600 14px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}
+.dpv .dp-o{fill:var(--cx);font:400 13px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}
+.dpv .dp-r{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1.2}
+.dpv .dp-c.s .dp-r{fill:color-mix(in srgb,var(--m) 24%,var(--surface));stroke:color-mix(in srgb,var(--m) 55%,var(--surface))}
+.dpv .dp-c.o .dp-r{stroke:var(--m);stroke-width:3}
+.dpv .dp-c.v .dp-r{stroke:var(--m);stroke-width:3;stroke-dasharray:6 5}
+.dpv .dp-i{fill:var(--muted);font:500 13px 'JetBrains Mono',monospace;text-anchor:middle}
+.dpv .dp-u{fill:var(--muted);font:500 13px 'JetBrains Mono',monospace;text-anchor:middle}
+.dpv .dp-l rect{fill:var(--cl);stroke:var(--co);stroke-width:1}
+.dpv .dp-l.t rect{fill:color-mix(in srgb,var(--m) 80%,var(--cl))}
+.dpv .dp-l.f rect{fill:none;stroke:var(--border-strong)}
+.dpv .dp-t{fill:var(--cx);font:600 15px 'JetBrains Mono',monospace;text-anchor:middle}
+.dpv .dp-l.t .dp-t{font-weight:700}
+.dpv .dp-l.f .dp-t{fill:var(--muted);font-weight:400;text-decoration:line-through}
+.dpv .sw.dpt{background:color-mix(in srgb,var(--m) 80%,var(--cl))}
+.dpv .sw.dpf{background:none;border:0;border-bottom:2px solid var(--muted);height:6px;vertical-align:3px;border-radius:0}
+.dpv .sw.d{background:color-mix(in srgb,var(--m) 24%,var(--surface));border-color:color-mix(in srgb,var(--m) 55%,var(--surface))}
+.dpv .sw.dpo{background:none;border:2px solid var(--m)}
+.dpv .sw.dpv{background:none;border:1.5px dashed var(--m)}
+/* ===== Figura 2: transición de fase (estática) ===== */
+.tff .mv-stage{padding:14px 10px}
+.tff svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
+.tff svg.nr{display:none}
+@media (max-width:540px){.tff svg.hz{display:none}.tff svg.nr{display:block;max-width:420px}}
+.tff .tf-g{stroke:var(--border);stroke-width:1}
+.tff .tf-u{stroke:var(--border-strong);stroke-width:2;stroke-dasharray:6 5}
+.tff .tf-p{fill:none;stroke:var(--m);stroke-width:2.5;stroke-linejoin:round}
+.tff .tf-c{fill:var(--m);stroke:var(--surface);stroke-width:1.5}
+.tff .tf-e{fill:var(--muted);font:500 13px 'JetBrains Mono',monospace;text-anchor:end}
+.tff .tf-e.m,.tff .tf-h.m{text-anchor:middle}
+.tff .tf-h{fill:var(--muted);font:500 13px 'JetBrains Mono',monospace;letter-spacing:.04em}
+.tff svg.nr .tf-e,.tff svg.nr .tf-h{font-size:14.2px;letter-spacing:0}
+.tff .tf-v{fill:var(--text);font:600 14px 'JetBrains Mono',monospace}
+.tff .tf-v.i{text-anchor:end}
+.tff .legend{margin:10px 0 0}
+.tff .sw.tfu{background:none;border:0;border-top:2px dashed var(--border-strong);height:0;width:18px;vertical-align:3px;border-radius:0}
+.tff .cap{margin:10px 0 0}

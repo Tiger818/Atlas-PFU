@@ -28,6 +28,10 @@ COMUNES = {
     'barra': "dataset.barra",  # barra de las visualizaciones: en el atlas la pone src/scripts/barra.js
 }
 
+# Reglas de los HTML autocontenidos que el atlas ya resuelve de otra forma: no pasan a tema.css.
+# La del test escondería también el desplegable que lo envuelve (src/scripts/plegar.js).
+SUSTITUIDAS = {'.quiz-on details{display:none}'}
+
 
 def una(patron, texto, flags=re.S):
     m = re.search(patron, texto, flags)
@@ -61,7 +65,7 @@ def main():
     propias = []
     for st in estilos:
         for l in st.splitlines():
-            if l.strip() and l.strip() not in comunes:
+            if l.strip() and l.strip() not in comunes | SUSTITUIDAS:
                 propias.append(l)
 
     # --- Scripts: comunes fuera, propios a viz/
