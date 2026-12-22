@@ -25,6 +25,7 @@ function pintar(estado) {
   });
   document.querySelectorAll('[data-estado-sel]').forEach((sel) => {
     sel.value = estado[sel.dataset.estadoSel] || 'sin-empezar';
+    sel.dataset.v = sel.value;
     sel.closest('.est-edit').hidden = false;
   });
   document.querySelectorAll('[data-medidor]').forEach((m) => {
