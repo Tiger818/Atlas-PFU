@@ -35,7 +35,6 @@ const { asig, publicados, titulares = {} } = Astro.props;
           {t.prioridad && <span class={`chip prio-${t.prioridad}`}>{t.prioridad.toUpperCase()}</span>}
           {t.etiqueta && <span class="chip">{t.etiqueta.toUpperCase()}</span>}
           {t.cruce && <span class="chip" title="Tema equivalente en otra asignatura">↔ {t.cruce}</span>}
-          {!hay && <span class="chip">SIN PÁGINA</span>}
         </span>
       </li>
     );
