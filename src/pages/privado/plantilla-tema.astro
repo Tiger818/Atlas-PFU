@@ -1,0 +1,22 @@
+---
+// Molde de los temas de las asignaturas privadas. No tiene contenido: el Worker (worker/index.js)
+// cambia las marcas %%clave%% por lo guardado en KV y lo sirve en /privado/<asignatura>/tema-NN/.
+import Tema from '../../layouts/Tema.astro';
+const data = {
+  asignatura: '', numero: '%%nn%%' as unknown as number, titulo: '%%titulo%%', titular: '%%titular%%', entradilla: '%%entradilla%%',
+  ficha: { lectura: '%%lectura%%', nivel: '%%nivel%%', previo: '%%previo%%', edicion: '%%edicion%%' },
+};
+const molde = {
+  slug: '%%slug%%', nombre: '%%nombre%%', corto: '%%corto%%', programa: '%%PROGRAMA%%', ruta: '/privado/%%slug%%/', clave: '%%slug%%/%%n%%',
+  prev: { href: '%%antUrl%%', rotulo: '%%antRotulo%%', texto: '%%antTexto%%' },
+  next: { href: '%%sigUrl%%', rotulo: '%%sigRotulo%%', texto: '%%sigTexto%%' },
+};
+---
+<Tema data={data} molde={molde}>
+  <Fragment slot="head">
+    <script is:inline>try{localStorage.setItem('atlas-sesion','1');}catch(e){}</script>
+    <Fragment set:html="%%estilos%%" />
+  </Fragment>
+  <Fragment set:html="%%cuerpo%%" />
+  <Fragment set:html="%%visualizaciones%%" />
+</Tema>

@@ -22,3 +22,22 @@
 .dk svg.nr .ndt,.dk svg.nr .spk text{font-size:14px}
 .dk svg.nr .sph text{font-size:13.5px;letter-spacing:.04em}
 .dk svg.nr .spb .b1{font-size:16px}
+/* Razonador: tabla de lo que se sabe de cada individuo */
+.rmv .mid{text-anchor:middle}
+.rmv .rk-h{fill:var(--text);font:700 15px 'JetBrains Mono',monospace}
+.rmv .rk-r{fill:var(--text);font:500 14px 'IBM Plex Sans',system-ui,sans-serif}
+.rmv .rk-t{font:500 14px 'IBM Plex Sans',system-ui,sans-serif;pointer-events:none}
+.rmv .rk-e{fill:var(--muted);font:600 13px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.rmv .rk-e.on{fill:var(--m)}
+.rmv .nr .rk-r{font-size:13.4px}.rmv .nr .rk-t{font-size:13.4px}.rmv .nr .rk-e{font-size:13.4px;letter-spacing:0}
+.rmv .rk-c rect{fill:var(--ct);stroke:var(--co);stroke-width:1}
+.rmv .rk-c text{fill:var(--cx)}
+.rmv .rk-c.v rect{fill:none;stroke:var(--border-strong)}
+.rmv .rk-c.v text{fill:var(--faint)}
+.rmv .rk-c.d rect{fill:color-mix(in srgb,var(--m) 34%,var(--cl))}
+.rmv .rk-c.n rect,.rmv .rk-c.x rect{fill:color-mix(in srgb,var(--m) 72%,var(--cl))}
+.rmv .rk-c.n text,.rmv .rk-c.x text{font-weight:700}
+.rmv .rk-c.s rect{stroke:var(--m);stroke-width:3}
+.rmv .rk-c.x rect{stroke:var(--text);stroke-width:2.4;stroke-dasharray:6 4}
+.rmv .sw.kw{background:var(--ct)}.rmv .sw.kd{background:color-mix(in srgb,var(--m) 34%,var(--cl))}.rmv .sw.kn{background:color-mix(in srgb,var(--m) 72%,var(--cl))}
+.rmv .sw.ks{background:none;border:2px solid var(--m)}.rmv .sw.kx{background:color-mix(in srgb,var(--m) 72%,var(--cl));border:1.5px dashed var(--text)}

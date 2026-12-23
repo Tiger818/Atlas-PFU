@@ -28,7 +28,7 @@ function stage(o,v){var svg=$('kn-svg');svg.textContent='';var q=Q[qi],qx=sx(q[0
   svg.appendChild(el('circle',{class:'nd a'+p[2],cx:sx(p[0]).toFixed(2),cy:sy(p[1]).toFixed(2),r:8}));});
  var s=fin?'e':(st>=1||waiting?'c':'n'),g=el('g',{class:'cu '+s}),h=13;
  g.appendChild(el('polygon',{points:[[qx,qy-h],[qx+h,qy],[qx,qy+h],[qx-h,qy]].map(function(z){return z[0].toFixed(2)+','+z[1].toFixed(2);}).join(' ')}));svg.appendChild(g);
- svg.appendChild(tx('kn-cap',X0,24,'ENVÍO '+(qi+1)+' · k = '+K));
+ svg.appendChild(tx('kn-cap',X0,24,'ENVÍO '+(qi+1)+' · '+K+(K===1?' VECINO':' VECINOS')+' (k = '+K+')'));
  if(st===3&&!waiting)badge(svg,X0,54,v.r+' RETRASO · '+v.t+' A TIEMPO',false);
  if(fin)badge(svg,X0,54,'PREDICCIÓN: '+CU[v.w],true);}
 function ap(par,tag,c,t){var e=document.createElement(tag);if(c)e.className=c;if(t!==undefined)e.textContent=t;par.appendChild(e);return e;}

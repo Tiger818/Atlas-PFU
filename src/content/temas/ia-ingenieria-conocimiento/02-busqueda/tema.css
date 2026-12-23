@@ -1,5 +1,4 @@
 /* Reglas propias de este tema (no están en el CSS común) */
-.code-block pre{margin:0;padding:16px;overflow-x:auto;font:400 13px/1.75 'JetBrains Mono',monospace;color:var(--text);min-width:0}
 /* código: sin ligaduras, para que «!=» o «<=» no se lean como un solo signo */
 .code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 /* ===== Figura 1: árbol de búsqueda desde el muelle (estática) ===== */
@@ -13,6 +12,7 @@
 .arf .ar-n.r rect{fill:none;stroke:var(--border-strong);stroke-dasharray:5 4}
 .arf .ar-t{fill:var(--cx);font:500 13px 'JetBrains Mono',monospace;text-anchor:middle}
 .arf .ar-t.h{font-weight:700;font-size:14px}
+.arf svg.hz .ar-t:not(.h){font-size:12px;letter-spacing:-.02em}
 .arf .ar-n.r .ar-t{fill:var(--faint)}
 .arf .ar-e{fill:none;stroke:var(--border-strong);stroke-width:1.5}
 .arf .ar-pl{fill:var(--faint);font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:.08em}
@@ -20,7 +20,7 @@
 .arf .legend{margin:10px 0 0}
 .arf .sw.d{background:color-mix(in srgb,var(--m) 34%,var(--cl))}
 .arf .sw.arq{background:color-mix(in srgb,var(--m) 14%,var(--cl))}
-.arf .sw.arr{background:none;border:1.5px dashed var(--border-strong)}
+.arf .sw.arr{background:none;border:1.5px dashed var(--muted)}
 .arf .cap{margin:10px 0 0}
 /* ===== Búsqueda en la rejilla del almacén (rejilla de estados, de frente) ===== */
 .buv .tgl{display:inline-flex;flex-wrap:wrap;gap:6px}

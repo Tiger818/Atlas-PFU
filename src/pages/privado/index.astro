@@ -9,6 +9,7 @@ const temas = Object.fromEntries(asignaturas.flatMap((a) =>
   a.temas.map((t) => [`${a.slug}/${t.n}`, { t: `${a.corto} · TEMA ${nn(t.n)} · ${t.titulo}`, u: url(rutaTema(a.slug, t.n)) }])));
 ---
 <Base title="Mi zona · Atlas PFU" pie="ATLAS PFU · ZONA PRIVADA">
+<script is:inline slot="head">try{localStorage.setItem('atlas-sesion','1');}catch(e){}</script>
 <header>
   <div class="mast">
     <span class="dot"></span><span class="label" style="margin:0">— ATLAS · ZONA PRIVADA</span>
@@ -22,6 +23,8 @@ const temas = Object.fromEntries(asignaturas.flatMap((a) =>
   </div>
 </header>
 <main class="zona">
+  <span class="label">— MIS ASIGNATURAS PRIVADAS</span>
+  <div class="privadas" data-asignaturas-privadas=""><p class="asig-vacia">Cargando…</p></div>
   <div class="card" data-c="1">
     <span class="label">— ESTADO DE LOS TEMAS</span>
     <p>Cambia el estado de cada tema desde la portada o desde cada asignatura: con la sesión iniciada aparece un selector junto a cada tema. Solo tú lo ves.</p>
@@ -34,7 +37,7 @@ const temas = Object.fromEntries(asignaturas.flatMap((a) =>
   </div>
   <div class="card" data-c="6">
     <span class="label">— IMPORTAR DATOS</span>
-    <p>Sube un archivo JSON con el estado de los temas, el material privado y los subrayados (por ejemplo, <code>datos-privados.json</code>). Lo que traiga sustituye a lo que hay para esos temas; lo demás no cambia.</p>
+    <p>Sube un archivo JSON con asignaturas privadas, el estado de los temas, el material privado o los subrayados. Lo que traiga sustituye a lo que hay para esos temas; lo demás no cambia.</p>
     <div class="acciones"><label class="btn-z">ELEGIR ARCHIVO…<input type="file" id="z-archivo" accept="application/json,.json" hidden></label></div>
     <p id="z-imp" class="msg"></p>
   </div>
@@ -46,6 +49,7 @@ const temas = Object.fromEntries(asignaturas.flatMap((a) =>
   </div>
 </main>
 <script>
+  import { dibujar, listas, rutaPrivada } from '../../scripts/asignaturas-privadas.js';
   const API = (document.documentElement.dataset.base || '/').replace(/\/?$/, '/') + 'privado/api/';
   const $ = (id: string) => document.getElementById(id)!;
   const opts: RequestInit = { redirect: 'manual', credentials: 'same-origin', cache: 'no-store' };
@@ -64,9 +68,9 @@ const temas = Object.fromEntries(asignaturas.flatMap((a) =>
     $('z-imp').textContent = 'Importando…';
     const r = await fetch(API + 'importar', { ...opts, method: 'POST', headers: { 'content-type': 'application/json' }, body: await f.text() }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
-    $('z-imp').textContent = r && r.ok ? `HECHO · ${d.material} TEMAS CON MATERIAL · ${d.estado} ESTADOS · ${d.subrayados} SUBRAYADOS` : `NO SE PUDO IMPORTAR${d.error ? ': ' + d.error : ''}`;
+    $('z-imp').textContent = r && r.ok ? `HECHO · ${d.material} TEMAS CON MATERIAL · ${d.estado} ESTADOS · ${d.subrayados} SUBRAYADOS · ${d.asignaturas} ASIGNATURAS · ${d.temas} TEMAS PRIVADOS` : `NO SE PUDO IMPORTAR${d.error ? ': ' + d.error : ''}`;
     resumen();
-    subrayados();
+    subrayados(await dibujar());
   });
   $('z-exp').addEventListener('click', async () => {
     const r = await fetch(API + 'exportar', opts).catch(() => null);
@@ -81,9 +85,11 @@ const temas = Object.fromEntries(asignaturas.flatMap((a) =>
     localStorage.removeItem('atlas-sesion');
     location.href = '/cdn-cgi/access/logout';
   });
-  async function subrayados() {
+  type Privada = { slug: string; corto: string; temas: { n: number; titulo: string }[] };
+  async function subrayados(privadas: Privada[]) {
     const caja = $('z-subr');
     const temas = JSON.parse(caja.dataset.temas || '{}');
+    for (const a of privadas) for (const t of a.temas) temas[`${a.slug}/${t.n}`] = { t: `${a.corto} · TEMA ${String(t.n).padStart(2, '0')} · ${t.titulo}`, u: rutaPrivada(a.slug, t.n) };
     const r = await fetch(API + 'subrayados', opts).catch(() => null);
     if (!r || !r.ok) { caja.innerHTML = '<p class="msg">NO SE PUDIERON CARGAR</p>'; return; }
     const todos = await r.json() as Record<string, { id: string; texto: string; nota: string; seccion: string; creado: string }[]>;
@@ -110,6 +116,6 @@ const temas = Object.fromEntries(asignaturas.flatMap((a) =>
     }
   }
   resumen();
-  subrayados();
+  listas.then(subrayados);
 </script>
 </Base>

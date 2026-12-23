@@ -25,6 +25,7 @@ function pintar(estado) {
   });
   document.querySelectorAll('[data-estado-sel]').forEach((sel) => {
     sel.value = estado[sel.dataset.estadoSel] || 'sin-empezar';
+    sel.dataset.v = sel.value;
     sel.closest('.est-edit').hidden = false;
   });
   document.querySelectorAll('[data-medidor]').forEach((m) => {
@@ -54,19 +55,21 @@ async function iniciar() {
   document.querySelectorAll('[data-entrar]').forEach((a) => (a.textContent = 'MI ZONA'));
   pintar(estado);
 
-  document.querySelectorAll('[data-estado-sel]').forEach((sel) =>
-    sel.addEventListener('change', async () => {
-      sel.disabled = true;
-      const resp = await pedir('estado', {
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ tema: sel.dataset.estadoSel, estado: sel.value }),
-      });
-      if (resp) estado = (await resp.json()).estado;
-      pintar(estado);
-      sel.disabled = false;
-    }),
-  );
+  document.addEventListener('change', async (ev) => {
+    const sel = ev.target.closest('[data-estado-sel]');
+    if (!sel) return;
+    sel.disabled = true;
+    const resp = await pedir('estado', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ tema: sel.dataset.estadoSel, estado: sel.value }),
+    });
+    if (resp) estado = (await resp.json()).estado;
+    pintar(estado);
+    sel.disabled = false;
+  });
+  // Las asignaturas privadas se dibujan después (src/scripts/asignaturas-privadas.js)
+  document.addEventListener('atlas:listas', () => pintar(estado));
 
   document.querySelectorAll('[data-material]').forEach(async (el) => {
     const m = await pedir('material/' + el.dataset.material);

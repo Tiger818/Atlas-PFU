@@ -9,11 +9,19 @@
 //   estado              JSON { "<asignatura>/<n>": "cerrado" | "en-curso" | "sin-empezar" }
 //   material:<asig>/<n> HTML del bloque «Material del máster relacionado» de ese tema
 //   subrayados:<asig>/<n> JSON [{ id, texto, prefijo, sufijo, nota, seccion, creado }]
+//   asignaturas         JSON [{ slug, nombre, corto, c, periodo, programa, temas: [{ n, titulo }] }], asignaturas
+//                       que solo existen en la zona privada (no están en el repositorio ni en la web pública)
+//   tema:<asig>/<n>     JSON { titulo, titular, entradilla, ficha, cuerpo, css, viz: [js] } de sus temas
+//
+// Las páginas /privado/<asig>/ y /privado/<asig>/tema-NN/ se montan aquí: el molde es una página
+// construida por Astro (/privado/plantilla-…/) y las marcas %%nombre%% se rellenan con los datos de KV.
 
 const ESTADOS = new Set(['cerrado', 'en-curso', 'sin-empezar']);
 const TEMA = /^[a-z0-9-]+\/\d{1,2}$/;
 const ID = /^[a-z0-9]{6,24}$/;
 const MAX_SUBRAYADOS = 500;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const RESERVADOS = new Set(['api', 'plantilla-tema', 'plantilla-asignatura']);
 let certsCache = { url: '', at: 0, keys: [] };
 
 const json = (data, status = 200) =>
@@ -89,15 +97,104 @@ async function guardarSubrayados(env, tema, lista) {
   else await env.ATLAS.delete('subrayados:' + tema);
 }
 
-async function todos(env, prefijo) {
-  const out = {};
+async function todasLasClaves(env, prefijo) {
+  const out = [];
   let cursor;
   do {
     const l = await env.ATLAS.list({ prefix: prefijo, cursor });
-    for (const k of l.keys) out[k.name.slice(prefijo.length)] = await env.ATLAS.get(k.name);
+    out.push(...l.keys.map((k) => k.name.slice(prefijo.length)));
     cursor = l.list_complete ? null : l.cursor;
   } while (cursor);
   return out;
+}
+
+async function todos(env, prefijo) {
+  const out = {};
+  for (const k of await todasLasClaves(env, prefijo)) out[k] = await env.ATLAS.get(prefijo + k);
+  return out;
+}
+
+const texto = (v) => typeof v === 'string' && v.trim() !== '';
+const nn = (n) => String(n).padStart(2, '0');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+async function leerAsignaturas(env) {
+  return (await env.ATLAS.get('asignaturas', 'json')) || [];
+}
+
+// Validan lo importado; devuelven null si no sirve.
+function asignatura(d) {
+  if (!d || typeof d !== 'object' || !SLUG.test(d.slug || '') || RESERVADOS.has(d.slug)) return null;
+  if (!texto(d.nombre) || !texto(d.corto) || !Array.isArray(d.temas) || !d.temas.length) return null;
+  const temas = d.temas.map((t) => (t && Number.isInteger(t.n) && t.n > 0 && t.n < 100 && texto(t.titulo) ? { n: t.n, titulo: t.titulo } : null));
+  if (temas.includes(null) || new Set(temas.map((t) => t.n)).size !== temas.length) return null;
+  return {
+    slug: d.slug, nombre: d.nombre, corto: d.corto, c: [1, 2, 3, 4, 5, 6].includes(d.c) ? d.c : 1,
+    periodo: texto(d.periodo) ? d.periodo : '', programa: texto(d.programa) ? d.programa : '', temas: temas.sort((a, b) => a.n - b.n),
+  };
+}
+
+function temaPrivado(d) {
+  if (!d || typeof d !== 'object' || ![d.titulo, d.titular, d.entradilla, d.cuerpo].every(texto)) return null;
+  const f = d.ficha || {};
+  return {
+    titulo: d.titulo, titular: d.titular, entradilla: d.entradilla, cuerpo: d.cuerpo,
+    ficha: Object.fromEntries(['lectura', 'nivel', 'previo', 'edicion'].map((k) => [k, texto(f[k]) ? f[k] : '—'])),
+    css: typeof d.css === 'string' ? d.css : '', viz: Array.isArray(d.viz) ? d.viz.filter(texto) : [],
+  };
+}
+
+// Catálogo privado con el titular de los temas que ya tienen página.
+async function catalogo(env) {
+  const asigs = await leerAsignaturas(env);
+  return Promise.all(asigs.map(async (a) => ({
+    ...a,
+    temas: await Promise.all(a.temas.map(async (t) => {
+      const d = await env.ATLAS.get(`tema:${a.slug}/${t.n}`, 'json');
+      return d ? { ...t, titular: d.titular } : t;
+    })),
+  })));
+}
+
+// Rellena las marcas %%clave%% de un molde en una sola pasada: lo que entra no se vuelve a mirar.
+// Con la clave en mayúsculas (%%NOMBRE%%) el valor sale en mayúsculas.
+async function rellenar(molde, datos, request, env) {
+  const r = await env.ASSETS.fetch(new Request(new URL(`/privado/${molde}/`, request.url)));
+  if (!r.ok) return null;
+  const html = (await r.text()).replace(/%%(\w+)%%/g, (todo, k) => {
+    if (k in datos) return datos[k];
+    const min = Object.keys(datos).find((d) => d.toUpperCase() === k);
+    return min ? esc(datos['_' + min].toUpperCase()) : todo;
+  });
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+// Cada texto entra dos veces: escapado (clave) y tal cual (_clave), del que salen las mayúsculas.
+const textos = (o) => Object.fromEntries(Object.entries(o).flatMap(([k, v]) => [[k, esc(v)], ['_' + k, String(v)]]));
+
+// Página de una asignatura privada o de uno de sus temas; null si no existe.
+async function pagina(request, env, slug, n) {
+  const asig = (await leerAsignaturas(env)).find((a) => a.slug === slug);
+  if (!asig) return null;
+  const comunes = { slug, nombre: asig.nombre, corto: asig.corto, periodo: asig.periodo || 'Asignatura privada', programa: asig.programa || 'Zona privada', c: asig.c };
+  if (n === undefined) return rellenar('plantilla-asignatura', textos(comunes), request, env);
+  const d = await env.ATLAS.get(`tema:${slug}/${n}`, 'json');
+  if (!d || !asig.temas.some((t) => t.n === n)) return null;
+  const claves = await todasLasClaves(env, `tema:${slug}/`);
+  const hermanos = asig.temas.filter((t) => claves.includes(String(t.n)));
+  const i = hermanos.findIndex((t) => t.n === n), ant = hermanos[i - 1], sig = hermanos[i + 1];
+  const ruta = (t) => `/privado/${slug}/tema-${nn(t.n)}/`;
+  return rellenar('plantilla-tema', {
+    ...textos({
+      ...comunes, n, nn: nn(n), titulo: d.titulo, entradilla: d.entradilla, ...d.ficha,
+      antUrl: ant ? ruta(ant) : `/privado/${slug}/`, antRotulo: ant ? `← TEMA ${nn(ant.n)}` : '← ASIGNATURA', antTexto: ant ? ant.titulo : asig.nombre,
+      sigUrl: sig ? ruta(sig) : '/privado/', sigRotulo: sig ? `TEMA ${nn(sig.n)} →` : 'MI ZONA →', sigTexto: sig ? sig.titulo : 'Asignaturas privadas y subrayados',
+    }),
+    titular: d.titular,
+    estilos: d.css ? `<style>${d.css}</style>` : '',
+    cuerpo: d.cuerpo,
+    visualizaciones: d.viz.map((js) => `<script>${js}</script>`).join('\n'),
+  }, request, env);
 }
 
 async function api(request, env, ruta, usuario) {
@@ -120,6 +217,7 @@ async function api(request, env, ruta, usuario) {
     if (html === null) return new Response('', { status: 404 });
     return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   }
+  if (ruta === 'asignaturas' && m === 'GET') return json(await catalogo(env));
   if (ruta === 'subrayados' && m === 'GET') {
     const out = {};
     for (const [t, v] of Object.entries(await todos(env, 'subrayados:'))) out[t] = JSON.parse(v);
@@ -149,6 +247,18 @@ async function api(request, env, ruta, usuario) {
   if (ruta === 'importar' && m === 'POST') {
     const datos = await request.json().catch(() => null);
     if (!datos || typeof datos !== 'object') return json({ error: 'JSON no válido' }, 400);
+    // Asignaturas y temas privados: se valida todo antes de guardar nada.
+    const nuevas = (datos.asignaturas || []).map(asignatura);
+    if (nuevas.includes(null)) return json({ error: 'asignatura no válida' }, 400);
+    const actuales = await leerAsignaturas(env);
+    const asigs = [...actuales.map((a) => nuevas.find((x) => x.slug === a.slug) || a), ...nuevas.filter((x) => !actuales.some((a) => a.slug === x.slug))];
+    const temas = [];
+    for (const [t, d] of Object.entries(datos.temas || {})) {
+      const [slug, num] = t.split('/');
+      const v = temaPrivado(d);
+      if (!v || !asigs.some((a) => a.slug === slug && a.temas.some((x) => String(x.n) === num))) return json({ error: `tema no válido: ${t}` }, 400);
+      temas.push([t, v]);
+    }
     let n = 0;
     if (datos.estado) {
       const actual = await leerEstado(env);
@@ -173,12 +283,17 @@ async function api(request, env, ruta, usuario) {
       await guardarSubrayados(env, t, limpia);
       ns += limpia.length;
     }
-    return json({ ok: true, material: n, estado: Object.keys(datos.estado || {}).length, subrayados: ns });
+    // El tema va antes que el catálogo: la lista nunca enlaza una página que aún no está.
+    for (const [t, v] of temas) await env.ATLAS.put('tema:' + t, JSON.stringify(v));
+    if (nuevas.length) await env.ATLAS.put('asignaturas', JSON.stringify(asigs));
+    return json({ ok: true, material: n, estado: Object.keys(datos.estado || {}).length, subrayados: ns, asignaturas: nuevas.length, temas: temas.length });
   }
   if (ruta === 'exportar' && m === 'GET') {
     const subrayados = {};
     for (const [t, v] of Object.entries(await todos(env, 'subrayados:'))) subrayados[t] = JSON.parse(v);
-    return json({ estado: await leerEstado(env), material: await todos(env, 'material:'), subrayados });
+    const temas = {};
+    for (const [t, v] of Object.entries(await todos(env, 'tema:'))) temas[t] = JSON.parse(v);
+    return json({ estado: await leerEstado(env), material: await todos(env, 'material:'), subrayados, asignaturas: await leerAsignaturas(env), temas });
   }
   return json({ error: 'no encontrado' }, 404);
 }
@@ -191,7 +306,10 @@ export default {
       const usuario = await verificarAccess(request, env);
       if (!usuario) return new Response('No autorizado', { status: 401 });
       if (url.pathname.startsWith('/privado/api/')) return api(request, env, url.pathname.slice(13), usuario);
-      const r = await env.ASSETS.fetch(request);
+      const p = url.pathname.match(/^\/privado\/([a-z0-9-]+)(?:\/tema-(\d{2}))?(\/?)$/);
+      const propia = p && !RESERVADOS.has(p[1]) ? p : null;
+      if (propia && !propia[3]) return Response.redirect(new URL(url.pathname + '/', url).href, 308);
+      const r = (propia && (await pagina(request, env, propia[1], propia[2] && Number(propia[2])))) || (await env.ASSETS.fetch(request));
       const h = new Headers(r.headers);
       h.set('cache-control', 'no-store');
       return new Response(r.body, { status: r.status, headers: h });

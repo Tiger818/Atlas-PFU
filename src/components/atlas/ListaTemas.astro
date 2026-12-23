@@ -1,6 +1,8 @@
 ---
 // Lista de temas de una asignatura con prioridad y etiqueta. Enlaza los que ya tienen página.
-// El estado de estudio (privado) lo rellena src/scripts/privado.js solo si hay sesión iniciada.
+// El estado de estudio (privado) lo rellena src/scripts/privado.js solo si hay sesión iniciada: entonces
+// la etiqueta de estado se convierte en un selector en la misma fila de etiquetas.
+// Las etiquetas van fuera del enlace (un <select> no puede ir dentro de <a>); .hit estira el enlace a toda la fila.
 import type { Asignatura } from '../../data/asignaturas';
 import { nn, rutaTema } from '../../data/asignaturas';
 import { url } from '../../lib/url';
@@ -15,25 +17,25 @@ const { asig, publicados, titulares = {} } = Astro.props;
     return (
       <li class={hay ? '' : 'sin'} data-tema={clave} data-prio={t.prioridad} data-cruce={t.cruce ? '' : undefined}>
         <Tag class="fila" href={hay ? url(rutaTema(asig.slug, t.n)) : undefined}>
+          {hay && <span class="hit" aria-hidden="true"></span>}
           <span class="num">T{nn(t.n)}</span>
           <span class="tit">{t.titulo}{hay && titulares[t.n] && <span class="titular" set:html={titulares[t.n]} />}</span>
-          <span class="tags">
-            <span class="chip est" data-estado-de={clave} hidden></span>
-            {t.prioridad && <span class={`chip prio-${t.prioridad}`}>{t.prioridad.toUpperCase()}</span>}
-            {t.etiqueta && <span class="chip">{t.etiqueta.toUpperCase()}</span>}
-            {t.cruce && <span class="chip" title="Tema equivalente en otra asignatura">↔ {t.cruce}</span>}
-            {!hay && <span class="chip">SIN PÁGINA</span>}
-          </span>
           {hay && <span class="ver">LEER →</span>}
         </Tag>
-        <label class="est-edit" hidden>
-          <span class="sr">Estado del tema {t.n}</span>
-          <select data-estado-sel={clave}>
-            <option value="sin-empezar">SIN EMPEZAR</option>
-            <option value="en-curso">EN CURSO</option>
-            <option value="cerrado">CERRADO</option>
-          </select>
-        </label>
+        <span class="tags">
+          <span class="chip est" data-estado-de={clave} hidden></span>
+          <label class="est-edit" hidden>
+            <span class="sr">Estado del tema {t.n}</span>
+            <select data-estado-sel={clave}>
+              <option value="sin-empezar">SIN EMPEZAR</option>
+              <option value="en-curso">EN CURSO</option>
+              <option value="cerrado">CERRADO</option>
+            </select>
+          </label>
+          {t.prioridad && <span class={`chip prio-${t.prioridad}`}>{t.prioridad.toUpperCase()}</span>}
+          {t.etiqueta && <span class="chip">{t.etiqueta.toUpperCase()}</span>}
+          {t.cruce && <span class="chip" title="Tema equivalente en otra asignatura">↔ {t.cruce}</span>}
+        </span>
       </li>
     );
   })}
