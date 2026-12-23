@@ -62,7 +62,7 @@ const fichas = [
       </div>
     )}
     {molde && <div class="chips"><span class="chip est" data-estado-de={clave} hidden></span></div>}
-    <div class="ficha">
+    <div class="ficha" style={`--n:${fichas.length}`}>
       {fichas.map(([k, v]) => <div><b>{k}</b><span>{v}</span></div>)}
     </div>
   </div>
