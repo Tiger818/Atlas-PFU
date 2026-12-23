@@ -60,13 +60,13 @@ test('importar, material y exportar', async () => {
   const e = env(), t = await token();
   const datos = { estado: { 'aprendizaje-automatico/1': 'en-curso' }, material: { 'aprendizaje-automatico/1': '<h3>M</h3>' } };
   let r = await worker.fetch(await req('/privado/api/importar', { t, method: 'POST', body: JSON.stringify(datos) }), e);
-  assert.deepEqual(await r.json(), { ok: true, material: 1, estado: 1, subrayados: 0 });
+  assert.deepEqual(await r.json(), { ok: true, material: 1, estado: 1, subrayados: 0, asignaturas: 0, temas: 0 });
   r = await worker.fetch(await req('/privado/api/material/aprendizaje-automatico/1', { t }), e);
   assert.equal(await r.text(), '<h3>M</h3>');
   assert.equal((await worker.fetch(await req('/privado/api/material/aprendizaje-automatico/2', { t }), e)).status, 404);
   assert.equal((await worker.fetch(await req('/privado/api/material/aprendizaje-automatico/1'), e)).status, 401);
   r = await worker.fetch(await req('/privado/api/exportar', { t }), e);
-  assert.deepEqual(await r.json(), { ...datos, subrayados: {} });
+  assert.deepEqual(await r.json(), { ...datos, subrayados: {}, asignaturas: [], temas: {} });
 });
 test('subrayados: crear, editar, borrar, validar, exportar e importar', async () => {
   const e = env(), t = await token(), T = '/privado/api/subrayados/sistemas-inteligentes/3';
@@ -89,4 +89,66 @@ test('subrayados: crear, editar, borrar, validar, exportar e importar', async ()
   assert.equal((await r.json()).subrayados, 1);
   r = await worker.fetch(await req('/privado/api/importar', { t, method: 'POST', body: JSON.stringify({ subrayados: { 'x/../1': [] } }) }), e);
   assert.equal(r.status, 400);
+});
+
+// Asignaturas que solo existen en la zona privada. Los datos son inventados.
+const ASIG = { slug: 'prueba-privada', nombre: 'Prueba & privada', corto: 'PP', c: 2, periodo: 'Prueba', programa: 'Ensayo', temas: [{ n: 1, titulo: 'Uno' }, { n: 2, titulo: 'Dos' }, { n: 3, titulo: 'Tres' }] };
+const tema = (titulo, extra = {}) => ({ titulo, titular: 'Un <em>titular</em>', entradilla: 'Entrada', ficha: { nivel: 'Fácil' }, cuerpo: `<p>secreto $& %%nombre%%</p>`, css: '.x{}', viz: ['var a=1;'], ...extra });
+const MOLDES = {
+  '/privado/plantilla-tema/': '<h1>%%titular%%</h1>%%estilos%%%%cuerpo%%%%visualizaciones%%<a href="%%antUrl%%">%%antRotulo%%</a><a href="%%sigUrl%%">%%sigRotulo%%</a><i data-tema="%%slug%%/%%n%%">%%nombre%%|%%NOMBRE%%|%%nn%%|%%previo%%</i>',
+  '/privado/plantilla-asignatura/': '<h1>%%nombre%%</h1>%%PERIODO%%',
+};
+const conMoldes = () => env({ ASSETS: { fetch: async (r) => { const h = MOLDES[new URL(r.url).pathname]; return new Response(h || 'no está', { status: h ? 200 : 404 }); } } });
+
+test('asignaturas privadas: importar, listar y exportar', async () => {
+  const e = conMoldes(), t = await token();
+  const importar = async (d) => worker.fetch(await req('/privado/api/importar', { t, method: 'POST', body: JSON.stringify(d) }), e);
+  let r = await importar({ asignaturas: [ASIG], temas: { 'prueba-privada/1': tema('Uno') } });
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(d.asignaturas, 1); assert.equal(d.temas, 1);
+  const cat = await (await worker.fetch(await req('/privado/api/asignaturas', { t }), e)).json();
+  assert.equal(cat[0].temas[0].titular, 'Un <em>titular</em>');
+  assert.equal(cat[0].temas[1].titular, undefined);
+  // Un tema nuevo se añade sin repetir el catálogo y no borra lo anterior
+  assert.equal((await importar({ temas: { 'prueba-privada/3': tema('Tres') } })).status, 200);
+  const copia = await (await worker.fetch(await req('/privado/api/exportar', { t }), e)).json();
+  assert.deepEqual(Object.keys(copia.temas), ['prueba-privada/1', 'prueba-privada/3']);
+  // La copia se puede volver a importar en una zona vacía
+  const e2 = conMoldes();
+  r = await worker.fetch(await req('/privado/api/importar', { t, method: 'POST', body: JSON.stringify(copia) }), e2);
+  assert.equal((await r.json()).temas, 2);
+});
+test('asignaturas privadas: datos no válidos no guardan nada', async () => {
+  const e = conMoldes(), t = await token();
+  for (const d of [{ asignaturas: [{ ...ASIG, slug: 'api' }] }, { asignaturas: [{ ...ASIG, slug: '../x' }] }, { asignaturas: [{ ...ASIG, temas: [] }] },
+    { temas: { 'no-existe/1': tema('Uno') } }, { asignaturas: [ASIG], temas: { 'prueba-privada/9': tema('Nueve') } },
+    { asignaturas: [ASIG], temas: { 'prueba-privada/1': tema('Uno', { cuerpo: '' }) } }]) {
+    const r = await worker.fetch(await req('/privado/api/importar', { t, method: 'POST', body: JSON.stringify(d) }), e);
+    assert.equal(r.status, 400);
+  }
+  assert.equal(e.ATLAS.m.size, 0);
+});
+test('asignaturas privadas: páginas solo con sesión', async () => {
+  const e = conMoldes(), t = await token();
+  await worker.fetch(await req('/privado/api/importar', { t, method: 'POST', body: JSON.stringify({ asignaturas: [ASIG], temas: { 'prueba-privada/1': tema('Uno'), 'prueba-privada/3': tema('Tres') } }) }), e);
+  for (const ruta of ['/privado/prueba-privada/', '/privado/prueba-privada/tema-01/', '/privado/api/asignaturas', '/privado/api/exportar', '/privado/plantilla-tema/']) {
+    const r = await worker.fetch(await req(ruta), e);
+    assert.equal(r.status, 401);
+    assert.doesNotMatch(await r.text(), /secreto|Prueba/);
+  }
+  assert.equal((await worker.fetch(await req('/prueba-privada/tema-01/'), e)).status, 404);
+  let r = await worker.fetch(await req('/privado/prueba-privada/tema-01/', { t }), e);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  let h = await r.text();
+  assert.match(h, /<p>secreto \$& %%nombre%%<\/p>/);        // el cuerpo entra tal cual
+  assert.match(h, /<style>\.x\{\}<\/style>/); assert.match(h, /<script>var a=1;<\/script>/);
+  assert.match(h, /data-tema="prueba-privada\/1">Prueba &#38; privada\|PRUEBA &#38; PRIVADA\|01\|—</);
+  assert.match(h, /href="\/privado\/prueba-privada\/">← ASIGNATURA.*href="\/privado\/prueba-privada\/tema-03\/">TEMA 03 →/);
+  h = await (await worker.fetch(await req('/privado/prueba-privada/', { t }), e)).text();
+  assert.equal(h, '<h1>Prueba &#38; privada</h1>PRUEBA');
+  assert.equal((await worker.fetch(await req('/privado/prueba-privada/tema-02/', { t }), e)).status, 404);
+  assert.equal((await worker.fetch(await req('/privado/otra/', { t }), e)).status, 404);
+  r = await worker.fetch(await req('/privado/prueba-privada/tema-01', { t }), e);
+  assert.equal(r.status, 308);
 });

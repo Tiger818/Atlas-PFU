@@ -56,10 +56,15 @@ Separa la portada (frontmatter), el cuerpo (`cuerpo.html`), el CSS propio (`tema
 - Guarda en KV (`ATLAS`) el **estado de cada tema** (cerrado, en curso) y el **material del máster de UNIR** de cada tema.
   Nada de eso está en el repositorio ni en las páginas públicas: `npm run comprobar` falla si aparece material privado.
 - Con sesión iniciada, la portada muestra un selector de estado por tema y cada tema carga su material en el hueco
-  `data-material`. En `/privado/` se importa un JSON (`{ estado, material, subrayados }`) y se descarga una copia.
+  `data-material`. En `/privado/` se importa un JSON (`{ estado, material, subrayados, asignaturas, temas }`) y se descarga una copia.
 - **Subrayados**: con sesión, al seleccionar texto en un tema aparece RESALTAR (`src/scripts/subrayado.js`). Cada
   subrayado se guarda en KV (`subrayados:<asignatura>/<n>`) con su texto, un poco de contexto para volver a encontrarlo,
   una nota opcional y el apartado. `/privado/` los lista por tema con enlace (`#subr-<id>`); entran en la copia e importación.
+- **Asignaturas privadas**: las que no deben verse en la web pública no están en `asignaturas.ts` ni en `src/content`. Su
+  catálogo y sus temas viven en KV (`asignaturas`, `tema:<asignatura>/<n>`) y el Worker monta las páginas
+  `/privado/<asignatura>/` y `/privado/<asignatura>/tema-NN/` a partir de los moldes `src/pages/privado/plantilla-*.astro`.
+  `scripts/empaquetar_privado.py` convierte un tema HTML en el JSON que se importa. Ese JSON, el nombre de la asignatura
+  y sus títulos no se suben al repositorio.
 - `scripts/migrar_html.py` saca el bloque «Material del máster relacionado» a ese JSON (`--privado` o `ATLAS_PRIVADO`).
 - Pruebas del Worker: `npm test`.
 

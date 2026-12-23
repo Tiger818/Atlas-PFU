@@ -1,0 +1,24 @@
+---
+// Molde de la portada de una asignatura privada. El Worker rellena las marcas %%clave%% y lo sirve en
+// /privado/<asignatura>/; la lista de temas la dibuja src/scripts/asignaturas-privadas.js.
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+---
+<Base title="%%nombre%% · Mi zona" pie="%%NOMBRE%% · ZONA PRIVADA">
+<script is:inline slot="head">try{localStorage.setItem('atlas-sesion','1');}catch(e){}</script>
+<header>
+  <div class="mast">
+    <span class="dot"></span><span class="label" style="margin:0">— ASIGNATURA PRIVADA · %%corto%%</span>
+    <nav class="migas" aria-label="Ruta"><a href={url()}>ATLAS</a><span>/</span><a href={url('privado/')}>MI ZONA</a></nav>
+  </div>
+  <div class="hero rev" data-c="%%c%%">
+    <span class="label">· %%PERIODO%%</span>
+    <h1>%%nombre%%</h1>
+    <p>Solo se ve con tu sesión iniciada. No aparece en la portada del atlas ni en las páginas públicas.</p>
+  </div>
+</header>
+<main>
+  <div data-asignaturas-privadas="%%slug%%" data-suelta><p class="asig-vacia">Cargando…</p></div>
+</main>
+<script>import '../../scripts/asignaturas-privadas.js';</script>
+</Base>
