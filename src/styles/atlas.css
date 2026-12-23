@@ -81,6 +81,9 @@
 .material-privado{margin:28px 0 0}
 .material-privado[hidden]{display:none}
 .zona .card{margin:18px 0}
+.zona .privadas{margin:0 0 44px}
+.zona .privadas .asig{margin:20px 0 0}
+.zona .privadas .asig + .asig{margin-top:44px}
 .zona .acciones{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
 .btn-z{display:inline-flex;align-items:center;height:40px;padding:0 14px;background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);border-radius:2px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;cursor:pointer}
 .btn-z:hover{border-color:var(--a1)}
