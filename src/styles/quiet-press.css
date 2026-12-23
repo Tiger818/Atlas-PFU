@@ -65,15 +65,20 @@ th:first-child{background:var(--surface-2)}
 .step-body b{font-family:Fraunces,serif;font-weight:700;font-variation-settings:'SOFT' 20;font-size:17px}
 .sub{font:700 22px/1.25 Fraunces,serif;font-variation-settings:'SOFT' 20;margin:34px 0 10px}
 /* título de las figuras */
-.fig-t{margin:30px 0 0;color:var(--text);font:700 28px/1.16 Fraunces,serif;font-variation-settings:'SOFT' 20,'opsz' 72;letter-spacing:-.008em;text-wrap:balance}
-.fig-t .et{display:block;width:max-content;padding:8px 16px 7px;background:var(--c);color:var(--bg);border-radius:3px 3px 0 0;font:600 11.5px/1.4 'JetBrains Mono',monospace;font-variation-settings:normal;letter-spacing:.14em;text-transform:uppercase}
-.fig-t .ft{display:block;padding:18px 20px 20px;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--c);border-bottom:0}
+.fig-t{--hg:14px;margin:32px calc(0px - var(--hg)) 0;color:var(--text);font:700 28px/1.16 Fraunces,serif;font-variation-settings:'SOFT' 20,'opsz' 72;letter-spacing:-.008em;text-wrap:balance}
+.fig-t .et{display:block;width:max-content;padding:8px 16px 7px var(--hg);background:var(--c);color:var(--bg);border-radius:3px 3px 0 0;font:600 11.5px/1.4 'JetBrains Mono',monospace;font-variation-settings:normal;letter-spacing:.14em;text-transform:uppercase}
+.fig-t .ft{display:block;padding:17px calc(var(--hg) - 2px) 19px;background:var(--surface);border:2px solid var(--c);border-bottom:1px solid var(--border)}
 .fig-t .nb{white-space:nowrap}
 .fig-t em{display:inline-block;font-style:italic;font-weight:300;font-variation-settings:'SOFT' 100,'opsz' 72;color:var(--c)}
-.fig-t+.mv{margin-top:0}
-.fig-t+.sn{margin-top:0;padding:20px 12px;background:var(--surface);border:1px solid var(--border)}
+/* el marco sigue alrededor de la figura: sale del texto lo que mide, así la figura no se estrecha */
+.fig-t+:is(.mv,.sn){--hg:14px;display:flow-root;margin:0 calc(0px - var(--hg)) 26px;padding:0 calc(var(--hg) - 2px) calc(var(--hg) - 2px);border:2px solid var(--c);border-top:0;border-radius:0 0 3px 3px}
+.fig-t+.mv>.mv-top{margin-left:calc(2px - var(--hg));margin-right:calc(2px - var(--hg));padding-left:calc(var(--hg) - 2px);padding-right:calc(var(--hg) - 2px);border-left:0;border-right:0;border-radius:0}
+.fig-t+.mv>.mv-top:first-child{border-top:0}
+.fig-t+.mv>:first-child:not(.mv-top){margin-top:12px}
+.fig-t+:is(.mv,.sn)>.cap{margin:12px 0 0}
+.fig-t+.sn{padding-top:20px;background:var(--surface)}
 .sn .mo{display:none}
-@media(max-width:600px){.fig-t{font-size:25px}.fig-t .ft{padding:15px 16px 17px}.fig-t+.sn{padding:16px 4px}.sn .mo{display:block}.sn .mo+svg{display:none}}
+@media(max-width:600px){.fig-t,.fig-t+:is(.mv,.sn){--hg:10px}.fig-t{font-size:25px}.fig-t .ft{padding-top:14px;padding-bottom:16px}.fig-t+.sn{padding-top:16px}.sn .mo{display:block}.sn .mo+svg{display:none}}
 /* fin del título de las figuras */
 .sintesis{margin:28px 0 0;padding-top:14px;border-top:1px dashed var(--border-strong)}
 .sintesis p{font-family:Fraunces,serif;font-style:italic;font-weight:300;font-variation-settings:'SOFT' 100;font-size:20px;line-height:1.4;color:var(--c);margin:0}
