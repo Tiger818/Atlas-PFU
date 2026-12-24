@@ -1,0 +1,734 @@
+<section class="section-block rev" data-c="1" id="sec-1">
+  <span class="label">— §01 · INTRODUCCIÓN</span>
+  <h2 class="section-title">Decidir <em>a base de preguntas</em></h2>
+  <p class="lede">Un árbol de decisión predice haciendo preguntas sencillas, una detrás de otra. En este tema veremos cómo las elige, cómo se evita que memorice y qué se gana al juntar muchos árboles.</p>
+<p>En el tema 1 entrenamos un árbol casi sin explicarlo y encontró la regla escondida en los envíos. En el tema 2 vimos que un modelo puede memorizar, y en el 3 aprendimos a preparar una tabla. Aquí abrimos el árbol por dentro: qué pregunta en cada paso, por qué esa y no otra, y cuándo debe callarse.</p>
+<p>Seguimos con los 1.200 <strong>envíos simulados</strong> del almacén. Queremos saber, antes de despacharlo, si un envío llegará con retraso. Como los datos son simulados, conocemos la causa principal: ir a la zona B con más de 30 kg. Eso permite comprobar qué parte de lo que aprende el árbol es verdad y qué parte se inventa. Las salidas del código son reales.</p>
+<details class="glosario"><summary>Glosario del tema · 18 términos</summary>
+<ul class="objs"><li><strong>Raíz:</strong> primer nodo del árbol, con todos los casos de entrenamiento (apartado 2).</li><li><strong>Nodo interno:</strong> punto del árbol que hace una pregunta (apartado 2).</li><li><strong>Hoja:</strong> nodo que ya no pregunta y da la respuesta (apartado 2).</li><li><strong>Profundidad:</strong> número de preguntas del camino más largo (apartado 2).</li><li><strong>Algoritmo voraz (<em>greedy</em>):</strong> el que elige lo mejor en cada paso sin mirar los siguientes (apartado 3).</li><li><strong>ID3, C4.5 y CART:</strong> los tres algoritmos clásicos para construir árboles (apartado 3).</li><li><strong>Impureza:</strong> grado de mezcla de clases en un nodo (apartado 4).</li><li><strong>Índice de Gini:</strong> medida de impureza; la probabilidad de etiquetar mal un caso al azar (apartado 4).</li><li><strong>Entropía:</strong> medida de impureza en bits (apartado 4).</li><li><strong>Ganancia de información:</strong> impureza que elimina una pregunta (apartado 4).</li><li><strong>Razón de ganancia:</strong> ganancia corregida para no premiar preguntas con muchas respuestas (apartado 4).</li><li><strong>Prepoda:</strong> límites que detienen el crecimiento del árbol (apartado 6).</li><li><strong>Pospoda:</strong> recorte de un árbol que ya ha crecido (apartado 6).</li><li><strong>Coste-complejidad (<em>ccp_alpha</em>):</strong> poda que cobra un precio por cada hoja (apartado 6).</li><li><strong>Importancia por permutación:</strong> lo que empeora el modelo al desordenar una columna (apartado 7).</li><li><strong><em>Bagging</em>:</strong> entrenar muchos modelos con muestras distintas y hacerlos votar (apartado 8).</li><li><strong><em>Random forest</em>:</strong> <em>bagging</em> de árboles que, además, sortean los atributos de cada pregunta (apartado 8).</li><li><strong><em>Boosting</em>:</strong> árboles pequeños en cadena, cada uno pendiente de lo que fallan los anteriores (apartado 8).</li></ul>
+</details>
+</section>
+
+<section class="section-block rev" data-c="2" id="sec-2">
+  <span class="label">— §02 · LEER UN ÁRBOL</span>
+  <h2 class="section-title">Un árbol es <em>una lista de reglas con dibujo</em></h2>
+  <p class="lede">Antes de construir un árbol hay que saber leerlo. Se entra por arriba, se responde a cada pregunta y se baja hasta una hoja, que da la respuesta.</p>
+<h3 class="sub">Las piezas</h3>
+<p>Un <strong>árbol de decisión</strong> es un modelo que predice encadenando preguntas sobre los atributos de un caso. Se dibuja al revés que un árbol de verdad, con la raíz arriba.</p>
+<ul class="objs"><li><strong>Raíz:</strong> el primer nodo. Contiene todos los casos de entrenamiento y hace la primera pregunta.</li><li><strong>Nodos internos:</strong> hacen las preguntas siguientes, cada uno solo con los casos que le llegan.</li><li><strong>Ramas:</strong> las respuestas posibles. En scikit-learn son siempre dos, sí y no.</li><li><strong>Hojas:</strong> los nodos que ya no preguntan. Dan la predicción.</li></ul>
+<p>La <strong>profundidad</strong> es el número de preguntas del camino más largo. Si cada pregunta tiene dos respuestas, un árbol de profundidad 2 tiene como mucho 4 hojas y uno de profundidad 3, como mucho 8.</p>
+<p>El programa siguiente prepara la tabla como en el tema 3, separa la prueba y entrena un árbol de dos niveles. La función <code>export_text</code> lo escribe con sangrías: cada barra hacia la derecha es un nivel más.</p>
+<div class="code-block"><div class="code-head"><span>— UN ÁRBOL DE DOS NIVELES</span><span>PYTHON</span></div><pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">from</span> sklearn.tree <span class="kw">import</span> DecisionTreeClassifier, export_text
+
+df = pd.read_csv(<span class="str">'envios.csv'</span>).drop_duplicates()
+df.loc[df[<span class="str">'peso_kg'</span>] &gt; <span class="num">1000</span>, <span class="str">'peso_kg'</span>] /= <span class="num">100</span>                  <span class="com"># los tres pesos tecleados sin coma</span>
+X = pd.get_dummies(df[[<span class="str">'zona'</span>, <span class="str">'transportista'</span>, <span class="str">'peso_kg'</span>, <span class="str">'distancia_km'</span>, <span class="str">'fragil'</span>]], dtype=<span class="fn">int</span>)
+y = df[<span class="str">'retraso'</span>]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=<span class="num">0.25</span>, random_state=<span class="num">0</span>, stratify=y)
+
+arbol = DecisionTreeClassifier(max_depth=<span class="num">2</span>, random_state=<span class="num">0</span>).fit(X_tr, y_tr)
+<span class="fn">print</span>(export_text(arbol, feature_names=<span class="fn">list</span>(X), show_weights=<span class="kw">True</span>, decimals=<span class="num">1</span>))
+
+nuevo = X_tr.iloc[[<span class="num">0</span>]].copy()
+nuevo[[<span class="str">'zona_A'</span>, <span class="str">'zona_B'</span>, <span class="str">'zona_C'</span>, <span class="str">'peso_kg'</span>, <span class="str">'distancia_km'</span>]] = [<span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">42.0</span>, <span class="num">120.0</span>]
+<span class="fn">print</span>(<span class="str">'clase:'</span>, arbol.predict(nuevo)[<span class="num">0</span>], <span class="str">'· probabilidad de retraso: %.2f'</span> % arbol.predict_proba(nuevo)[<span class="num">0</span>, <span class="num">1</span>])</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>|--- zona_B &lt;= 0.5
+|   |--- distancia_km &lt;= 229.0
+|   |   |--- weights: [298.0, 49.0] class: 0
+|   |--- distancia_km &gt;  229.0
+|   |   |--- weights: [179.0, 62.0] class: 0
+|--- zona_B &gt;  0.5
+|   |--- peso_kg &lt;= 30.2
+|   |   |--- weights: [165.0, 44.0] class: 0
+|   |--- peso_kg &gt;  30.2
+|   |   |--- weights: [41.0, 62.0] class: 1
+
+clase: 1 · probabilidad de retraso: 0.60</pre></div>
+<p>La primera pregunta es <code>zona_B &lt;= 0.5</code>. La columna <code>zona_B</code> vale 1 si el envío va a la zona B y 0 si no, así que la pregunta significa «¿va a otra zona?». Si va a la B, se pregunta por el peso, y el corte aparece en <strong>30,2 kg</strong>. La causa que pusimos al simular era 30. Nadie le ha dado ese número al árbol.</p>
+<p>Sigue ahora el envío nuevo: zona B, 42 kg y 120 km. En la raíz se va por la segunda mitad del texto; pesa más de 30,2 kg y acaba en la hoja <code>[41, 62]</code>. El árbol responde «retraso».</p>
+<h3 class="sub">Qué guarda una hoja</h3>
+<p>Los números entre corchetes son los envíos de entrenamiento que cayeron en cada hoja: primero los puntuales y después los retrasados. La clase que se predice es la más frecuente. La <strong>probabilidad</strong> es su proporción: 62 de 103, es decir, 0,60.</p>
+<p>Fíjate en las otras tres hojas. Todas responden «a tiempo», pero no dicen lo mismo. En los envíos cercanos de las zonas A y C se retrasa el 14 % (49 de 347); en los lejanos, el 26 % (62 de 241). La pregunta por los 229 km no cambia ninguna respuesta, y aun así informa: separa un grupo tranquilo de otro con más riesgo.</p>
+<p>Esa probabilidad hay que tomarla con cuidado cuando la hoja es pequeña. Una hoja con 2 envíos, los dos con retraso, dice «100 %». Son solo dos casos.</p>
+<h3 class="sub">Cada camino es una regla</h3>
+<p>El recorrido de la raíz a una hoja se puede leer en voz alta: <em>si va a la zona B y pesa más de 30,2 kg, llegará con retraso</em>. Un árbol con cuatro hojas son cuatro reglas, y a cada envío se le aplica una y solo una.</p>
+<p>Por eso se dice que el árbol es un modelo <strong>interpretable</strong> o de caja blanca: se puede imprimir y discutir con la responsable del almacén. Eso vale para árboles pequeños. Uno con 200 hojas también son reglas, pero nadie las va a leer. En el tema 6 estudiaremos los modelos que aprenden las reglas directamente.</p>
+<h3 class="sub">Cada hoja es un trozo del mapa</h3>
+<p>Hay otra forma de ver lo mismo. Si dibujas los envíos en un plano, con el peso en un eje y la distancia en el otro, cada pregunta lo corta con una línea recta. Como la pregunta usa <strong>un solo atributo</strong>, la línea es vertical u horizontal, nunca inclinada. Al final queda un mosaico de rectángulos, y cada rectángulo es una hoja.</p>
+<p>En la figura, el mapa y el árbol crecen a la vez. Con «Predecir» activo te preguntaré qué hará el árbol antes de algunos cortes.</p>
+<h4 class="fig-t"><span class="et">Figura interactiva</span><span class="ft">El árbol y su mapa, <em>pregunta a pregunta</em></span></h4>
+<div class="mv pv mav" id="ma"><div class="mv-top"><span class="mut">ENVÍOS</span><span class="tgl" id="ma-ex" role="group" aria-label="Envíos"></span><button class="btn" id="ma-pr" aria-pressed="false">PREDECIR</button><span class="mut sc">ACIERTOS <b id="ma-score">—</b></span></div><p class="phint"><b>MODO PREDICCIÓN</b>Antes de cada corte te preguntaré qué crees que hará el árbol. Pulsa la respuesta o escribe su número.</p><div class="mv-grid"><div class="mv-stage"><svg id="ma-svg" viewBox="0 0 584 352" role="img" aria-label="Mapa de envíos por peso y distancia que se va cortando en rectángulos, junto al árbol que hace esos cortes."></svg></div><div class="narr" id="ma-narr" aria-live="polite"></div><div class="legend"><span><i class="sw mao"></i>A TIEMPO</span><span><i class="sw max"></i>CON RETRASO</span><span><i class="sw mat"></i>AQUÍ EL ÁRBOL DICE «RETRASO»</span></div><div class="c-ctl"><button class="btn" id="ma-rs" aria-label="Reiniciar" title="Reiniciar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10"/><path d="M13.5 3v10L6 8z"/></svg></button><button class="btn" id="ma-bk" aria-label="Paso atrás" title="Paso atrás (←)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3v10L4 8z"/></svg></button><button class="btn" id="ma-pl" aria-label="Reproducir" aria-pressed="false" title="Reproducir o pausar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11L13 8z"/></svg></button><button class="btn" id="ma-fw" aria-label="Paso adelante" title="Paso adelante (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3v10L10 8z"/><rect x="11.5" y="3" width="2" height="10"/></svg></button><span class="sep" aria-hidden="true"></span><span class="scrub"><input type="range" id="ma-sb" min="0" max="9" value="0" aria-label="Paso"><span class="scnt" id="ma-ct"><b>1</b>/10</span></span></div><div class="box pv-lst"><span class="label">— LO QUE DICE CADA REGIÓN</span><div id="ma-rows"></div></div></div><p class="pv-note">DATOS SIMULADOS · 70 ENVÍOS DE LA ZONA B · CORTES CALCULADOS CON SCIKIT-LEARN</p></div>
+<p>El primer ejemplo muestra la virtud del árbol y su defecto. Con dos preguntas acierta casi todo; con la tercera escribe una regla para un solo envío. El segundo enseña un límite: si la frontera verdadera es inclinada, el árbol tiene que imitarla con peldaños.</p>
+<p>Compáralo con los k vecinos del tema 2. Aquellos guardaban todos los envíos y medían distancias al predecir. El árbol trabaja al entrenar y después solo guarda las preguntas, así que predice muy deprisa.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>Con el árbol del programa, ¿qué se predice para un envío de 50 kg a la zona C, a 300 km?</summary><p>«A tiempo». No va a la zona B, y en la rama de las otras zonas solo se pregunta por la distancia. Como son más de 229 km, cae en la hoja con 62 retrasos de 241: la probabilidad de retraso es 0,26. El peso no llega a preguntarse.</p></details>
+<details><summary>Un árbol tiene profundidad 4 y dos ramas por pregunta. ¿Cuántas hojas puede tener? ¿Se hacen siempre 4 preguntas?</summary><p>Como mucho 2 · 2 · 2 · 2 = 16 hojas. No siempre se hacen 4: algunos casos llegan antes a una hoja.</p></details>
+<details><summary>Una hoja contiene 3 envíos, los 3 con retraso. Otra contiene 80, de los que 68 se retrasaron. ¿De cuál te fías más?</summary><p>De la segunda. La primera dice 100 % y la otra 85 %, pero tres casos pueden coincidir por casualidad.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>Se baja respondiendo preguntas y la hoja contesta con la clase más frecuente. La proporción sirve de probabilidad si la hoja tiene bastantes casos.</p></div>
+</section>
+
+<section class="section-block rev" data-c="3" id="sec-3">
+  <span class="label">— §03 · CONSTRUIR EL ÁRBOL</span>
+  <h2 class="section-title">Una buena pregunta <em>cada vez</em></h2>
+  <p class="lede">El árbol se construye de arriba abajo. En cada nodo se prueban todas las preguntas posibles, se elige la mejor y se repite lo mismo en los grupos que salen.</p>
+<h3 class="sub">El procedimiento</h3>
+<p>Todos los algoritmos de árboles siguen el mismo esquema, conocido como «divide y vencerás».</p>
+<ul class="objs"><li><strong>Se empieza</strong> con todos los casos en la raíz.</li><li><strong>Se prueban</strong> las preguntas posibles, atributo por atributo, y se mide cuánto separa cada una.</li><li><strong>Se divide</strong> el nodo con la mejor.</li><li><strong>Se repite</strong> en cada grupo, como si fuera un problema nuevo.</li><li><strong>Se para</strong> cuando se cumple una condición, y ese nodo pasa a ser una hoja.</li></ul>
+<p>Es un procedimiento <strong>recursivo</strong>: la función que construye el árbol se llama a sí misma con cada grupo. Si has recorrido carpetas y subcarpetas con un programa, conoces la idea.</p>
+<h3 class="sub">Qué preguntas se prueban</h3>
+<p>Con un atributo <strong>numérico</strong>, la pregunta es «¿es menor o igual que tanto?». No hace falta probar infinitos números. Se ordenan los valores que hay en el nodo y se prueba el <strong>punto medio entre cada dos seguidos</strong>. Entre un envío de 28 kg y otro de 32 se prueba 30; cortar en 29 o en 31 separaría los mismos envíos.</p>
+<p>Con un atributo <strong>categórico</strong> hay dos caminos. ID3 y C4.5 abren una rama por cada valor: A, B y C. CART hace siempre preguntas de sí o no, como «¿es la zona B?».</p>
+<p>Escribimos el buscador de cortes. La función <code>gini</code> mide la mezcla de un grupo y se explica en el apartado siguiente; de momento basta con saber que <strong>más ganancia es mejor separación</strong>.</p>
+<div class="code-block"><div class="code-head"><span>— PROBAR TODOS LOS CORTES</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> gini(y):
+    p = np.bincount(y, minlength=<span class="num">2</span>) / <span class="fn">len</span>(y)
+    <span class="kw">return</span> <span class="num">1</span> - (p ** <span class="num">2</span>).<span class="fn">sum</span>()
+
+<span class="kw">def</span> mejor_corte(x, y):
+    <span class="str">""</span><span class="str">"Prueba el punto medio entre cada dos valores seguidos y devuelve (ganancia, corte)."</span><span class="str">""</span>
+    v = np.unique(x)
+    mejor = (<span class="num">0</span>, <span class="kw">None</span>)
+    <span class="kw">for</span> c <span class="kw">in</span> (v[:-<span class="num">1</span>] + v[<span class="num">1</span>:]) / <span class="num">2</span>:
+        si = x &lt;= c
+        queda = si.mean() * gini(y[si]) + (~si).mean() * gini(y[~si])
+        <span class="kw">if</span> gini(y) - queda &gt; mejor[<span class="num">0</span>]:
+            mejor = (gini(y) - queda, c)
+    <span class="kw">return</span> mejor
+
+T = X_tr.fillna(X_tr.median())                                  <span class="com"># nuestra versión no sabe tratar huecos</span>
+A, b = T.to_numpy(), y_tr.to_numpy()
+<span class="fn">print</span>(<span class="str">'mezcla en la raíz: %.3f'</span> % gini(b))
+<span class="kw">for</span> j, col <span class="kw">in</span> <span class="fn">enumerate</span>(T):
+    g, c = mejor_corte(A[:, j], b)
+    <span class="fn">print</span>(<span class="str">'%-17s %3d cortes   mejor: &lt;= %5.1f   ganancia %.4f'</span> % (col, <span class="fn">len</span>(np.unique(A[:, j])) - <span class="num">1</span>, c, g))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>mezcla en la raíz: 0.366
+peso_kg           424 cortes   mejor: &lt;=  32.5   ganancia 0.0069
+distancia_km      362 cortes   mejor: &lt;= 158.5   ganancia 0.0084
+fragil              1 cortes   mejor: &lt;=   0.5   ganancia 0.0003
+zona_A              1 cortes   mejor: &lt;=   0.5   ganancia 0.0039
+zona_B              1 cortes   mejor: &lt;=   0.5   ganancia 0.0103
+zona_C              1 cortes   mejor: &lt;=   0.5   ganancia 0.0017
+transportista_T1    1 cortes   mejor: &lt;=   0.5   ganancia 0.0022
+transportista_T2    1 cortes   mejor: &lt;=   0.5   ganancia 0.0000
+transportista_T3    1 cortes   mejor: &lt;=   0.5   ganancia 0.0029</pre></div>
+<p>Son unas ochocientas preguntas posibles y gana la de la zona B, la misma que puso scikit-learn en la raíz. Mira también lo poco que gana: 0,0103 sobre una mezcla de 0,366. La distancia la sigue de cerca, con 0,0084. Ninguna pregunta suelta separa bien estos envíos, y esa igualdad traerá consecuencias en el apartado 7.</p>
+<p>El peso, que es la mitad de la causa, se queda en 0,0069. Por sí solo dice poco, porque pesar mucho solo importa en la zona B. En cuanto el árbol entra en esa rama, el peso pasa a ser la mejor pregunta. Los árboles encuentran así las <strong>combinaciones de atributos</strong>, sin que nadie se las indique.</p>
+<h3 class="sub">El árbol entero en pocas líneas</h3>
+<p>Con esa función, construir el árbol es llamarla una y otra vez.</p>
+<div class="code-block"><div class="code-head"><span>— CRECER Y PREDECIR</span><span>PYTHON</span></div><pre><span class="kw">def</span> crecer(A, b, niveles):
+    corte = [(*mejor_corte(A[:, j], b), j) <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(A.shape[<span class="num">1</span>])]
+    g, c, j = <span class="fn">max</span>(corte, key=<span class="kw">lambda</span> t: t[<span class="num">0</span>])
+    <span class="kw">if</span> niveles == <span class="num">0</span> <span class="kw">or</span> g == <span class="num">0</span>:
+        <span class="kw">return</span> <span class="fn">round</span>(b.mean())                                  <span class="com"># hoja: la clase más frecuente</span>
+    si = A[:, j] &lt;= c
+    <span class="kw">return</span> j, c, crecer(A[si], b[si], niveles - <span class="num">1</span>), crecer(A[~si], b[~si], niveles - <span class="num">1</span>)
+
+<span class="kw">def</span> predecir(nodo, fila):
+    <span class="kw">while</span> isinstance(nodo, <span class="fn">tuple</span>):
+        j, c, si, no = nodo
+        nodo = si <span class="kw">if</span> fila[j] &lt;= c <span class="kw">else</span> no
+    <span class="kw">return</span> nodo
+
+mio = crecer(A, b, <span class="num">2</span>)
+prueba = X_te.fillna(X_tr.median())
+a_mano = np.array([predecir(mio, f) <span class="kw">for</span> f <span class="kw">in</span> prueba.to_numpy()])
+sk = DecisionTreeClassifier(max_depth=<span class="num">2</span>, random_state=<span class="num">0</span>).fit(T, y_tr).predict(prueba)
+<span class="fn">print</span>(<span class="str">'coinciden con scikit-learn: %d de %d'</span> % ((a_mano == sk).<span class="fn">sum</span>(), <span class="fn">len</span>(sk)))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>coinciden con scikit-learn: 299 de 300</pre></div>
+<p>Un nodo es una tupla con el atributo, el corte y los dos hijos; una hoja es solo un número. <code>predecir</code> baja mientras encuentre tuplas.</p>
+<p>Coinciden 299 de 300 envíos de prueba. El que falta pesa <strong>exactamente 30,2 kg</strong>, justo el corte. scikit-learn guarda los atributos con 32 bits, y en ese formato 30,2 es una pizca mayor que 30,2 con 64 bits. Es el mismo tipo de sorpresa que <code>0.1 + 0.2 != 0.3</code>. Los algoritmos son iguales; cambia el redondeo.</p>
+<h3 class="sub">Voraz: lo mejor ahora</h3>
+<p>El algoritmo es <strong>voraz</strong> (<em>greedy</em>). Elige la mejor pregunta de este momento y no vuelve atrás. No comprueba si otra algo peor permitiría un árbol mejor dos niveles más abajo.</p>
+<p>Tiene una buena razón. Encontrar el árbol más pequeño que clasifica bien los datos es un problema <strong>NP-completo</strong> (Hyafil y Rivest, 1976): no se conoce ninguna forma rápida de resolverlo en todos los casos. Ir paso a paso es rápido y suele funcionar, pero <strong>no garantiza el mejor árbol</strong>.</p>
+<p>El atajo falla cuando dos atributos solo sirven juntos. Imagina que un envío se retrasa si es frágil o si es urgente, pero no si es las dos cosas a la vez. Preguntar solo por uno de los dos no separa nada, así que ninguna primera pregunta parece buena, aunque con dos bastaría.</p>
+<h3 class="sub">Cuándo parar</h3>
+<p>Un nodo se convierte en hoja en tres casos.</p>
+<ul class="objs"><li><strong>Está limpio:</strong> todos sus casos son de la misma clase.</li><li><strong>No se puede dividir:</strong> todos tienen los mismos valores en los atributos, aunque sean de clases distintas.</li><li><strong>Se alcanza un límite</strong> que hemos puesto nosotros, como una profundidad máxima.</li></ul>
+<p>Si no ponemos ninguno, el árbol crece hasta que las hojas quedan limpias. Suena bien, y es justo el problema del apartado 6.</p>
+<h3 class="sub">Los algoritmos con nombre</h3>
+<div class="table-wrap"><table><tr><th>Algoritmo</th><th>Autor y año</th><th>Cómo divide</th><th>Con qué elige</th><th>Qué predice</th></tr><tr><td>ID3</td><td>Quinlan, 1986</td><td>Una rama por categoría</td><td>Ganancia de información</td><td>Clases, con atributos categóricos</td></tr><tr><td>C4.5</td><td>Quinlan, 1993</td><td>Dos ramas en los números y varias en las categorías</td><td>Razón de ganancia</td><td>Clases; admite números y huecos, y poda</td></tr><tr><td>CART</td><td>Breiman y otros, 1984</td><td>Siempre dos ramas</td><td>Gini, o varianza si se predice un número</td><td>Clases y números; poda por coste</td></tr></table></div>
+<p class="cap">TABLA 1 · LOS TRES ALGORITMOS CLÁSICOS · ELABORACIÓN PROPIA A PARTIR DE QUINLAN (1986, 1993) Y BREIMAN ET AL. (1984)</p>
+<p>scikit-learn usa una versión optimizada de CART. Por eso todos los árboles de este tema tienen dos ramas por pregunta.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>En un nodo hay envíos de 5, 8, 8, 12 y 20 kg. ¿Qué cortes se prueban?</summary><p>Tres: 6,5, 10 y 16. Los valores distintos son cuatro (5, 8, 12 y 20) y se prueba el punto medio entre cada dos seguidos.</p></details>
+<details><summary>¿Puede aparecer el mismo atributo dos veces en un camino?</summary><p>Sí, con otro corte. Cada nodo vuelve a buscar entre todos los atributos.</p></details>
+<details><summary>Alguien afirma que scikit-learn devuelve «el mejor árbol posible». ¿Qué le contestas?</summary><p>Que devuelve el resultado de elegir la mejor pregunta en cada paso. Puede existir otro más pequeño o más acertado, y comprobarlos todos es inviable.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>En cada nodo se prueban todos los cortes de todos los atributos y se elige el que más separa. Se mira solo ese paso, no el árbol entero.</p></div>
+</section>
+
+<section class="section-block rev" data-c="4" id="sec-4">
+  <span class="label">— §04 · MEDIR LA MEZCLA</span>
+  <h2 class="section-title">Cuánto se limpia <em>cada grupo</em></h2>
+  <p class="lede">Para elegir la mejor pregunta hace falta un número que diga cuán mezclado está un grupo. Los dos más usados son el índice de Gini y la entropía.</p>
+<h3 class="sub">Pureza e impureza</h3>
+<p>Un grupo es <strong>puro</strong> si todos sus casos son de la misma clase. El peor caso es el contrario, mitad y mitad, porque no hay forma de saber qué responder. Una medida de <strong>impureza</strong> vale 0 en el primer caso y alcanza su máximo en el segundo. Una buena pregunta recibe un grupo mezclado y devuelve dos más limpios.</p>
+<h3 class="sub">El índice de Gini</h3>
+<p>Se calcula la proporción de cada clase, se eleva al cuadrado, se suman los resultados y se restan de 1.</p>
+<p style="text-align:center"><strong>Gini = 1 − (p₁² + p₂² + …)</strong></p>
+<p>Para practicar usaremos doce envíos inventados: 7 a tiempo y 5 con retraso. Las proporciones son 7/12 y 5/12, y el Gini es 1 − (0,340 + 0,174) = <strong>0,486</strong>.</p>
+<p>Tiene una lectura sencilla. Saca un envío al azar del grupo y ponle una etiqueta también al azar, según las proporciones. El Gini es la <strong>probabilidad de equivocarte</strong>. Con dos clases va de 0 a 0,5.</p>
+<h3 class="sub">La ganancia, paso a paso</h3>
+<p>Preguntamos si pesan 30 kg o menos. A la izquierda quedan 7 envíos, uno con retraso; a la derecha 5, de los que 4 se retrasaron.</p>
+<ul class="objs"><li><strong>Lado del sí:</strong> 1 − (6/7)² − (1/7)² = 0,245.</li><li><strong>Lado del no:</strong> 1 − (1/5)² − (4/5)² = 0,320.</li><li><strong>Los dos juntos</strong>, cada uno según su tamaño: 7/12 · 0,245 + 5/12 · 0,320 = 0,276.</li><li><strong>Ganancia:</strong> 0,486 − 0,276 = <strong>0,210</strong>.</li></ul>
+<p>El tercer paso es el que más se olvida. Los lados <strong>no se promedian a partes iguales</strong>: cada uno pesa según los casos que tiene. Si no, bastaría con apartar un solo envío para tener un lado «perfecto».</p>
+<p>La figura hace estas cuentas mientras mueve el corte. Prueba primero el peso y luego la distancia con los mismos doce envíos.</p>
+<h4 class="fig-t"><span class="et">Figura interactiva</span><span class="ft">El mejor corte <em>de doce envíos</em></span></h4>
+<div class="mv pv cov" id="co"><div class="mv-top"><span class="mut">SE PREGUNTA</span><span class="tgl" id="co-ex" role="group" aria-label="Se pregunta"></span><button class="btn" id="co-pr" aria-pressed="false">PREDECIR</button><span class="mut sc">ACIERTOS <b id="co-score">—</b></span></div><p class="phint"><b>MODO PREDICCIÓN</b>Antes de algunos cortes te preguntaré qué crees que pasará. Pulsa la respuesta o escribe su número.</p><div class="mv-grid"><div class="mv-stage"><svg id="co-svg" viewBox="0 0 584 372" role="img" aria-label="Doce envíos en fila. Se prueba un corte en distintos sitios y se mide cuánto se limpia la mezcla en cada lado."></svg></div><div class="narr" id="co-narr" aria-live="polite"></div><div class="legend"><span><i class="sw coo"></i>A TIEMPO</span><span><i class="sw cox"></i>CON RETRASO</span><span><i class="sw cob"></i>PARTE CON RETRASO</span></div><div class="c-ctl"><button class="btn" id="co-rs" aria-label="Reiniciar" title="Reiniciar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10"/><path d="M13.5 3v10L6 8z"/></svg></button><button class="btn" id="co-bk" aria-label="Paso atrás" title="Paso atrás (←)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3v10L4 8z"/></svg></button><button class="btn" id="co-pl" aria-label="Reproducir" aria-pressed="false" title="Reproducir o pausar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11L13 8z"/></svg></button><button class="btn" id="co-fw" aria-label="Paso adelante" title="Paso adelante (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3v10L10 8z"/><rect x="11.5" y="3" width="2" height="10"/></svg></button><span class="sep" aria-hidden="true"></span><span class="scrub"><input type="range" id="co-sb" min="0" max="9" value="0" aria-label="Paso"><span class="scnt" id="co-ct"><b>1</b>/10</span></span></div><div class="box pv-lst"><span class="label">— LAS CUENTAS DE ESTE CORTE</span><div id="co-rows"></div></div></div><p class="pv-note">DOCE ENVÍOS INVENTADOS PARA EL EJEMPLO · LOS NÚMEROS SE CALCULAN</p></div>
+<h3 class="sub">La entropía</h3>
+<p>La otra medida viene de la teoría de la información (Shannon, 1948). Dice <strong>cuánta información falta</strong> para saber la clase de un caso, en bits. Un bit es lo que resuelve una pregunta de sí o no con las dos respuestas igual de probables.</p>
+<p style="text-align:center"><strong>Entropía = −(p₁ · log₂ p₁ + p₂ · log₂ p₂ + …)</strong></p>
+<p>En un grupo mitad y mitad falta un bit entero. En uno puro no falta nada. Si 11 de 12 envíos son puntuales, faltan 0,41 bits: casi se puede apostar. El signo menos está porque el logaritmo de un número menor que 1 es negativo.</p>
+<p>La reducción de la entropía se llama <strong>ganancia de información</strong> y se calcula como antes: la del grupo menos la de los lados, cada uno con su peso.</p>
+<div class="code-block"><div class="code-head"><span>— LAS DOS MEDIDAS Y CUATRO PREGUNTAS</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> entropia(n):
+    p = np.array(n) / <span class="fn">sum</span>(n)
+    p = p[p &gt; <span class="num">0</span>]                                                <span class="com"># 0 · log 0 se toma como 0</span>
+    <span class="kw">return</span> -(p * np.log2(p)).<span class="fn">sum</span>() + <span class="num">0.0</span>
+
+<span class="kw">def</span> gini_n(n):
+    p = np.array(n) / <span class="fn">sum</span>(n)
+    <span class="kw">return</span> <span class="num">1</span> - (p ** <span class="num">2</span>).<span class="fn">sum</span>()
+
+<span class="kw">def</span> ganancia(medida, padre, hijos):
+    <span class="kw">return</span> medida(padre) - <span class="fn">sum</span>(<span class="fn">sum</span>(h) / <span class="fn">sum</span>(padre) * medida(h) <span class="kw">for</span> h <span class="kw">in</span> hijos)
+
+<span class="kw">for</span> n <span class="kw">in</span> ([<span class="num">12</span>, <span class="num">0</span>], [<span class="num">11</span>, <span class="num">1</span>], [<span class="num">8</span>, <span class="num">4</span>], [<span class="num">6</span>, <span class="num">6</span>], [<span class="num">4</span>, <span class="num">4</span>, <span class="num">4</span>]):
+    <span class="fn">print</span>(<span class="str">'%-10s Gini %.3f   entropía %.3f'</span> % (n, gini_n(n), entropia(n)))
+
+padre = [<span class="num">7</span>, <span class="num">5</span>]                                                  <span class="com"># 7 a tiempo y 5 con retraso</span>
+preguntas = {<span class="str">'peso &lt;= 30'</span>: [[<span class="num">6</span>, <span class="num">1</span>], [<span class="num">1</span>, <span class="num">4</span>]], <span class="str">'zona (A, B, C)'</span>: [[<span class="num">4</span>, <span class="num">1</span>], [<span class="num">1</span>, <span class="num">3</span>], [<span class="num">2</span>, <span class="num">1</span>]],
+             <span class="str">'es frágil'</span>: [[<span class="num">2</span>, <span class="num">1</span>], [<span class="num">5</span>, <span class="num">4</span>]], <span class="str">'n.º de envío'</span>: [[<span class="num">1</span>, <span class="num">0</span>]] * <span class="num">7</span> + [[<span class="num">0</span>, <span class="num">1</span>]] * <span class="num">5</span>}
+<span class="fn">print</span>(<span class="str">'\n%-15s   Gini  entropía  razón de ganancia'</span> % <span class="str">'GANANCIA'</span>)
+<span class="kw">for</span> q, h <span class="kw">in</span> preguntas.items():
+    e = ganancia(entropia, padre, h)
+    <span class="fn">print</span>(<span class="str">'%-15s  %.3f     %.3f              %.3f'</span> % (q, ganancia(gini_n, padre, h), e, e / entropia([<span class="fn">sum</span>(x) <span class="kw">for</span> x <span class="kw">in</span> h])))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>[12, 0]    Gini 0.000   entropía 0.000
+[11, 1]    Gini 0.153   entropía 0.414
+[8, 4]     Gini 0.444   entropía 0.918
+[6, 6]     Gini 0.500   entropía 1.000
+[4, 4, 4]  Gini 0.667   entropía 1.585
+
+GANANCIA          Gini  entropía  razón de ganancia
+peso &lt;= 30       0.210     0.334              0.341
+zona (A, B, C)   0.117     0.179              0.115
+es frágil        0.005     0.007              0.009
+n.º de envío     0.486     0.980              0.273</pre></div>
+<p>En la primera parte, las dos medidas valen 0 en el grupo puro y suben con la mezcla. En <code>[4, 4, 4]</code> hay <strong>tres clases</strong> y la entropía pasa de 1: con <em>k</em> clases su máximo es log₂ <em>k</em>, y el del Gini, 1 − 1/<em>k</em>.</p>
+<p>En la segunda, el peso gana a la zona y a la fragilidad con las dos medidas. Los números de una columna no se comparan con los de otra: 0,334 y 0,210 miden la misma pregunta con reglas distintas.</p>
+<h3 class="sub">La trampa de las muchas respuestas</h3>
+<p>La última fila es un aviso. Preguntar por el número de envío crea doce grupos de uno, todos puros. Su ganancia es la máxima, 0,980, y no sirve para nada: el envío de mañana tendrá un número nuevo.</p>
+<p>La ganancia <strong>favorece los atributos con muchos valores distintos</strong>. C4.5 lo corrige con la <strong>razón de ganancia</strong>, que divide la ganancia entre la entropía de los tamaños de los grupos, es decir, entre lo que cuesta repartir en tantos trozos. En la tabla, el número de envío baja de 0,980 a 0,273 y el peso, con 0,341, recupera el primer puesto. CART lo suaviza permitiendo solo dos ramas, aunque un atributo con cientos de valores sigue teniendo cientos de oportunidades de acertar por casualidad.</p>
+<p>Lo más seguro es quitar los identificadores de la tabla antes de entrenar.</p>
+<h3 class="sub">¿Gini o entropía?</h3>
+<div class="code-block"><div class="code-head"><span>— ¿CAMBIA ALGO EN LOS ENVÍOS?</span><span>PYTHON</span></div><pre><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+
+<span class="kw">for</span> criterio <span class="kw">in</span> (<span class="str">'gini'</span>, <span class="str">'entropy'</span>):
+    m = DecisionTreeClassifier(criterion=criterio, max_depth=<span class="num">3</span>, random_state=<span class="num">0</span>)
+    <span class="fn">print</span>(<span class="str">'%-8s %.3f'</span> % (criterio, cross_val_score(m, X_tr, y_tr, cv=<span class="num">10</span>).mean()))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>gini     0.774
+entropy  0.776</pre></div>
+<p>Dos milésimas de diferencia. Es lo habitual: Raileanu y Stoffel (2004) compararon los dos criterios de forma teórica porque las pruebas con datos no habían dejado claro cuál era mejor. Deja <code>gini</code>, que es el valor por defecto, y dedica el tiempo a la poda, que sí cambia el resultado.</p>
+<div class="table-wrap"><table><tr><th>Medida</th><th>Grupo puro</th><th>Máximo con dos clases</th><th>Cómo leerla</th></tr><tr><td>Gini</td><td>0</td><td>0,5</td><td>Probabilidad de etiquetar mal un caso al azar</td></tr><tr><td>Entropía</td><td>0</td><td>1</td><td>Bits que faltan para saber la clase</td></tr></table></div>
+<p class="cap">TABLA 2 · LAS DOS MEDIDAS DE IMPUREZA · ELABORACIÓN PROPIA</p>
+<h3 class="sub">Cuando la respuesta es un número</h3>
+<p>CART también predice cantidades, como las horas que tardará un envío. Cambian dos cosas. La hoja responde con la <strong>media</strong> de sus casos, y la mezcla se mide con la <strong>varianza</strong>: un grupo es «limpio» si sus valores se parecen.</p>
+<div class="code-block"><div class="code-head"><span>— UN ÁRBOL DE REGRESIÓN CON OCHO ENVÍOS</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.tree <span class="kw">import</span> DecisionTreeRegressor, export_text
+
+km = np.array([[<span class="num">20</span>], [<span class="num">45</span>], [<span class="num">60</span>], [<span class="num">150</span>], [<span class="num">180</span>], [<span class="num">210</span>], [<span class="num">320</span>], [<span class="num">390</span>]])
+horas = np.array([<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">20</span>, <span class="num">22</span>, <span class="num">24</span>, <span class="num">47</span>, <span class="num">49</span>])                 <span class="com"># ocho envíos inventados</span>
+<span class="fn">print</span>(<span class="str">'varianza al empezar: %.1f'</span> % horas.var())
+<span class="kw">for</span> c <span class="kw">in</span> (<span class="num">105</span>, <span class="num">265</span>):
+    si = km[:, <span class="num">0</span>] &lt;= c
+    <span class="fn">print</span>(<span class="str">'cortando en %d km: %.1f'</span> % (c, si.mean() * horas[si].var() + (~si).mean() * horas[~si].var()))
+reg = DecisionTreeRegressor(max_leaf_nodes=<span class="num">3</span>, random_state=<span class="num">0</span>).fit(km, horas)
+<span class="fn">print</span>(export_text(reg, feature_names=[<span class="str">'km'</span>], decimals=<span class="num">0</span>))
+<span class="fn">print</span>(<span class="str">'a 900 km predice %.0f horas'</span> % reg.predict([[<span class="num">900</span>]])[<span class="num">0</span>])</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>varianza al empezar: 278.9
+cortando en 105 km: 102.9
+cortando en 265 km: 55.7
+|--- km &lt;= 265
+|   |--- km &lt;= 105
+|   |   |--- value: [5]
+|   |--- km &gt;  105
+|   |   |--- value: [22]
+|--- km &gt;  265
+|   |--- value: [48]
+
+a 900 km predice 48 horas</pre></div>
+<p>El corte en 265 km deja menos varianza que el de 105, así que va primero. Con tres hojas, el árbol solo sabe decir tres números: 5, 22 y 48 horas. Dibujada, su predicción es una escalera.</p>
+<p>La última línea muestra un límite importante. Para un envío a 900 km responde 48 horas, lo mismo que para uno a 320, porque ambos caen en la última hoja. Un árbol <strong>no extrapola</strong>: nunca predice un valor mayor que los que ha visto. Los modelos pensados para predecir números son el asunto del tema 9.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>Un grupo tiene 20 envíos, los 20 con retraso. ¿Cuánto valen el Gini y la entropía?</summary><p>Los dos valen 0. El grupo es puro. La impureza mide la mezcla, no si el resultado nos gusta.</p></details>
+<details><summary>Una pregunta deja a la izquierda 1 envío y a la derecha 99, mezclados casi a la mitad. ¿Es buena?</summary><p>No. El lado limpio pesa 1 de 100, así que la ganancia es casi cero.</p></details>
+<details><summary>¿Por qué no se puede usar el Gini para elegir cortes al predecir horas?</summary><p>Porque necesita clases para contar proporciones. Con números se usa la varianza, o el error respecto a la media, que es lo mismo.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>Ganancia es la mezcla que había menos la que queda, pesando cada lado por su tamaño. Gini o entropía da casi igual.</p></div>
+</section>
+
+<section class="section-block rev" data-c="5" id="sec-5">
+  <span class="label">— §05 · DATOS REALES</span>
+  <h2 class="section-title">Categorías, huecos <em>y clases desiguales</em></h2>
+  <p class="lede">Un árbol pide menos preparación que otros modelos, pero no ninguna. Conviene saber qué te ahorra, qué no y dónde te puede engañar.</p>
+<h3 class="sub">Lo que no hace falta</h3>
+<p><strong>Escalar.</strong> El árbol solo pregunta si un valor queda por debajo de otro. Si pasas los kilos a gramos, el corte pasa de 30,2 a 30.200 y los grupos son los mismos. El paso que salvaba a los k vecinos en el tema 3 aquí sobra.</p>
+<p><strong>Suavizar los valores extremos de los atributos.</strong> Un envío de 90 kg está a la derecha del corte, igual que uno de 31. Los errores de tecleo hay que corregirlos de todos modos, pero no arrastran el modelo.</p>
+<p><strong>Crear combinaciones a mano.</strong> El árbol cruza zona y peso sin ayuda.</p>
+<h3 class="sub">Las categorías hay que codificarlas</h3>
+<p>Se suele leer que los árboles admiten categorías. El algoritmo, sí; los de scikit-learn, no directamente. Probamos con la tabla sin codificar y después con dos codificaciones.</p>
+<div class="code-block"><div class="code-head"><span>— TEXTO, HUECOS Y DOS FORMAS DE CODIFICAR</span><span>PYTHON</span></div><pre><span class="kw">from</span> sklearn.compose <span class="kw">import</span> make_column_transformer
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> make_pipeline
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> OneHotEncoder, OrdinalEncoder
+
+columnas = [<span class="str">'zona'</span>, <span class="str">'transportista'</span>, <span class="str">'peso_kg'</span>, <span class="str">'distancia_km'</span>, <span class="str">'fragil'</span>]
+F_tr = df.loc[X_tr.index, columnas]
+try:
+    DecisionTreeClassifier().fit(F_tr, y_tr)
+except ValueError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">'con texto:'</span>, e)
+
+<span class="fn">print</span>(<span class="str">'pesos vacíos en el entrenamiento:'</span>, F_tr[<span class="str">'peso_kg'</span>].isna().<span class="fn">sum</span>())
+<span class="kw">for</span> nombre, codificador <span class="kw">in</span> [(<span class="str">'one-hot'</span>, OneHotEncoder(handle_unknown=<span class="str">'ignore'</span>)), (<span class="str">'un número por zona'</span>, OrdinalEncoder())]:
+    prepara = make_column_transformer((codificador, [<span class="str">'zona'</span>, <span class="str">'transportista'</span>]), remainder=<span class="str">'passthrough'</span>)
+    modelo = make_pipeline(prepara, DecisionTreeClassifier(max_depth=<span class="num">3</span>, random_state=<span class="num">0</span>))
+    <span class="fn">print</span>(<span class="str">'%-18s %.3f'</span> % (nombre, cross_val_score(modelo, F_tr, y_tr, cv=<span class="num">10</span>).mean()))
+<span class="fn">print</span>(export_text(modelo.fit(F_tr, y_tr)[-<span class="num">1</span>], feature_names=columnas, max_depth=<span class="num">1</span>, decimals=<span class="num">1</span>))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>con texto: could not convert string to float: 'A'
+pesos vacíos en el entrenamiento: 32
+one-hot            0.774
+un número por zona 0.739
+|--- distancia_km &lt;= 158.5
+|   |--- peso_kg &lt;= 32.5
+|   |   |--- truncated branch of depth 2
+|   |--- peso_kg &gt;  32.5
+|   |   |--- truncated branch of depth 2
+|--- distancia_km &gt;  158.5
+|   |--- peso_kg &lt;= 31.4
+|   |   |--- truncated branch of depth 2
+|   |--- peso_kg &gt;  31.4
+|   |   |--- truncated branch of depth 2</pre></div>
+<p>Con texto, un error. Hay que elegir una codificación, y <strong>la elección importa</strong>. Con <em>one-hot</em>, una columna por zona, el acierto en validación es 0,774. Con un número por zona (A = 0, B = 1, C = 2) baja a 0,739, menos que la línea base del 0,759.</p>
+<p>La razón se ve en el árbol de abajo, entrenado con números: la zona no aparece en sus primeras preguntas. Para aislar la B, que ha quedado en medio, hacen falta <strong>dos cortes</strong>, <code>zona &lt;= 0.5</code> y <code>zona &lt;= 1.5</code>. El primero solo separa la A y gana poco. Como el algoritmo es voraz, no sabe que el segundo sería bueno y prefiere preguntar por la distancia.</p>
+<p>De ahí la regla del tema 3: <em>one-hot</em> para categorías sin orden, y un número por categoría cuando el orden existe. Si hay cientos de valores, <em>one-hot</em> también reparte mal la información; los modelos <code>HistGradientBoosting</code>, del apartado 8, aceptan categorías sin convertirlas en columnas.</p>
+<h3 class="sub">Los huecos</h3>
+<p>En el entrenamiento hay 32 pesos vacíos y el árbol no se ha quejado. Desde la versión 1.3, los árboles de decisión de scikit-learn tratan los valores ausentes. En cada corte prueban a mandarlos a la izquierda y a la derecha, y se quedan con lo que más limpia.</p>
+<p>Eso no quita la pregunta del tema 3. Si el peso falta por algo relacionado con el retraso, el árbol lo aprovechará, y conviene saber si esa relación seguirá existiendo mañana.</p>
+<h3 class="sub">Cuando una clase es minoría</h3>
+<p>Solo se retrasa el 24 % de los envíos. El árbol busca hojas limpias, y a menudo la forma más fácil es responder «a tiempo». El parámetro <code>class_weight='balanced'</code> hace que cada retraso cuente más.</p>
+<div class="code-block"><div class="code-head"><span>— DAR MÁS PESO A LOS RETRASOS</span><span>PYTHON</span></div><pre><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_predict
+
+<span class="fn">print</span>(<span class="str">'envíos %d · retrasos %d'</span> % (<span class="fn">len</span>(y_tr), y_tr.<span class="fn">sum</span>()))
+<span class="kw">for</span> peso <span class="kw">in</span> (<span class="kw">None</span>, <span class="str">'balanced'</span>):
+    m = DecisionTreeClassifier(max_depth=<span class="num">3</span>, min_samples_leaf=<span class="num">20</span>, class_weight=peso, random_state=<span class="num">0</span>)
+    p = cross_val_predict(m, X_tr, y_tr, cv=<span class="num">10</span>)
+    <span class="fn">print</span>(<span class="str">'%-9s avisa de %3d · acierta %3d avisos · se le escapan %3d · acierto total %.3f'</span> % (
+        peso, p.<span class="fn">sum</span>(), ((p == <span class="num">1</span>) &amp; (y_tr == <span class="num">1</span>)).<span class="fn">sum</span>(), ((p == <span class="num">0</span>) &amp; (y_tr == <span class="num">1</span>)).<span class="fn">sum</span>(), (p == y_tr).mean()))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>envíos 900 · retrasos 217
+None      avisa de  64 · acierta  41 avisos · se le escapan 176 · acierto total 0.779
+balanced  avisa de 325 · acierta 117 avisos · se le escapan 100 · acierto total 0.658</pre></div>
+<p>Sin pesos, el árbol da 64 avisos y acierta 41, pero <strong>se le escapan 176 de los 217 retrasos</strong>. Con pesos detecta 117, casi el triple, a cambio de 325 avisos, de los que casi dos de cada tres son falsos. El acierto total baja del 77,9 % al 65,8 %.</p>
+<p>¿Cuál es mejor? Depende de lo que cueste cada error. Si avisar al cliente es gratis, quizá el segundo; si cada aviso obliga a cambiar de transporte, el primero. El acierto total no sirve para decidirlo. Las medidas que separan los dos errores son el contenido del tema 5.</p>
+<div class="table-wrap"><table><tr><th>Preparación</th><th>¿La necesita un árbol de scikit-learn?</th><th>Por qué</th></tr><tr><td>Escalar</td><td>No</td><td>Solo importa el orden de los valores</td></tr><tr><td>Codificar el texto</td><td>Sí, <em>one-hot</em> si no hay orden</td><td>Sus cortes son numéricos</td></tr><tr><td>Rellenar huecos</td><td>No, desde la versión 1.3</td><td>Aprende a qué lado enviarlos</td></tr><tr><td>Quitar identificadores</td><td>Sí</td><td>Ofrecen muchos cortes y ninguna información</td></tr><tr><td>Quitar columnas con fuga</td><td>Sí, siempre</td><td>La reclamación se conoce después de la entrega</td></tr></table></div>
+<p class="cap">TABLA 3 · QUÉ PREPARAR ANTES DE ENTRENAR UN ÁRBOL · ELABORACIÓN PROPIA</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>Has estandarizado el peso antes de entrenar un árbol. ¿Has hecho mal?</summary><p>No pasa nada, pero no sirve: los cortes separan los mismos envíos. Y se lee peor, porque ahora dice «peso ≤ 0,35».</p></details>
+<details><summary>¿Por qué codificar las zonas como 0, 1 y 2 perjudicó al árbol?</summary><p>Porque la zona importante quedó en medio y aislarla exige dos cortes. El primero gana poco, y el algoritmo voraz no llega a hacer el segundo.</p></details>
+<details><summary>El árbol con pesos acierta menos en total. ¿Es peor?</summary><p>No necesariamente. Detecta muchos más retrasos y da más avisos falsos. Hay que saber cuánto cuesta cada error.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>No escales, codifica con <em>one-hot</em> lo que no tiene orden, quita identificadores y fugas, y decide qué error te sale más caro.</p></div>
+</section>
+
+<section class="section-block rev" data-c="6" id="sec-6">
+  <span class="label">— §06 · PODAR</span>
+  <h2 class="section-title">Un árbol sin límite <em>se lo aprende todo</em></h2>
+  <p class="lede">Si nadie lo frena, el árbol crece hasta acertar todos los datos de entrenamiento, casualidades incluidas. Podar es quitarle lo memorizado y dejarle lo aprendido.</p>
+<h3 class="sub">El sobreajuste, en números</h3>
+<p>En el tema 2 vimos el <strong>sobreajuste</strong> con los k vecinos. En los árboles es más peligroso, porque sin límites pueden dedicar una hoja a cada envío. El programa cambia la profundidad y mide el acierto en el entrenamiento y en validación cruzada de diez pliegues.</p>
+<div class="code-block"><div class="code-head"><span>— CADA VEZ MÁS PROFUNDO</span><span>PYTHON</span></div><pre><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+
+<span class="fn">print</span>(<span class="str">'siempre «a tiempo»: %.3f\n'</span> % (<span class="num">1</span> - y_tr.mean()))
+<span class="fn">print</span>(<span class="str">'niveles     hojas  entrenamiento  validación'</span>)
+<span class="kw">for</span> d <span class="kw">in</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">8</span>, <span class="num">10</span>, <span class="kw">None</span>):
+    m = DecisionTreeClassifier(max_depth=d, random_state=<span class="num">0</span>)
+    val = cross_val_score(m, X_tr, y_tr, cv=<span class="num">10</span>).mean()
+    m.fit(X_tr, y_tr)
+    <span class="fn">print</span>(<span class="str">'%-10s  %5d  %13.3f  %10.3f'</span> % (d <span class="kw">or</span> <span class="str">'sin límite'</span>, m.get_n_leaves(), m.score(X_tr, y_tr), val))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>siempre «a tiempo»: 0.759
+
+niveles     hojas  entrenamiento  validación
+1               2          0.759       0.759
+2               4          0.782       0.774
+3               8          0.792       0.774
+4              15          0.800       0.777
+5              28          0.812       0.764
+6              49          0.840       0.749
+8             107          0.894       0.719
+10            155          0.937       0.686
+sin límite    240          1.000       0.640</pre></div>
+<h4 class="fig-t"><span class="et">Figura 1</span><span class="ft">Acertar lo conocido <em>no es acertar lo nuevo</em></span></h4>
+<div class="mv fig1" id="fig1"><div class="mv-stage"><svg class="hz" viewBox="0 0 560 330" role="img" aria-label="Acierto según la profundidad del árbol. En entrenamiento sube del 76 al 100 %. En validación llega al 78 % con cuatro niveles y baja hasta el 64 % sin límite, por debajo de la línea base del 76 %."><line class="cg" x1="48.0" y1="244.0" x2="552.0" y2="244.0"/><text class="ct d" x="42.0" y="248.0">60 %</text><line class="cg" x1="48.0" y1="187.5" x2="552.0" y2="187.5"/><text class="ct d" x="42.0" y="191.5">70 %</text><line class="cg" x1="48.0" y1="131.0" x2="552.0" y2="131.0"/><text class="ct d" x="42.0" y="135.0">80 %</text><line class="cg" x1="48.0" y1="74.5" x2="552.0" y2="74.5"/><text class="ct d" x="42.0" y="78.5">90 %</text><line class="cg" x1="48.0" y1="18.0" x2="552.0" y2="18.0"/><text class="ct d" x="42.0" y="22.0">100 %</text><line class="cb" x1="48.0" y1="154.2" x2="552.0" y2="154.2"/><polyline class="ce" points="62.0,154.2 121.5,141.2 181.0,135.5 240.5,131.0 300.0,124.2 359.5,108.4 419.0,77.9 478.5,53.6 538.0,18.0"/><circle class="cep" cx="62.0" cy="154.2" r="4"/><circle class="cep" cx="121.5" cy="141.2" r="4"/><circle class="cep" cx="181.0" cy="135.5" r="4"/><circle class="cep" cx="240.5" cy="131.0" r="4"/><circle class="cep" cx="300.0" cy="124.2" r="4"/><circle class="cep" cx="359.5" cy="108.4" r="4"/><circle class="cep" cx="419.0" cy="77.9" r="4"/><circle class="cep" cx="478.5" cy="53.6" r="4"/><circle class="cep" cx="538.0" cy="18.0" r="4"/><polyline class="cv" points="62.0,154.2 121.5,145.7 181.0,145.7 240.5,144.0 300.0,151.3 359.5,159.8 419.0,176.8 478.5,195.4 538.0,221.4"/><circle class="cvp" cx="62.0" cy="154.2" r="4"/><circle class="cvp" cx="121.5" cy="145.7" r="4"/><circle class="cvp" cx="181.0" cy="145.7" r="4"/><circle class="cvp" cx="240.5" cy="144.0" r="4"/><circle class="cvp" cx="300.0" cy="151.3" r="4"/><circle class="cvp" cx="359.5" cy="159.8" r="4"/><circle class="cvp" cx="419.0" cy="176.8" r="4"/><circle class="cvp" cx="478.5" cy="195.4" r="4"/><circle class="cvp" cx="538.0" cy="221.4" r="4"/><text class="ct m" x="62.0" y="264.0">1</text><text class="ct m" x="62.0" y="300.0">2</text><text class="ct m" x="121.5" y="264.0">2</text><text class="ct m" x="121.5" y="300.0">4</text><text class="ct m" x="181.0" y="264.0">3</text><text class="ct m" x="181.0" y="300.0">8</text><text class="ct m" x="240.5" y="264.0">4</text><text class="ct m" x="240.5" y="300.0">15</text><text class="ct m" x="300.0" y="264.0">5</text><text class="ct m" x="300.0" y="300.0">28</text><text class="ct m" x="359.5" y="264.0">6</text><text class="ct m" x="359.5" y="300.0">49</text><text class="ct m" x="419.0" y="264.0">8</text><text class="ct m" x="419.0" y="300.0">107</text><text class="ct m" x="478.5" y="264.0">10</text><text class="ct m" x="478.5" y="300.0">155</text><text class="ct m" x="538.0" y="264.0">todos</text><text class="ct m" x="538.0" y="300.0">240</text><text class="ct m" x="300.0" y="281.0">niveles de preguntas</text><text class="ct m" x="300.0" y="317.0">hojas del árbol</text><text class="cl d" x="466.5" y="45.6">Entrenamiento</text><text class="cl f d" x="466.5" y="207.4">Validación</text><text class="cl b d" x="552.0" y="146.2">Decir siempre «a tiempo»</text></svg><svg class="nr" viewBox="0 0 360 350" role="img" aria-label="Acierto según la profundidad del árbol. En entrenamiento sube del 76 al 100 %. En validación llega al 78 % con cuatro niveles y baja hasta el 64 % sin límite, por debajo de la línea base del 76 %."><line class="cg" x1="44.0" y1="264.0" x2="354.0" y2="264.0"/><text class="ct d" x="38.0" y="268.0">60 %</text><line class="cg" x1="44.0" y1="202.5" x2="354.0" y2="202.5"/><text class="ct d" x="38.0" y="206.5">70 %</text><line class="cg" x1="44.0" y1="141.0" x2="354.0" y2="141.0"/><text class="ct d" x="38.0" y="145.0">80 %</text><line class="cg" x1="44.0" y1="79.5" x2="354.0" y2="79.5"/><text class="ct d" x="38.0" y="83.5">90 %</text><line class="cg" x1="44.0" y1="18.0" x2="354.0" y2="18.0"/><text class="ct d" x="38.0" y="22.0">100 %</text><line class="cb" x1="44.0" y1="166.2" x2="354.0" y2="166.2"/><polyline class="ce" points="58.0,166.2 93.2,152.1 128.5,145.9 163.8,141.0 199.0,133.6 234.2,116.4 269.5,83.2 304.8,56.7 340.0,18.0"/><circle class="cep" cx="58.0" cy="166.2" r="4"/><circle class="cep" cx="93.2" cy="152.1" r="4"/><circle class="cep" cx="128.5" cy="145.9" r="4"/><circle class="cep" cx="163.8" cy="141.0" r="4"/><circle class="cep" cx="199.0" cy="133.6" r="4"/><circle class="cep" cx="234.2" cy="116.4" r="4"/><circle class="cep" cx="269.5" cy="83.2" r="4"/><circle class="cep" cx="304.8" cy="56.7" r="4"/><circle class="cep" cx="340.0" cy="18.0" r="4"/><polyline class="cv" points="58.0,166.2 93.2,157.0 128.5,157.0 163.8,155.1 199.0,163.1 234.2,172.4 269.5,190.8 304.8,211.1 340.0,239.4"/><circle class="cvp" cx="58.0" cy="166.2" r="4"/><circle class="cvp" cx="93.2" cy="157.0" r="4"/><circle class="cvp" cx="128.5" cy="157.0" r="4"/><circle class="cvp" cx="163.8" cy="155.1" r="4"/><circle class="cvp" cx="199.0" cy="163.1" r="4"/><circle class="cvp" cx="234.2" cy="172.4" r="4"/><circle class="cvp" cx="269.5" cy="190.8" r="4"/><circle class="cvp" cx="304.8" cy="211.1" r="4"/><circle class="cvp" cx="340.0" cy="239.4" r="4"/><text class="ct m" x="58.0" y="284.0">1</text><text class="ct m" x="58.0" y="320.0">2</text><text class="ct m" x="93.2" y="284.0">2</text><text class="ct m" x="93.2" y="320.0">4</text><text class="ct m" x="128.5" y="284.0">3</text><text class="ct m" x="128.5" y="320.0">8</text><text class="ct m" x="163.8" y="284.0">4</text><text class="ct m" x="163.8" y="320.0">15</text><text class="ct m" x="199.0" y="284.0">5</text><text class="ct m" x="199.0" y="320.0">28</text><text class="ct m" x="234.2" y="284.0">6</text><text class="ct m" x="234.2" y="320.0">49</text><text class="ct m" x="269.5" y="284.0">8</text><text class="ct m" x="269.5" y="320.0">107</text><text class="ct m" x="304.8" y="284.0">10</text><text class="ct m" x="304.8" y="320.0">155</text><text class="ct m" x="340.0" y="284.0">todos</text><text class="ct m" x="340.0" y="320.0">240</text><text class="ct m" x="199.0" y="301.0">niveles de preguntas</text><text class="ct m" x="199.0" y="337.0">hojas del árbol</text><text class="cl d" x="292.8" y="48.7">Entrenamiento</text><text class="cl f d" x="292.8" y="223.1">Validación</text><text class="cl b d" x="354.0" y="158.2">Siempre «a tiempo»</text></svg></div><p class="cap">FIG. 1 · 900 ENVÍOS DE ENTRENAMIENTO · VALIDACIÓN CRUZADA DE DIEZ PLIEGUES · DATOS SIMULADOS</p></div>
+<p>En <strong>entrenamiento</strong> el acierto sube siempre, hasta el 100 %. En <strong>validación</strong> se mantiene alrededor del 77 % entre dos y cuatro niveles y después cae. Sin límite, el árbol tiene 240 hojas y acierta el 64 %: <strong>bastante menos que decir siempre «a tiempo»</strong>, que acierta el 75,9 %. Un modelo que no falla nada de lo que ha visto resulta peor que no tener modelo.</p>
+<p>Con un solo nivel ocurre lo contrario. El árbol pregunta por la zona, pero sus dos hojas responden «a tiempo» y no mejora la línea base. Es <strong>subajuste</strong>: demasiado simple para ver la regla.</p>
+<p>La figura siguiente enseña los dos movimientos con un árbol pequeño: dejarlo crecer y podarlo.</p>
+<h4 class="fig-t"><span class="et">Figura interactiva</span><span class="ft">Un árbol que crece de más <em>y se recorta</em></span></h4>
+<div class="mv pv pov" id="po"><div class="mv-top"><span class="mut">QUÉ HACER</span><span class="tgl" id="po-ex" role="group" aria-label="Qué hacer"></span><button class="btn" id="po-pr" aria-pressed="false">PREDECIR</button><span class="mut sc">ACIERTOS <b id="po-score">—</b></span></div><p class="phint"><b>MODO PREDICCIÓN</b>Antes de algunos pasos te preguntaré qué crees que pasará. Pulsa la respuesta o escribe su número.</p><div class="mv-grid"><div class="mv-stage"><svg id="po-svg" viewBox="0 0 584 390" role="img" aria-label="Un árbol de decisión que crece nivel a nivel o se poda rama a rama, con su acierto en los envíos conocidos y en los nuevos."></svg></div><div class="narr" id="po-narr" aria-live="polite"></div><div class="legend"><span><i class="sw poh"></i>HOJA «A TIEMPO»</span><span><i class="sw pot"></i>HOJA «RETRASO»</span><span><i class="sw pox"></i>RAMA PODADA</span><span>EL NÚMERO DE CADA HOJA ES CUÁNTOS ENVÍOS TIENE</span></div><div class="c-ctl"><button class="btn" id="po-rs" aria-label="Reiniciar" title="Reiniciar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10"/><path d="M13.5 3v10L6 8z"/></svg></button><button class="btn" id="po-bk" aria-label="Paso atrás" title="Paso atrás (←)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3v10L4 8z"/></svg></button><button class="btn" id="po-pl" aria-label="Reproducir" aria-pressed="false" title="Reproducir o pausar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11L13 8z"/></svg></button><button class="btn" id="po-fw" aria-label="Paso adelante" title="Paso adelante (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3v10L10 8z"/><rect x="11.5" y="3" width="2" height="10"/></svg></button><span class="sep" aria-hidden="true"></span><span class="scrub"><input type="range" id="po-sb" min="0" max="9" value="0" aria-label="Paso"><span class="scnt" id="po-ct"><b>1</b>/10</span></span></div><div class="box pv-lst"><span class="label">— HOJAS Y ACIERTO</span><div id="po-rows"></div></div></div><p class="pv-note">DATOS INVENTADOS · 60 ENVÍOS PARA APRENDER Y 2.000 NUEVOS PARA MEDIR</p></div>
+<h3 class="sub">Prepoda: parar antes</h3>
+<p>La <strong>prepoda</strong> pone límites mientras el árbol crece. En scikit-learn son parámetros del modelo.</p>
+<div class="table-wrap"><table><tr><th>Parámetro</th><th>Qué limita</th><th>Ejemplo</th></tr><tr><td><code>max_depth</code></td><td>Cuántas preguntas seguidas</td><td>Con 3, como mucho tres por envío</td></tr><tr><td><code>min_samples_split</code></td><td>Casos necesarios para preguntar</td><td>Con 20, un nodo de 19 ya es hoja</td></tr><tr><td><code>min_samples_leaf</code></td><td>Casos que deben quedar en cada hoja</td><td>Con 10, no hay hojas de 9 o menos</td></tr><tr><td><code>max_leaf_nodes</code></td><td>Número total de hojas</td><td>Con 8, ocho reglas y no más</td></tr><tr><td><code>min_impurity_decrease</code></td><td>Ganancia mínima para dividir</td><td>Cuenta también el tamaño del nodo</td></tr></table></div>
+<p class="cap">TABLA 4 · LOS LÍMITES MÁS USADOS EN SCIKIT-LEARN · ELABORACIÓN PROPIA</p>
+<p>Los dos parámetros de casos mínimos se confunden a menudo. Imagina un nodo de 25 envíos y un corte que deja 24 y 1. Con <code>min_samples_split=20</code> se permite, porque el nodo tiene más de 20. Con <code>min_samples_leaf=5</code> no, porque un lado se queda con uno solo. El segundo evita directamente las hojas diminutas.</p>
+<p>La prepoda es rápida, pero <strong>puede parar demasiado pronto</strong>: a veces una pregunta no gana casi nada y la siguiente gana mucho.</p>
+<h3 class="sub">Pospoda: crecer y recortar</h3>
+<p>La <strong>pospoda</strong> deja crecer el árbol entero y después sustituye ramas por hojas, empezando por las que menos aportan. La más sencilla es la <strong>poda por error reducido</strong>: se guardan unos casos de validación y se quita cada rama que no mejora el acierto en ellos. Gasta datos, pero se entiende a la primera.</p>
+<p>scikit-learn usa la <strong>poda por coste-complejidad</strong> de Breiman et al. (1984). Cada hoja tiene un precio, llamado <strong>alfa</strong> (α), y se busca el árbol que hace más pequeña esta suma:</p>
+<p style="text-align:center"><strong>impureza de las hojas + α × número de hojas</strong></p>
+<p>Con α = 0 las hojas son gratis y se queda el árbol entero. Al subir el precio dejan de compensar primero las ramas que limpian poco para las hojas que gastan. Con un precio muy alto solo queda la raíz.</p>
+<p>No hay que adivinar qué precios probar. <code>cost_complexity_pruning_path</code> devuelve los valores de alfa en los que el árbol cambia, y la validación cruzada elige entre ellos.</p>
+<div class="code-block"><div class="code-head"><span>— ELEGIR EL PRECIO DE CADA HOJA</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> GridSearchCV
+
+entero = DecisionTreeClassifier(random_state=<span class="num">0</span>).fit(X_tr, y_tr)
+alfas = np.unique(entero.cost_complexity_pruning_path(X_tr, y_tr).ccp_alphas.clip(<span class="num">0</span>))
+busca = GridSearchCV(DecisionTreeClassifier(random_state=<span class="num">0</span>), {<span class="str">'ccp_alpha'</span>: alfas}, cv=<span class="num">10</span>).fit(X_tr, y_tr)
+podado = busca.best_estimator_
+<span class="fn">print</span>(<span class="str">'alfas probados: %d · elegido: %.4f · validación: %.3f'</span> % (<span class="fn">len</span>(alfas), busca.best_params_[<span class="str">'ccp_alpha'</span>], busca.best_score_))
+limitado = DecisionTreeClassifier(ccp_alpha=podado.ccp_alpha, min_samples_leaf=<span class="num">20</span>, random_state=<span class="num">0</span>).fit(X_tr, y_tr)
+<span class="kw">for</span> nombre, m <span class="kw">in</span> [(<span class="str">'entero'</span>, entero), (<span class="str">'podado'</span>, podado), (<span class="str">'podado y con 20 por hoja'</span>, limitado)]:
+    <span class="fn">print</span>(<span class="str">'%-24s %3d hojas   entrenamiento %.3f   prueba %.3f'</span> % (nombre, m.get_n_leaves(), m.score(X_tr, y_tr), m.score(X_te, y_te)))
+<span class="fn">print</span>(export_text(podado, feature_names=<span class="fn">list</span>(X), show_weights=<span class="kw">True</span>, decimals=<span class="num">1</span>))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>alfas probados: 78 · elegido: 0.0046 · validación: 0.778
+entero                   240 hojas   entrenamiento 1.000   prueba 0.647
+podado                     4 hojas   entrenamiento 0.787   prueba 0.780
+podado y con 20 por hoja   4 hojas   entrenamiento 0.788   prueba 0.790
+|--- zona_B &lt;= 0.5
+|   |--- weights: [477.0, 111.0] class: 0
+|--- zona_B &gt;  0.5
+|   |--- peso_kg &lt;= 30.2
+|   |   |--- peso_kg &lt;= 3.8
+|   |   |   |--- weights: [0.0, 4.0] class: 1
+|   |   |--- peso_kg &gt;  3.8
+|   |   |   |--- weights: [165.0, 40.0] class: 0
+|   |--- peso_kg &gt;  30.2
+|   |   |--- weights: [41.0, 62.0] class: 1</pre></div>
+<p>De 240 hojas se pasa a <strong>cuatro</strong>. En entrenamiento pierde 21 puntos y en la prueba gana 13: del 64,7 % al 78,0 %. Lo que queda es, en esencia, la causa que pusimos al simular: zona B y más de 30 kg.</p>
+<p>Queda también una rareza: «si pesa 3,8 kg o menos, retraso». Son cuatro envíos ligeros que se retrasaron por casualidad. La poda reduce lo memorizado, no lo elimina, y cuatro casos puros le han parecido rentables. El tercer árbol añade <code>min_samples_leaf=20</code>, que prohíbe esa hoja, y la prueba queda en el 79,0 %. <strong>Combinar las dos podas</strong> es una buena costumbre, y mirar el árbol antes de usarlo, mejor todavía.</p>
+<h3 class="sub">Hasta dónde se puede llegar</h3>
+<p>Un 78 % parece poco. Como conocemos la simulación, podemos calcular cuánto acertaría un modelo perfecto.</p>
+<div class="code-block"><div class="code-head"><span>— EL TECHO DE ESTOS DATOS</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="com"># Los datos son simulados: esta es la probabilidad de retraso que usa envios.py</span>
+regla = (df[<span class="str">'zona'</span>] == <span class="str">'B'</span>) &amp; (df[<span class="str">'peso_kg'</span>] &gt; <span class="num">30</span>)
+p = <span class="num">0.08</span> + <span class="num">0.04</span> * (df[<span class="str">'transportista'</span>] == <span class="str">'T3'</span>) + <span class="num">0.0005</span> * df[<span class="str">'distancia_km'</span>] + <span class="num">0.45</span> * regla
+<span class="fn">print</span>(<span class="str">'probabilidad de retraso fuera de la regla: de %.2f a %.2f'</span> % (p[~regla].<span class="fn">min</span>(), p[~regla].<span class="fn">max</span>()))
+<span class="fn">print</span>(<span class="str">'probabilidad de retraso dentro de la regla: de %.2f a %.2f'</span> % (p[regla].<span class="fn">min</span>(), p[regla].<span class="fn">max</span>()))
+<span class="fn">print</span>(<span class="str">'acierto esperado del mejor modelo posible: %.3f'</span> % np.maximum(p, <span class="num">1</span> - p).mean())</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>probabilidad de retraso fuera de la regla: de 0.08 a 0.32
+probabilidad de retraso dentro de la regla: de 0.53 a 0.77
+acierto esperado del mejor modelo posible: 0.795</pre></div>
+<p>Ni sabiendo la probabilidad exacta de cada envío se pasaría del 79,5 % de media. El resto es azar: incluso los envíos de más riesgo llegan a tiempo a veces. El árbol de cuatro hojas está muy cerca de ese techo. Con datos reales no lo conocerás, pero la idea vale: <strong>no todo error se puede eliminar</strong>, y perseguir el que queda lleva al sobreajuste.</p>
+<h3 class="sub">Elegir sin hacer trampa</h3>
+<p>La profundidad, los casos por hoja y alfa son <strong>hiperparámetros</strong>: los elegimos nosotros. Se comparan con validación cruzada en el entrenamiento, y la prueba se usa una vez, al final. Si pruebas 78 alfas y te quedas con el que más acierta en la prueba, esa cifra deja de ser un examen.</p>
+<p>Cuando varios valores casi empatan, elige <strong>el árbol más pequeño</strong>. Entre dos y cuatro niveles, la validación cambia dos milésimas y las hojas pasan de 4 a 15.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>Un árbol acierta el 100 % en entrenamiento y el 71 % en validación. Otro, el 80 % y el 77 %. ¿Cuál eliges?</summary><p>El segundo. El primero ha memorizado, y lo que cuenta es el acierto con datos que no ha visto.</p></details>
+<details><summary>Subes <code>ccp_alpha</code>. ¿El árbol tendrá más o menos hojas? ¿Y con 0?</summary><p>Menos, porque cada hoja cuesta más. Con 0 no hay poda y queda el árbol entero.</p></details>
+<details><summary>Con <code>min_samples_leaf=50</code> y 900 envíos, ¿cuántas hojas puede haber como mucho?</summary><p>Dieciocho, porque 900 / 50 = 18.</p></details>
+<details><summary>¿Por qué conviene calcular la línea base antes de presumir de un 76 % de acierto?</summary><p>Porque en estos envíos decir siempre «a tiempo» ya acierta el 75,9 %. Ese 76 % no sería mérito del árbol.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>El acierto en entrenamiento siempre sube al crecer; el que importa es el de validación. Deja crecer el árbol hasta donde sube y corta el resto.</p></div>
+</section>
+
+<section class="section-block rev" data-c="1" id="sec-7">
+  <span class="label">— §07 · INTERPRETAR Y DESCONFIAR</span>
+  <h2 class="section-title">Fácil de leer <em>y fácil de alterar</em></h2>
+  <p class="lede">Un árbol pequeño se explica solo. Aun así, puede cambiar mucho con pocos datos distintos, y sus cifras de importancia engañan si no se saben leer.</p>
+<h3 class="sub">Qué atributos importan</h3>
+<p>scikit-learn guarda en <code>feature_importances_</code> cuánta mezcla ha quitado cada atributo en todo el árbol, repartido para que sume 1. Lo comparamos en el árbol entero y en el podado. La tercera columna usa otra medida, que se explica debajo.</p>
+<div class="code-block"><div class="code-head"><span>— TRES MANERAS DE MEDIR LA IMPORTANCIA</span><span>PYTHON</span></div><pre><span class="kw">from</span> sklearn.inspection <span class="kw">import</span> permutation_importance
+
+entero = DecisionTreeClassifier(random_state=<span class="num">0</span>).fit(X_tr, y_tr)
+podado = DecisionTreeClassifier(ccp_alpha=<span class="num">0.005</span>, random_state=<span class="num">0</span>).fit(X_tr, y_tr)
+tabla = pd.DataFrame({<span class="str">'entero'</span>: entero.feature_importances_, <span class="str">'podado'</span>: podado.feature_importances_,
+                      <span class="str">'permutación'</span>: permutation_importance(podado, X_te, y_te, n_repeats=<span class="num">50</span>, random_state=<span class="num">0</span>).importances_mean}, index=X.columns)
+<span class="fn">print</span>(tabla.sort_values(<span class="str">'entero'</span>, ascending=<span class="kw">False</span>).<span class="fn">round</span>(<span class="num">3</span>).to_string())</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>                  entero  podado  permutación
+peso_kg            0.496   0.738        0.052
+distancia_km       0.375   0.000        0.000
+fragil             0.033   0.000        0.000
+zona_B             0.028   0.262        0.060
+zona_C             0.017   0.000        0.000
+transportista_T1   0.017   0.000        0.000
+zona_A             0.015   0.000        0.000
+transportista_T2   0.011   0.000        0.000
+transportista_T3   0.008   0.000        0.000</pre></div>
+<p>En el árbol entero, la distancia parece decisiva (0,375) y la zona B casi no cuenta (0,028). Es <strong>al revés de la verdad</strong>. Ese árbol ha hecho cientos de preguntas para apartar casos sueltos, y para eso son más útiles los atributos con muchos valores: el peso y la distancia ofrecen cientos de cortes, y la zona, uno solo. El sesgo es conocido (Strobl et al., 2007) y es la misma trampa del número de envío.</p>
+<p>En el árbol podado solo quedan el peso y la zona B, que son la causa. La distancia ha desaparecido. En la simulación sí influía un poco, así que la poda también ha descartado una señal débil.</p>
+<p>La <strong>importancia por permutación</strong> se calcula de otra forma. Se desordena una columna en datos que el árbol no ha visto y se mira cuánto empeora el acierto. Si la columna no servía, no empeora. Aquí, desordenar la zona cuesta 6 puntos y desordenar el peso, 5.</p>
+<p>Úsala cuando vayas a sacar conclusiones, y siempre sobre un modelo que funcione. Ninguna de las dos demuestra una <strong>causa</strong>: dicen en qué se apoya el modelo, no por qué se retrasan los envíos.</p>
+<h3 class="sub">Inestable</h3>
+<p>Es el defecto principal. Un pequeño cambio en los datos puede cambiar una pregunta de arriba, y con ella todo lo que cuelga. Lo comprobamos con 200 muestras de los mismos 900 envíos, cada una con algunos repetidos y otros ausentes, y un árbol sin podar por muestra.</p>
+<div class="code-block"><div class="code-head"><span>— DOSCIENTOS ÁRBOLES DE LOS MISMOS ENVÍOS</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+raiz, hojas, votos = [], [], []
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">200</span>):                                            <span class="com"># 200 muestras con repetición del mismo entrenamiento</span>
+    m = X_tr.sample(<span class="fn">len</span>(X_tr), replace=<span class="kw">True</span>, random_state=i)
+    t = DecisionTreeClassifier(random_state=<span class="num">0</span>).fit(m, y_tr[m.index])
+    raiz.append(X.columns[t.tree_.feature[<span class="num">0</span>]])
+    hojas.append(t.get_n_leaves())
+    votos.append(t.predict(X_te))
+votos = np.array(votos)
+<span class="fn">print</span>(<span class="str">'primera pregunta:'</span>, pd.Series(raiz).value_counts().to_dict())
+<span class="fn">print</span>(<span class="str">'hojas: de %d a %d'</span> % (<span class="fn">min</span>(hojas), <span class="fn">max</span>(hojas)))
+<span class="fn">print</span>(<span class="str">'envíos de prueba en los que opinan todos igual: %d de %d'</span> % ((votos == votos[<span class="num">0</span>]).<span class="fn">all</span>(axis=<span class="num">0</span>).<span class="fn">sum</span>(), <span class="fn">len</span>(X_te)))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>primera pregunta: {'zona_B': 90, 'distancia_km': 83, 'peso_kg': 25, 'transportista_T1': 1, 'transportista_T3': 1}
+hojas: de 132 a 179
+envíos de prueba en los que opinan todos igual: 1 de 300</pre></div>
+<p>Recuerda que en la raíz la zona B ganaba a la distancia por muy poco. Basta con cambiar unos envíos para que gane otra: la zona es la primera pregunta en 90 árboles, la distancia en 83 y el peso en 25. Los 200 solo opinan lo mismo en <strong>uno</strong> de los 300 envíos de prueba.</p>
+<p>Dos consecuencias prácticas. No saques conclusiones de las ramas bajas de un árbol. Y antes de presentar uno, entrénalo con varias muestras y mira qué preguntas se repiten: las que aguantan son las fiables.</p>
+<h3 class="sub">Cuándo usar un árbol</h3>
+<div class="table-wrap"><table><tr><th>A favor</th><th>En contra</th></tr><tr><td>Se lee y se explica</td><td>Cambia mucho si cambian los datos</td></tr><tr><td>No necesita escalar</td><td>Se sobreajusta si no se poda</td></tr><tr><td>Aguanta valores extremos en los atributos</td><td>Imita mal una frontera inclinada</td></tr><tr><td>Encuentra combinaciones de atributos</td><td>No predice más allá de lo que ha visto</td></tr><tr><td>Predice muy deprisa</td><td>No garantiza el mejor árbol posible</td></tr></table></div>
+<p class="cap">TABLA 5 · FORTALEZAS Y LÍMITES DE UN ÁRBOL · ELABORACIÓN PROPIA</p>
+<p>Un árbol suelto encaja cuando hay que <strong>explicar cada decisión</strong> o cuando se quiere entender una tabla nueva. En la fase de exploración, uno de dos o tres niveles enseña en segundos qué atributos se combinan. Si solo importa acertar, lo normal es pasar al apartado siguiente.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>El código postal sale como el atributo más importante de un árbol sin podar. ¿Qué compruebas?</summary><p>Cuántos valores distintos tiene, porque puede salir arriba solo por ofrecer muchos cortes. Poda el árbol, mide la importancia por permutación en datos nuevos y compara la validación con y sin ese atributo.</p></details>
+<details><summary>Reentrenas el árbol con los datos de este mes y cambia la primera pregunta. ¿Está roto?</summary><p>No tiene por qué. Si dos atributos estaban casi empatados, basta con pocos casos para invertir el orden. Mira si el acierto y las reglas principales se mantienen.</p></details>
+<details><summary>¿Por qué no hay que calcular la importancia por permutación con un modelo que no mejora la línea base?</summary><p>Porque explica en qué se apoya el modelo. Si el modelo no sabe nada, la explicación tampoco dice nada de los datos.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>Fíate de las preguntas de arriba si aguantan al cambiar la muestra. Desconfía de las ramas bajas y de la importancia calculada en un árbol sin podar.</p></div>
+</section>
+
+<section class="section-block rev" data-c="2" id="sec-8">
+  <span class="label">— §08 · DEL ÁRBOL AL BOSQUE</span>
+  <h2 class="section-title">Muchos árboles <em>que votan</em></h2>
+  <p class="lede">La inestabilidad del árbol, que era un defecto, se puede aprovechar. Si muchos árboles distintos se equivocan en sitios distintos, su voto acierta más que cada uno por separado.</p>
+<h3 class="sub">Bagging: votar con muestras distintas</h3>
+<p>En el apartado 7 entrenamos 200 árboles sin podar. Reutilizamos sus respuestas y hacemos que voten.</p>
+<div class="code-block"><div class="code-head"><span>— EL VOTO DE LOS 200 ÁRBOLES</span><span>PYTHON</span></div><pre>sueltos = (votos == y_te.to_numpy()).mean(axis=<span class="num">1</span>)               <span class="com"># acierto de cada uno de los 200 árboles</span>
+<span class="fn">print</span>(<span class="str">'un árbol suelto, de media: %.3f (el mejor, %.3f)'</span> % (sueltos.mean(), sueltos.<span class="fn">max</span>()))
+<span class="kw">for</span> k <span class="kw">in</span> (<span class="num">1</span>, <span class="num">5</span>, <span class="num">25</span>, <span class="num">200</span>):
+    mayoria = votos[:k].mean(axis=<span class="num">0</span>) &gt; <span class="num">0.5</span>
+    <span class="fn">print</span>(<span class="str">'votan %3d: %.3f'</span> % (k, (mayoria == y_te).mean()))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>un árbol suelto, de media: 0.654 (el mejor, 0.707)
+votan   1: 0.630
+votan   5: 0.700
+votan  25: 0.737
+votan 200: 0.733</pre></div>
+<p>Un árbol suelto acierta el 65,4 % de media. Votando 25, el 73,7 %, más que el mejor de los 200. La idea es de Breiman (1996), que la llamó <strong><em>bagging</strong></em>, de <em>bootstrap aggregating</em>. <em>Bootstrap</em> es sacar muestras con repetición de los mismos datos, y <em>aggregating</em>, juntar las respuestas: por votación en clasificación y con la media en regresión.</p>
+<p>Funciona porque cada árbol ha memorizado casualidades distintas. Al votar, lo que comparten se refuerza y lo que cada uno se inventó se compensa. Si todos fueran iguales, votar no serviría de nada.</p>
+<p>A partir de 25 árboles apenas cambia nada. Añadir más no provoca sobreajuste, solo tarda más. En el lenguaje del tema 2, el voto reduce la <strong>varianza</strong> del modelo.</p>
+<h3 class="sub">Random forest: árboles más distintos</h3>
+<p>Si un atributo es muy bueno, casi todos los árboles empezarán por él y se parecerán. El <strong><em>random forest</strong></em> (Breiman, 2001) lo evita con un segundo sorteo: en cada pregunta, el árbol solo puede elegir entre <strong>unos pocos atributos al azar</strong>. Cada árbol suelto es algo peor, pero el conjunto mejora porque se equivocan en cosas diferentes.</p>
+<p>Cada árbol deja además sin usar alrededor de un tercio de los casos, los que no salieron en su muestra. Con ellos se puede medir el acierto sin separar otros datos. Es la estimación <strong><em>out-of-bag</strong></em>, que scikit-learn calcula con <code>oob_score=True</code>.</p>
+<h3 class="sub">Boosting: árboles en cadena</h3>
+<p>El <strong><em>boosting</strong></em> cambia el voto por el relevo. Se entrena un árbol pequeño, se mira en qué falla, y el siguiente se dedica a <strong>corregir esos fallos</strong>. La predicción final es la suma de todos. La variante más usada, <em>gradient boosting</em>, es de Friedman (2001).</p>
+<p>Aquí los árboles son de muy pocos niveles, y añadir demasiados <strong>sí</strong> sobreajusta, porque los últimos acaban corrigiendo casualidades. Hay que vigilar el número de árboles y la <strong>tasa de aprendizaje</strong> (<em>learning rate</em>), que dice cuánto aporta cada uno. En scikit-learn, la versión rápida es <code>HistGradientBoostingClassifier</code>; fuera de ella son muy conocidas XGBoost, LightGBM y CatBoost.</p>
+<h3 class="sub">¿Gana siempre el bosque?</h3>
+<p>Comparamos los tres modelos con los envíos y con un conjunto real que trae scikit-learn: 569 tumores de mama descritos con 30 medidas.</p>
+<div class="code-block"><div class="code-head"><span>— UN ÁRBOL FRENTE A DOS CONJUNTOS DE ÁRBOLES</span><span>PYTHON</span></div><pre><span class="kw">from</span> sklearn.datasets <span class="kw">import</span> load_breast_cancer
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> HistGradientBoostingClassifier, RandomForestClassifier
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+
+modelos = {<span class="str">'árbol podado'</span>: DecisionTreeClassifier(max_depth=<span class="num">3</span>, min_samples_leaf=<span class="num">20</span>, random_state=<span class="num">0</span>),
+           <span class="str">'random forest'</span>: RandomForestClassifier(<span class="num">300</span>, min_samples_leaf=<span class="num">5</span>, random_state=<span class="num">0</span>, n_jobs=-<span class="num">1</span>),
+           <span class="str">'gradient boosting'</span>: HistGradientBoostingClassifier(max_iter=<span class="num">60</span>, max_depth=<span class="num">2</span>, learning_rate=<span class="num">0.1</span>, random_state=<span class="num">0</span>)}
+C, c = load_breast_cancer(return_X_y=<span class="kw">True</span>)
+<span class="fn">print</span>(<span class="str">'%-18s %8s  %16s'</span> % (<span class="str">''</span>, <span class="str">'envíos'</span>, <span class="str">'cáncer de mama'</span>))
+<span class="kw">for</span> nombre, m <span class="kw">in</span> modelos.items():
+    <span class="fn">print</span>(<span class="str">'%-18s %8.3f  %16.3f'</span> % (nombre, cross_val_score(m, X_tr, y_tr, cv=<span class="num">10</span>).mean(), cross_val_score(m, C, c, cv=<span class="num">10</span>).mean()))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>                     envíos    cáncer de mama
+árbol podado          0.779             0.926
+random forest         0.772             0.958
+gradient boosting     0.778             0.961</pre></div>
+<p>En el cáncer de mama, los conjuntos aciertan unos tres puntos más: 95,8 % y 96,1 % frente a 92,6 %. Hay muchas medidas que aportan un poco cada una, y un árbol pequeño solo puede usar unas cuantas.</p>
+<p>En los envíos no ganan nada. La regla cabe en dos preguntas y el resto es azar, así que el árbol podado ya está cerca del techo. <strong>Con el mismo acierto, el árbol que se puede leer es mejor modelo.</strong> Empezar por él también sirve para saber si el bosque compensa.</p>
+<div class="table-wrap"><table><tr><th>Aspecto</th><th>Árbol podado</th><th><em>Random forest</em></th><th><em>Gradient boosting</em></th></tr><tr><td>Cómo se construye</td><td>Un árbol</td><td>Muchos, independientes</td><td>Muchos, en cadena</td></tr><tr><td>Tamaño de los árboles</td><td>Pequeño</td><td>Grandes</td><td>Muy pequeños</td></tr><tr><td>Más árboles</td><td>—</td><td>No sobreajusta</td><td>Puede sobreajustar</td></tr><tr><td>Qué ajustar primero</td><td>Poda</td><td>Casos por hoja y atributos por pregunta</td><td>Número de árboles y tasa de aprendizaje</td></tr><tr><td>Se explica</td><td>Leyéndolo</td><td>Con importancias</td><td>Con importancias</td></tr></table></div>
+<p class="cap">TABLA 6 · UN ÁRBOL Y SUS DOS FAMILIAS DE CONJUNTOS · ELABORACIÓN PROPIA</p>
+<p>Con tablas, estos modelos siguen siendo de los mejores. Grinsztajn et al. (2022) los compararon con redes neuronales en 45 conjuntos de datos y encontraron que los basados en árboles iban por delante en tablas de tamaño medio, de unos 10.000 casos. Las redes las veremos en el tema 7.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>¿Por qué no sirve de nada hacer votar a 100 copias del mismo árbol?</summary><p>Porque se equivocan todas en lo mismo. El voto mejora solo si los errores son distintos.</p></details>
+<details><summary>¿Qué sorteo añade el <em>random forest</em> al <em>bagging</em>?</summary><p>El de los atributos: en cada pregunta solo se puede elegir entre unos pocos, escogidos al azar. Así los árboles se parecen menos.</p></details>
+<details><summary>Pasas de 300 a 3.000 árboles en un <em>random forest</em> y en un <em>gradient boosting</em>. ¿Qué esperas en cada uno?</summary><p>En el <em>random forest</em>, casi lo mismo y más tiempo de cálculo. En el <em>boosting</em>, sobreajuste, salvo que bajes la tasa de aprendizaje o detengas el entrenamiento a tiempo.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p><em>Bagging</em> y <em>random forest</em>: muchos árboles independientes que votan. <em>Boosting</em>: árboles pequeños que corrigen a los anteriores. Empieza siempre por un árbol podado.</p></div>
+<div class="sintesis"><span class="label">— EL TEMA EN CUATRO FRASES</span><p>Un árbol se construye eligiendo en cada nodo la pregunta que más limpia los grupos, medida con Gini, con entropía o con la varianza. La hoja responde con la clase más frecuente o con la media. Sin límites memoriza, y por eso se poda, eligiendo cuánto con validación cruzada. Se lee muy bien, es inestable, y esa inestabilidad es la materia prima de los bosques.</p></div>
+</section>
+
+<section class="section-block rev" data-c="3" id="sec-9">
+  <span class="label">— §09 · REFERENCIAS</span>
+  <h2 class="section-title">Referencias <em>bibliográficas</em></h2>
+  <p class="lede">Obras citadas en el tema, en formato APA. Los enlaces DOI llevan a la ficha oficial; algunos son de acceso restringido.</p>
+<details class="refs"><summary>Ver las 11 referencias en formato APA</summary>
+<ul class="objs"><li>Breiman, L. (1996). Bagging predictors. <em>Machine Learning, 24</em>(2), 123–140. https://doi.org/10.1007/BF00058655</li><li>Breiman, L. (2001). Random forests. <em>Machine Learning, 45</em>(1), 5–32. https://doi.org/10.1023/A:1010933404324</li><li>Breiman, L., Friedman, J. H., Olshen, R. A. y Stone, C. J. (1984). <em>Classification and regression trees</em>. Wadsworth. https://doi.org/10.1201/9781315139470</li><li>Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. <em>The Annals of Statistics, 29</em>(5), 1189–1232. https://doi.org/10.1214/aos/1013203451</li><li>Grinsztajn, L., Oyallon, E. y Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? <em>Advances in Neural Information Processing Systems, 35</em>. https://arxiv.org/abs/2207.08815</li><li>Hyafil, L. y Rivest, R. L. (1976). Constructing optimal binary decision trees is NP-complete. <em>Information Processing Letters, 5</em>(1), 15–17. https://doi.org/10.1016/0020-0190(76)90095-8</li><li>Quinlan, J. R. (1986). Induction of decision trees. <em>Machine Learning, 1</em>(1), 81–106. https://doi.org/10.1007/BF00116251</li><li>Quinlan, J. R. (1993). <em>C4.5: Programs for machine learning</em>. Morgan Kaufmann.</li><li>Raileanu, L. E. y Stoffel, K. (2004). Theoretical comparison between the Gini index and information gain criteria. <em>Annals of Mathematics and Artificial Intelligence, 41</em>(1), 77–93. https://doi.org/10.1023/B:AMAI.0000018580.96245.c6</li><li>Shannon, C. E. (1948). A mathematical theory of communication. <em>The Bell System Technical Journal, 27</em>(3), 379–423. https://doi.org/10.1002/j.1538-7305.1948.tb01338.x</li><li>Strobl, C., Boulesteix, A.-L., Zeileis, A. y Hothorn, T. (2007). Bias in random forest variable importance measures: Illustrations, sources and a solution. <em>BMC Bioinformatics, 8</em>, 25. https://doi.org/10.1186/1471-2105-8-25</li></ul>
+</details>
+</section>
+
+<section class="section-block rev" data-c="4" id="sec-10">
+  <span class="label">— §10 · A FONDO</span>
+  <h2 class="section-title">Para <em>seguir profundizando</em></h2>
+  <p class="lede">Cuatro recursos de acceso libre, el primero en español. Enlaces comprobados el 24 de diciembre de 2026.</p>
+<div class="grid">
+<div class="card" data-c="1"><span class="label">— CURSO EN ESPAÑOL</span><p><strong><em>Bosques de decisión</em>. Google for Developers.</strong> Curso breve y gratuito que recorre lo mismo que este tema: cómo crece un árbol, el sobreajuste y la poda, los bosques aleatorios y el <em>gradient boosting</em>, con preguntas de repaso.</p><a href="https://developers.google.com/machine-learning/decision-forests?hl=es-419" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">DEVELOPERS.GOOGLE.COM ↗</a></div>
+<div class="card" data-c="3"><span class="label">— EXPLICACIÓN INTERACTIVA</span><p><strong>Wilber, J. y Santamaría, L. <em>Decision trees</em>. MLU-Explain.</strong> Puedes añadir y quitar puntos para ver cambiar la entropía, arrastrar el corte y comprobar cómo un poco de ruido altera el árbol. Refuerza los apartados 4 y 7. En inglés.</p><a href="https://mlu-explain.github.io/decision-tree" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">MLU-EXPLAIN.GITHUB.IO ↗</a></div>
+<div class="card" data-c="5"><span class="label">— DOCUMENTACIÓN OFICIAL</span><p><strong>scikit-learn. <em>Decision trees</em> (guía de usuario).</strong> Ventajas y límites, consejos prácticos, tratamiento de los huecos y la fórmula de la poda por coste-complejidad. Para consultar mientras programas. En inglés.</p><a href="https://scikit-learn.org/stable/modules/tree.html" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">SCIKIT-LEARN.ORG ↗</a></div>
+<div class="card" data-c="6"><span class="label">— LIBRO GRATUITO EN LÍNEA</span><p><strong>James, G., Witten, D., Hastie, T., Tibshirani, R. y Taylor, J. <em>An introduction to statistical learning with applications in Python</em>.</strong> El capítulo 8 trata los árboles, el <em>bagging</em>, los bosques y el <em>boosting</em> con un nivel algo superior al de este tema y prácticas en Python. En inglés.</p><a href="https://statlearning.com" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">STATLEARNING.COM ↗</a></div>
+</div>
+<div class="material-privado" data-material="aprendizaje-automatico/4" hidden></div>
+</section>
+
+<section class="section-block rev" data-c="5" id="sec-11">
+  <span class="label">— §11 · ENTRENAMIENTOS</span>
+  <h2 class="section-title">Cinco ejercicios <em>en progresión</em></h2>
+  <p class="lede">Intenta resolver cada uno antes de abrir la solución. El 1 se hace sin ordenador; el 2 y el 3, con lápiz y después con Python; el 4 necesita Python; el 5 es un caso de diseño, sin código.</p>
+<div class="card" data-c="1"><span class="label">— ENTRENAMIENTO 1 · LEER Y CRITICAR UN ÁRBOL</span>
+<p><strong>Enunciado.</strong> Un taller usa este árbol para decidir si una máquina necesita revisión urgente. Entre corchetes, las máquinas de entrenamiento de cada hoja: primero las que no la necesitaron y después las que sí.</p>
+<div class="table-wrap"><table><tr><th>Hoja</th><th>Camino</th><th>Máquinas [no, sí]</th></tr><tr><td>A</td><td>temperatura ≤ 80 y horas ≤ 5.000</td><td>[150, 10]</td></tr><tr><td>B</td><td>temperatura ≤ 80 y horas &gt; 5.000</td><td>[40, 25]</td></tr><tr><td>C</td><td>temperatura &gt; 80 y vibración ≤ 7</td><td>[12, 48]</td></tr><tr><td>D</td><td>temperatura &gt; 80 y vibración &gt; 7</td><td>[0, 2]</td></tr></table></div>
+<p class="cap">TABLA 8 · LAS CUATRO HOJAS DEL ÁRBOL · DATOS INVENTADOS</p>
+<ul class="objs"><li><strong>(a)</strong> ¿Cuál es la raíz y qué profundidad tiene el árbol?</li><li><strong>(b)</strong> ¿Qué se predice para una máquina a 75 grados con 6.200 horas? ¿Con qué probabilidad de necesitar revisión?</li><li><strong>(c)</strong> ¿Cuántas máquinas acierta en total y cuál es la línea base?</li><li><strong>(d)</strong> ¿Qué hoja te preocupa más y cuál es menos fiable?</li><li><strong>(e)</strong> ¿Qué parámetro habría evitado la hoja D? ¿Cambiaría alguna predicción?</li></ul>
+<details><summary>Cómo pensarlo</summary>
+<p>La raíz es la pregunta que aparece en todos los caminos. En cada hoja, los aciertos son los casos de la clase más frecuente. Para la línea base, cuenta cuántas máquinas hay de cada clase.</p>
+</details>
+<details><summary>Solución</summary>
+<p><strong>(a)</strong> La raíz pregunta si la temperatura es de 80 grados o menos. La profundidad es 2.</p>
+<p><strong>(b)</strong> Cae en la hoja B, con 40 y 25. Se predice «no», con probabilidad de revisión 25/65 = 0,38.</p>
+<p><strong>(c)</strong> Acierta 150 + 40 + 48 + 2 = 240 de 287, un 84 %. No la necesitaron 150 + 40 + 12 + 0 = 202, así que la línea base es 202/287, un 70 %.</p>
+<p><strong>(d)</strong> La B preocupa más: dice «no» y deja sin revisar 25 máquinas que sí lo necesitaban, más de la mitad de todos los fallos. La D es la menos fiable, porque su 100 % sale de dos casos.</p>
+<p><strong>(e)</strong> <code>min_samples_leaf</code>, por ejemplo con 10. La pregunta por la vibración no se haría y quedaría una hoja con 12 y 50. No cambiaría ninguna predicción: C y D ya decían «sí». Esa pregunta solo afinaba la probabilidad.</p>
+</details></div>
+<div class="card" data-c="2"><span class="label">— ENTRENAMIENTO 2 · LAS GANANCIAS, A MANO</span>
+<p><strong>Enunciado.</strong> De diez envíos, 6 llegaron tarde y 4 no. Con la entropía, calcula la ganancia de <code>transporte</code> y la de <code>embalaje</code>, decide cuál va en la raíz y completa el árbol. ¿Qué predice para un envío con transporte propio y en caja?</p>
+<div class="table-wrap"><table><tr><th>Transporte</th><th>Embalaje</th><th>Tarde</th><th>A tiempo</th></tr><tr><td>agencia</td><td>caja</td><td>3</td><td>0</td></tr><tr><td>agencia</td><td>palé</td><td>1</td><td>0</td></tr><tr><td>propio</td><td>caja</td><td>0</td><td>4</td></tr><tr><td>propio</td><td>palé</td><td>2</td><td>0</td></tr></table></div>
+<p class="cap">TABLA 9 · DIEZ ENVÍOS POR TRANSPORTE Y EMBALAJE · DATOS INVENTADOS</p>
+<details><summary>Cómo pensarlo</summary>
+<p>Suma primero las filas para saber cuántos hay de cada clase con agencia, con transporte propio, en caja y en palé. Un grupo puro tiene entropía 0. No olvides pesar cada grupo por su tamaño.</p>
+</details>
+<details><summary>Solución</summary>
+<p>La entropía inicial es −(0,6 · log₂ 0,6 + 0,4 · log₂ 0,4) = 0,971.</p>
+<p><strong>Transporte:</strong> agencia, 4 tarde y 0 a tiempo, entropía 0; propio, 2 y 4, entropía 0,918. Con sus pesos, 4/10 · 0 + 6/10 · 0,918 = 0,551. La ganancia es 0,971 − 0,551 = <strong>0,420</strong>.</p>
+<p><strong>Embalaje:</strong> caja, 3 y 4, entropía 0,985; palé, 3 y 0, entropía 0. Con sus pesos, 7/10 · 0,985 = 0,690. La ganancia es <strong>0,281</strong>.</p>
+<div class="code-block"><div class="code-head"><span>— LAS MISMAS CUENTAS EN PYTHON</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+datos = pd.DataFrame(
+    [(<span class="str">'agencia'</span>, <span class="str">'caja'</span>, <span class="str">'sí'</span>), (<span class="str">'agencia'</span>, <span class="str">'caja'</span>, <span class="str">'sí'</span>), (<span class="str">'agencia'</span>, <span class="str">'palé'</span>, <span class="str">'sí'</span>), (<span class="str">'agencia'</span>, <span class="str">'caja'</span>, <span class="str">'sí'</span>),
+     (<span class="str">'propio'</span>, <span class="str">'caja'</span>, <span class="str">'no'</span>), (<span class="str">'propio'</span>, <span class="str">'caja'</span>, <span class="str">'no'</span>), (<span class="str">'propio'</span>, <span class="str">'palé'</span>, <span class="str">'sí'</span>), (<span class="str">'propio'</span>, <span class="str">'caja'</span>, <span class="str">'no'</span>),
+     (<span class="str">'propio'</span>, <span class="str">'palé'</span>, <span class="str">'sí'</span>), (<span class="str">'propio'</span>, <span class="str">'caja'</span>, <span class="str">'no'</span>)], columns=[<span class="str">'transporte'</span>, <span class="str">'embalaje'</span>, <span class="str">'tarde'</span>])
+
+<span class="kw">def</span> entropia(s):
+    p = s.value_counts(normalize=<span class="kw">True</span>)
+    <span class="kw">return</span> -(p * np.log2(p)).<span class="fn">sum</span>() + <span class="num">0.0</span>
+
+<span class="kw">def</span> ganancia(d, col):
+    <span class="kw">return</span> entropia(d[<span class="str">'tarde'</span>]) - <span class="fn">sum</span>(<span class="fn">len</span>(g) / <span class="fn">len</span>(d) * entropia(g[<span class="str">'tarde'</span>]) <span class="kw">for</span> _, g <span class="kw">in</span> d.groupby(col))
+
+<span class="fn">print</span>(<span class="str">'entropía inicial: %.3f'</span> % entropia(datos[<span class="str">'tarde'</span>]))
+<span class="kw">for</span> col <span class="kw">in</span> (<span class="str">'transporte'</span>, <span class="str">'embalaje'</span>):
+    <span class="fn">print</span>(<span class="str">'%-10s ganancia %.3f'</span> % (col, ganancia(datos, col)))
+<span class="kw">for</span> valor, g <span class="kw">in</span> datos.groupby(<span class="str">'transporte'</span>):
+    <span class="fn">print</span>(<span class="str">'dentro de %-8s %s   ganancia de embalaje %.3f'</span> % (valor, g[<span class="str">'tarde'</span>].value_counts().to_dict(), ganancia(g, <span class="str">'embalaje'</span>)))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>entropía inicial: 0.971
+transporte ganancia 0.420
+embalaje   ganancia 0.281
+dentro de agencia  {'sí': 4}   ganancia de embalaje 0.000
+dentro de propio   {'no': 4, 'sí': 2}   ganancia de embalaje 0.918</pre></div>
+<p>La raíz es el transporte. Con agencia ya hay una hoja: tarde. Con transporte propio se pregunta por el embalaje, que gana 0,918, toda la entropía que quedaba: en caja, a tiempo; en palé, tarde. El envío propio en caja llegará <strong>a tiempo</strong>.</p>
+</details></div>
+<div class="card" data-c="3"><span class="label">— ENTRENAMIENTO 3 · BUSCAR EL CORTE</span>
+<p><strong>Enunciado.</strong> Ocho envíos pesan 5, 9, 14, 20, 26, 34, 41 y 55 kg. Llegaron con retraso los de 20, 34, 41 y 55. Calcula con el índice de Gini la ganancia de los cortes en 17 y en 30 kg. ¿Cuál elegirías? Programa la búsqueda de todos los cortes y comprueba qué hace scikit-learn.</p>
+<details><summary>Cómo pensarlo</summary>
+<p>El Gini inicial es fácil: hay 4 de cada clase. Para cada corte, cuenta cuántos retrasos quedan a cada lado. Fíjate en si los dos cortes se parecen.</p>
+</details>
+<details><summary>Solución</summary>
+<p>El Gini inicial es 0,5.</p>
+<p><strong>Corte en 17:</strong> a la izquierda, 3 envíos sin retrasos, Gini 0. A la derecha, 5 con 4 retrasos: 1 − 0,8² − 0,2² = 0,32. Queda 5/8 · 0,32 = 0,20 y la ganancia es <strong>0,30</strong>.</p>
+<p><strong>Corte en 30:</strong> a la izquierda, 5 envíos con 1 retraso, Gini 0,32. A la derecha, 3 con 3 retrasos, Gini 0. Queda lo mismo, 0,20, y la ganancia es también <strong>0,30</strong>.</p>
+<div class="code-block"><div class="code-head"><span>— TODOS LOS CORTES</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.tree <span class="kw">import</span> DecisionTreeClassifier
+
+peso = np.array([<span class="num">5</span>, <span class="num">9</span>, <span class="num">14</span>, <span class="num">20</span>, <span class="num">26</span>, <span class="num">34</span>, <span class="num">41</span>, <span class="num">55</span>])
+tarde = np.array([<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">1</span>])
+
+<span class="kw">def</span> gini(y):
+    <span class="kw">return</span> <span class="num">1</span> - y.mean() ** <span class="num">2</span> - (<span class="num">1</span> - y.mean()) ** <span class="num">2</span>
+
+<span class="kw">for</span> c <span class="kw">in</span> (peso[:-<span class="num">1</span>] + peso[<span class="num">1</span>:]) / <span class="num">2</span>:
+    si = peso &lt;= c
+    <span class="fn">print</span>(<span class="str">'&lt;= %4.1f   queda %.3f   ganancia %.3f'</span> % (c, q := si.mean() * gini(tarde[si]) + (~si).mean() * gini(tarde[~si]), gini(tarde) - q))
+raiz = DecisionTreeClassifier(max_depth=<span class="num">1</span>, random_state=<span class="num">0</span>).fit(peso.reshape(-<span class="num">1</span>, <span class="num">1</span>), tarde)
+<span class="fn">print</span>(<span class="str">'scikit-learn corta en'</span>, raiz.tree_.threshold[<span class="num">0</span>])</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>&lt;=  7.0   queda 0.429   ganancia 0.071
+&lt;= 11.5   queda 0.333   ganancia 0.167
+&lt;= 17.0   queda 0.200   ganancia 0.300
+&lt;= 23.0   queda 0.375   ganancia 0.125
+&lt;= 30.0   queda 0.200   ganancia 0.300
+&lt;= 37.5   queda 0.333   ganancia 0.167
+&lt;= 48.0   queda 0.429   ganancia 0.071
+scikit-learn corta en 17.0</pre></div>
+<p>Es un <strong>empate</strong>, y con estos datos no hay forma de saber cuál es mejor. scikit-learn elige aquí el de 17. Cuando hay empates entre atributos distintos, la elección depende de <code>random_state</code>, y por eso conviene fijarlo para repetir un resultado. Para decidir de verdad entre 17 y 30 hacen falta más envíos de entre 17 y 30 kg.</p>
+</details></div>
+<div class="card" data-c="4"><span class="label">— ENTRENAMIENTO 4 · PODAR CON VALIDACIÓN CRUZADA</span>
+<p><strong>Enunciado.</strong> <code>load_wine</code> de scikit-learn tiene 178 vinos de tres productores, con 13 medidas químicas. Separa un 30 % de prueba, entrena un árbol sin límites y elige después <code>ccp_alpha</code> y <code>min_samples_leaf</code> con <code>GridSearchCV</code>. Compara los dos árboles. ¿Cuál entregarías?</p>
+<details><summary>Cómo pensarlo</summary>
+<p>Los alfas candidatos salen de <code>cost_complexity_pruning_path</code>, calculado solo con el entrenamiento. Antes de comparar los aciertos en la prueba, calcula cuántos puntos vale un solo vino.</p>
+</details>
+<details><summary>Solución</summary>
+<div class="code-block"><div class="code-head"><span>— ELEGIR LA PODA DEL ÁRBOL DE LOS VINOS</span><span>PYTHON</span></div><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.datasets <span class="kw">import</span> load_wine
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> GridSearchCV, train_test_split
+<span class="kw">from</span> sklearn.tree <span class="kw">import</span> DecisionTreeClassifier, export_text
+
+vino = load_wine(as_frame=<span class="kw">True</span>)
+X_tr, X_te, y_tr, y_te = train_test_split(vino.data, vino.target, test_size=<span class="num">0.3</span>, random_state=<span class="num">0</span>, stratify=vino.target)
+entero = DecisionTreeClassifier(random_state=<span class="num">0</span>).fit(X_tr, y_tr)
+rejilla = {<span class="str">'ccp_alpha'</span>: np.unique(entero.cost_complexity_pruning_path(X_tr, y_tr).ccp_alphas.clip(<span class="num">0</span>)),
+           <span class="str">'min_samples_leaf'</span>: [<span class="num">1</span>, <span class="num">3</span>, <span class="num">5</span>, <span class="num">10</span>]}
+busca = GridSearchCV(DecisionTreeClassifier(random_state=<span class="num">0</span>), rejilla, cv=<span class="num">10</span>).fit(X_tr, y_tr)
+<span class="fn">print</span>(<span class="str">'elegido:'</span>, {k: <span class="str">'%.4g'</span> % v <span class="kw">for</span> k, v <span class="kw">in</span> busca.best_params_.items()}, <span class="str">'validación %.3f'</span> % busca.best_score_)
+<span class="kw">for</span> nombre, m <span class="kw">in</span> [(<span class="str">'entero'</span>, entero), (<span class="str">'elegido'</span>, busca.best_estimator_)]:
+    <span class="fn">print</span>(<span class="str">'%-8s %2d hojas   entrenamiento %.3f   prueba %.3f'</span> % (nombre, m.get_n_leaves(), m.score(X_tr, y_tr), m.score(X_te, y_te)))
+<span class="fn">print</span>(export_text(busca.best_estimator_, feature_names=<span class="fn">list</span>(vino.data), decimals=<span class="num">2</span>))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>elegido: {'ccp_alpha': '0.01573', 'min_samples_leaf': '3'} validación 0.879
+entero    9 hojas   entrenamiento 1.000   prueba 0.944
+elegido   5 hojas   entrenamiento 0.968   prueba 0.926
+|--- proline &lt;= 765.00
+|   |--- flavanoids &lt;= 1.40
+|   |   |--- color_intensity &lt;= 3.72
+|   |   |   |--- class: 1
+|   |   |--- color_intensity &gt;  3.72
+|   |   |   |--- class: 2
+|   |--- flavanoids &gt;  1.40
+|   |   |--- class: 1
+|--- proline &gt;  765.00
+|   |--- flavanoids &lt;= 2.17
+|   |   |--- class: 2
+|   |--- flavanoids &gt;  2.17
+|   |   |--- class: 0</pre></div>
+<p>El árbol elegido tiene 5 hojas en lugar de 9. En la prueba acierta el 92,6 % y el entero, el 94,4 %. ¿Ha salido mal la poda? No se puede decir. La prueba tiene 54 vinos, así que cada uno vale 1,9 puntos: la diferencia entre los dos árboles es <strong>un solo vino</strong>.</p>
+<p>Con un empate así, entregaría el de 5 hojas, que se lee en un momento y usa tres medidas: prolina, flavonoides e intensidad del color. Lo que no se debe hacer es cambiar de árbol porque el otro acertó un vino más en la prueba. Si el acierto fuera lo único importante, probaría un <em>random forest</em>.</p>
+</details></div>
+<div class="card" data-c="5"><span class="label">— ENTRENAMIENTO 5 · CASO PRÁCTICO DE DISEÑO</span>
+<p><strong>Enunciado.</strong> Una empresa de soporte informático recibe 200 incidencias al día. Quiere un modelo que avise de cuáles no se resolverán en 24 horas, para asignarlas antes a un técnico veterano. Tiene 20.000 incidencias cerradas con estas columnas: número de incidencia, cliente (800 distintos), categoría (red, equipo, programa u otras), prioridad (baja, media o alta), hora de entrada, número de mensajes intercambiados hasta el cierre y si se resolvió en 24 horas. El 12 % no se resolvió a tiempo. La jefa de soporte exige poder explicar cada aviso.</p>
+<ul class="objs"><li><strong>(a)</strong> ¿Qué columnas quitas y por qué? ¿Cómo codificas las demás?</li><li><strong>(b)</strong> ¿Qué modelo propones y cómo eliges su tamaño?</li><li><strong>(c)</strong> Un compañero presenta un árbol sin límites con un 100 % de acierto en entrenamiento y un 88 % en la prueba. ¿Qué le dices?</li><li><strong>(d)</strong> ¿Qué harías con la clase minoritaria?</li><li><strong>(e)</strong> El <em>random forest</em> acierta un punto más. ¿Lo cambias?</li></ul>
+<details><summary>Cómo pensarlo</summary>
+<p>Para cada columna, pregúntate si se conoce en el momento de entrar la incidencia y si ofrece demasiados valores. Calcula la línea base antes de valorar el 88 %.</p>
+</details>
+<details><summary>Solución</summary>
+<p><strong>(a)</strong> Quito el <strong>número de incidencia</strong>, que es un identificador, y los <strong>mensajes hasta el cierre</strong>, que solo se conocen después: es una fuga. El cliente tiene 800 valores; lo quitaría al principio o lo cambiaría por un dato conocido de antemano, como sus incidencias del mes anterior. La categoría va con <em>one-hot</em>, porque no tiene orden, y la prioridad con un número por nivel, porque sí lo tiene. La hora se queda como número.</p>
+<p><strong>(b)</strong> Un árbol de decisión podado, porque hay que explicar cada aviso. Lo mediría contra la línea base y elegiría <code>ccp_alpha</code> y <code>min_samples_leaf</code> con validación cruzada en el entrenamiento. Con 20.000 casos puedo exigir hojas de 100 o más.</p>
+<p><strong>(c)</strong> Que el 100 % en entrenamiento indica memorización y que el 88 % es exactamente la <strong>línea base</strong>: decir siempre «se resolverá a tiempo» acierta lo mismo. Su modelo no ha demostrado nada.</p>
+<p><strong>(d)</strong> Probaría <code>class_weight='balanced'</code> y compararía cuántas incidencias lentas se detectan y cuántos avisos son falsos. El límite lo pone el equipo: si los veteranos pueden atender 40 avisos al día, el modelo no debe dar 90.</p>
+<p><strong>(e)</strong> Probablemente no. Un punto no compensa perder la explicación que exige la jefa de soporte. Sí lo usaría como referencia: si ganara diez puntos, indicaría que al árbol se le escapa algo importante y habría que volver a hablarlo.</p>
+</details></div>
+</section>
+
+<section class="section-block" data-c="6" data-quiz id="sec-test">
+  <span class="label">— §12 · TEST</span>
+  <h2 class="section-title">Comprueba <em>lo aprendido</em></h2>
+  <p class="lede">25 preguntas, una a una. Tras cada respuesta verás la explicación.</p>
+  <details><summary>1. ¿Qué nodo de un árbol de decisión contiene todos los casos de entrenamiento?</summary><ol type="A"><li>La hoja más profunda</li><li>Cualquier nodo interno</li><li>La raíz</li><li>Ninguno, porque se reparten</li></ol><span class="exp">La raíz los tiene todos. Cada pregunta los reparte entre los nodos que cuelgan de ella.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>2. Una hoja tiene 30 envíos a tiempo y 10 con retraso. ¿Qué predice?</summary><ol type="A"><li>«A tiempo», con probabilidad de retraso 0,25</li><li>«Retraso», con probabilidad 0,25</li><li>«A tiempo», con probabilidad de retraso 0</li><li>Depende del peso del envío que llegue</li></ol><span class="exp">Gana la clase más frecuente y la probabilidad de retraso es su proporción: 10 / 40 = 0,25.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>3. ¿Qué forma tienen las regiones que dibuja un árbol en un plano con dos atributos numéricos?</summary><ol type="A"><li>Franjas inclinadas en la dirección de los datos</li><li>Círculos alrededor de los casos más densos</li><li>Dos zonas separadas por una sola recta inclinada</li><li>Rectángulos con los lados paralelos a los ejes</li></ol><span class="exp">Cada pregunta usa un solo atributo, así que cada corte es vertical u horizontal.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>4. En un nodo hay envíos de 10, 14, 14, 20 y 30 kg. ¿Qué cortes prueba CART?</summary><ol type="A"><li>10, 14, 20 y 30</li><li>12, 17 y 25</li><li>12, 14, 17 y 25</li><li>Solo 17,6, que es la media</li></ol><span class="exp">Se prueban los puntos medios entre valores distintos seguidos: 10 y 14, 14 y 20, 20 y 30.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>5. ¿Qué significa que el algoritmo sea voraz?</summary><ol type="A"><li>Que prueba todos los árboles posibles y se queda con el que menos falla</li><li>Que usa todos los atributos en cada una de las preguntas</li><li>Que elige la mejor pregunta de cada nodo sin mirar las siguientes</li><li>Que no para hasta que todas las hojas quedan limpias</li></ol><span class="exp">Decide paso a paso y no rectifica. Es rápido, pero no garantiza el mejor árbol.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>6. ¿En qué algoritmo se basan los árboles de scikit-learn?</summary><ol type="A"><li>En ID3, con una rama por categoría</li><li>En CART, con dos ramas por pregunta</li><li>En C4.5, con razón de ganancia</li><li>En una mezcla de ID3 y C4.5</li></ol><span class="exp">La biblioteca usa una versión optimizada de CART, que sirve para clases y para números.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>7. Un grupo tiene 8 envíos a tiempo y 2 con retraso. ¿Cuánto vale su índice de Gini?</summary><ol type="A"><li>0,68</li><li>0,20</li><li>0,16</li><li>0,32</li></ol><span class="exp">1 − (0,8² + 0,2²) = 1 − 0,68 = 0,32. El 0,68 es la suma de los cuadrados, antes de restarla.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>8. El Gini de un nodo de 40 casos es 0,50. Un corte deja 10 casos con Gini 0 y 30 con Gini 0,40. ¿Cuál es la ganancia?</summary><ol type="A"><li>0,20</li><li>0,30</li><li>0,10</li><li>0,50</li></ol><span class="exp">Queda 10/40 · 0 + 30/40 · 0,40 = 0,30, y 0,50 − 0,30 = 0,20. Con una media sin pesos saldría 0,30, que es incorrecto.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>9. ¿Qué indica una entropía de 1 bit en un grupo con dos clases?</summary><ol type="A"><li>Que todos los casos son de la misma clase</li><li>Que el árbol ya no puede dividir ese grupo</li><li>Que solo hay un caso de la clase minoritaria</li><li>Que está repartido mitad y mitad</li></ol><span class="exp">Es la mezcla máxima con dos clases. En un grupo puro la entropía es 0.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>10. ¿Por qué el número de envío tiene la ganancia máxima y es inútil?</summary><ol type="A"><li>Porque la entropía inicial del grupo es cero y ninguna pregunta puede bajarla más</li><li>Porque deja cada caso en su propio grupo y no dice nada de un envío nuevo</li><li>Porque la ganancia no se puede calcular con atributos numéricos</li><li>Porque tiene muy pocos valores distintos para dividir</li></ol><span class="exp">La ganancia favorece los atributos con muchos valores. La razón de ganancia lo corrige, y lo mejor es quitar los identificadores.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>11. ¿Qué responde la hoja de un árbol de regresión con el criterio por defecto?</summary><ol type="A"><li>La media de los valores de sus casos</li><li>El valor más repetido entre sus casos</li><li>Una recta ajustada a sus casos</li><li>El valor del caso más parecido</li></ol><span class="exp">La media hace mínimo el error cuadrático. Por eso la predicción del árbol es una escalera.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>12. Un árbol de regresión se entrenó con envíos de hasta 390 km. ¿Qué predice para uno de 900 km?</summary><ol type="A"><li>Un valor mayor, siguiendo la tendencia</li><li>La media de todos los envíos</li><li>Lo mismo que para los más lejanos que conoce</li><li>Un error, porque la distancia está fuera de rango</li></ol><span class="exp">El envío cae a la derecha del último corte y recibe la media de esa hoja. Un árbol no extrapola.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>13. Pasas el peso de kilos a gramos y vuelves a entrenar el árbol. ¿Qué cambia?</summary><ol type="A"><li>El número del corte, pero no los grupos</li><li>El atributo elegido, porque ahora pesa más</li><li>La profundidad, porque hay más cortes</li><li>La ganancia, que se multiplica por mil</li></ol><span class="exp">Solo importa el orden de los valores. El corte pasa de 30,2 a 30.200 y separa los mismos envíos.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>14. Codificas las zonas A, B y C como 0, 1 y 2, y la que importa es la B. ¿Qué problema tiene el árbol?</summary><ol type="A"><li>No puede usar atributos que valen cero</li><li>Interpreta que la C vale el doble y la elige siempre en la raíz</li><li>Tiene que escalar la zona antes de dividir</li><li>Necesita dos cortes para aislarla y el primero gana poco</li></ol><span class="exp">Hay que cortar en 0,5 y en 1,5. Un algoritmo voraz puede no hacer nunca el primero. Con one-hot basta una pregunta.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>15. ¿Qué hace un árbol de scikit-learn con los huecos desde la versión 1.3?</summary><ol type="A"><li>Los sustituye por la mediana de la columna</li><li>Prueba a mandarlos a cada lado y elige lo que más limpia</li><li>Elimina las filas que los contienen</li><li>Da un error y obliga a imputar</li></ol><span class="exp">El lado se aprende en cada corte durante el entrenamiento.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>16. Con class_weight='balanced', el árbol de los envíos detectó más retrasos y su acierto total bajó. ¿Por qué?</summary><ol type="A"><li>Porque dejó de usar la zona y el peso</li><li>Porque el parámetro reduce los datos de entrenamiento</li><li>Porque también dio muchos más avisos falsos</li><li>Porque los pesos desactivan la poda</li></ol><span class="exp">Pasó de 64 a 325 avisos, y casi dos de cada tres eran falsos. Que compense depende del coste de cada error.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>17. Un árbol acierta el 100 % en entrenamiento y el 64 % en validación. La línea base es el 76 %. ¿Qué haces?</summary><ol type="A"><li>Dejarlo crecer más para que aprenda también los casos de validación</li><li>Podarlo, porque ha memorizado los datos</li><li>Usarlo, porque no falla ningún caso conocido</li><li>Quitar la validación, porque confunde al modelo</li></ol><span class="exp">Es sobreajuste, y además el modelo es peor que responder siempre la clase más frecuente.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>18. Un nodo de 30 casos se dividiría en 28 y 2. ¿Qué parámetro lo impide?</summary><ol type="A"><li>min_samples_split=20</li><li>max_depth=10</li><li>max_leaf_nodes=50</li><li>min_samples_leaf=5</li></ol><span class="exp">Exige 5 casos en cada hoja, y un lado tendría 2. Con min_samples_split=20 se permitiría, porque el nodo tiene 30.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>19. ¿Qué ocurre al aumentar ccp_alpha?</summary><ol type="A"><li>Cada hoja cuesta más y el árbol se queda con menos</li><li>El árbol crece, porque se tolera más impureza</li><li>Aumenta el número de atributos que se prueban</li><li>Sube siempre el acierto en validación</li></ol><span class="exp">Con alfa 0 queda el árbol entero y con uno muy alto, solo la raíz. El valor intermedio se elige con validación cruzada.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>20. ¿Qué ventaja tiene la pospoda sobre la prepoda?</summary><ol type="A"><li>Que no necesita elegir ningún hiperparámetro</li><li>Que siempre es más rápida, porque construye un árbol más pequeño</li><li>Que ve lo que hay debajo de una pregunta antes de quitarla</li><li>Que elimina por completo el sobreajuste</li></ol><span class="exp">La prepoda puede parar en una pregunta que gana poco y que daba paso a otra muy buena.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>21. Pruebas 40 profundidades y eliges la que más acierta en la prueba. ¿Qué has hecho mal?</summary><ol type="A"><li>Nada, porque la prueba no se usó para entrenar</li><li>Usar la prueba para elegir: su resultado ya no es independiente</li><li>Probar demasiadas profundidades: lo correcto es probar cinco como mucho</li><li>Medir el acierto, que no se puede usar con árboles</li></ol><span class="exp">Se elige con validación cruzada en el entrenamiento. La prueba se usa una vez, al final.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>22. En un árbol sin podar, la distancia sale con mucha importancia y la zona con muy poca. ¿Qué sospechas?</summary><ol type="A"><li>Que la zona está mal codificada, porque solo vale 0 o 1</li><li>Que la distancia es la causa de los retrasos</li><li>Que hay que escalar la distancia antes de entrenar</li><li>Que la distancia destaca por ofrecer cientos de cortes</li></ol><span class="exp">La importancia por impureza favorece los atributos con muchos valores. Conviene podar y medir la importancia por permutación.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>23. ¿Por qué el voto de muchos árboles acierta más que uno solo?</summary><ol type="A"><li>Porque se equivocan en casos distintos y los errores se compensan</li><li>Porque cada árbol se entrena con más datos que el árbol suelto</li><li>Porque el voto elimina el azar que hay en los datos</li><li>Porque todos aprenden exactamente las mismas reglas</li></ol><span class="exp">Si fueran iguales, votar no cambiaría nada. La inestabilidad del árbol ayuda aquí.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>24. ¿Qué añade el random forest al bagging?</summary><ol type="A"><li>Cada árbol corrige los fallos del anterior</li><li>Los árboles se podan con coste-complejidad</li><li>Se descartan los árboles con peor voto</li><li>En cada pregunta solo se eligen unos pocos atributos al azar</li></ol><span class="exp">Así los árboles se parecen menos entre sí. Corregir los fallos del anterior es propio del boosting.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>25. Un árbol de 4 hojas y un random forest de 300 árboles aciertan lo mismo en validación. Hay que explicar cada aviso. ¿Cuál eliges?</summary><ol type="A"><li>El bosque, porque nunca sobreajusta</li><li>El bosque, porque usa más atributos</li><li>El árbol, porque se puede leer</li><li>Ninguno, hasta que uno gane en la prueba</li></ol><span class="exp">Con el mismo acierto, el modelo más sencillo de explicar es mejor para este uso.</span><span class="ans">— RESPUESTA: C</span></details>
+</section>
