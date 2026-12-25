@@ -89,7 +89,7 @@ footer{padding:64px 20px 40px;color:var(--faint);font:400 12px 'JetBrains Mono',
 .qwrap{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--c);border-radius:2px;padding:18px;margin:18px 0}
 .qhead{display:flex;justify-content:space-between;gap:12px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--faint);margin-bottom:10px}
 .qbar{height:2px;background:var(--border);margin-bottom:18px}.qbar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
-.qtext{font:700 20px/1.35 Fraunces,serif;font-variation-settings:'SOFT' 20;margin:0 0 16px}
+.qtext{overflow-wrap:anywhere;font:700 20px/1.35 Fraunces,serif;font-variation-settings:'SOFT' 20;margin:0 0 16px}
 .opt{display:flex;gap:12px;width:100%;text-align:left;background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);border-radius:2px;padding:12px 14px;margin:0 0 10px;font:400 15px/1.5 'IBM Plex Sans',sans-serif;cursor:pointer;min-height:44px}
 .opt b{flex:none;font:500 12px 'JetBrains Mono',monospace;color:var(--c);padding-top:2px}
 .opt:hover:not(:disabled){border-color:var(--c)}
