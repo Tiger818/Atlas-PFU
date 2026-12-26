@@ -1,0 +1,27 @@
+---
+asignatura: aprendizaje-automatico
+numero: 5
+titulo: "Evaluación de clasificadores"
+titular: "Medir bien <em>antes de fiarse</em>"
+entradilla: "Qué errores comete un clasificador, cuánto cuesta cada uno, dónde poner el umbral de aviso y cuánto puedes fiarte de la nota. Con los envíos del almacén, el código en Python y una matriz de confusión que puedes recorrer casilla a casilla."
+ficha:
+  lectura: "≈ 50 min de lectura · más los ejercicios"
+  nivel: "Intermedio · práctico"
+  previo: "Temas 2 y 4 · validación y árboles"
+  edicion: "Diciembre 2026 · visualizaciones Mono con formas"
+origen: "Tema 5 - Evaluacion de clasificadores.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-mz.js?raw';
+import viz2 from './viz/02-um.js?raw';
+import viz3 from './viz/03-rc.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />
+<Viz codigo={viz3} />
