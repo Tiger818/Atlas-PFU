@@ -1,0 +1,48 @@
+/* Reglas propias de este tema (no están en el CSS común) */
+/* código: sin ligaduras, para que «!=» o «<=» no se lean como un solo signo */
+.code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+body main code{font-variant-ligatures:none}
+/* aire entre una lista y el párrafo que la sigue */
+.objs + p{margin-top:18px}
+/* ===== Figuras 1 y 2 (estáticas) ===== */
+.figs .mv-stage{padding:12px 8px}.figs .mv-stage svg{max-width:640px}.figs .cap{margin:10px 0 0}
+.figs svg.nr{display:none}
+@media (max-width:540px){.figs svg.hz{display:none}.figs svg.nr{display:block}}
+.figs .cg{stroke:var(--text);stroke-opacity:.12}.figs .ck{stroke:var(--border-strong)}.figs .cb{stroke:var(--text);stroke-opacity:.75;stroke-width:1.8;stroke-dasharray:6 5}
+.figs .cv{fill:none;stroke:var(--m);stroke-width:3.4;stroke-linejoin:round}.figs .cvp{fill:var(--m);stroke:var(--text);stroke-width:2}
+.figs .ha{fill:var(--m)}.figs .hb{fill:var(--muted)}
+.figs .ct{fill:var(--muted);font:500 13px 'IBM Plex Sans',system-ui,sans-serif}.figs .cl{fill:var(--text);font:600 13.5px 'IBM Plex Sans',system-ui,sans-serif}
+.figs .m{text-anchor:middle}.figs .d{text-anchor:end}
+/* ===== Visualizaciones paso a paso con Predecir (base común) ===== */
+.pv .tgl{display:inline-flex;flex-wrap:wrap;gap:6px}
+.pv .tgl .btn{padding:0 12px}
+.pv .tgl .btn[aria-pressed=true]{background:color-mix(in srgb,var(--m) 16%,var(--surface));color:var(--text);border-color:var(--m)}
+.pv .pv-lst{grid-area:lst}
+.pv .sw.b{background:var(--ct)}
+.pv .pv-lst .label{display:block;margin:0 0 10px}
+.pv .pv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:2px;font:400 12.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.pv .pv-row:last-child{margin-bottom:0}
+.pv .pv-row b{font-weight:500;color:var(--text);text-align:right}
+.pv .pv-row.now{border-color:var(--m);border-left-color:var(--m);background:color-mix(in srgb,var(--m) 10%,transparent);color:var(--text)}
+.pv .pv-row.sep{margin-top:12px}
+.pv .pv-ans{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.pv .pv-ans .btn{height:44px;padding:0 14px}
+.pv .pv-ans .btn.no{filter:brightness(.55) saturate(.5)}
+html[data-theme=paper] .pv .pv-ans .btn.no{filter:grayscale(1) contrast(.5) brightness(1.15)}
+.pv .pv-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
+.pv .pv-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+/* ===== Matriz de confusión: qué casillas usa cada medida ===== */
+.mzv .mz-b{fill:var(--surface);stroke:var(--border-strong);stroke-width:1.2}.mzv .mz-c.d .mz-b{fill:color-mix(in srgb,var(--m) 16%,var(--surface));stroke:var(--m);stroke-width:1.6}.mzv .mz-c.n .mz-b{fill:color-mix(in srgb,var(--m) 44%,var(--surface));stroke:var(--m);stroke-width:3}
+.mzv .mz-c.off{opacity:.42}.mzv .mz-n{fill:var(--text);font:500 27px Fraunces,Georgia,serif;text-anchor:middle}.mzv .mz-t{fill:var(--text);font:500 13.2px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}
+.mzv .mz-e{fill:var(--muted);font:500 13.2px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}.mzv .mz-e.b{fill:var(--text);font-weight:600}.mzv .mz-e.d{text-anchor:end}
+.mzv .sw.mzn{background:color-mix(in srgb,var(--m) 44%,var(--surface));border:2px solid var(--m);width:14px;height:14px}.mzv .sw.mzd{background:color-mix(in srgb,var(--m) 16%,var(--surface));border:1px solid var(--m);width:14px;height:14px}.mzv .sw.mzo{background:var(--surface);border:1px solid var(--border-strong);width:14px;height:14px;opacity:.6}
+/* ===== Mover el umbral ===== */
+.umv .um-g{stroke:var(--border-strong);stroke-width:1}.umv .um-z{fill:var(--m);fill-opacity:.13}.umv .um-l{stroke:var(--text);stroke-width:3}.umv .um-t{fill:var(--m)}.umv .um-b{fill:var(--muted)}
+.umv .um-r{fill:none;stroke:var(--text);stroke-width:1.8}
+.umv .um-e{fill:var(--muted);font:500 13.2px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}.umv .um-e.i{text-anchor:start}.umv .um-e.d{text-anchor:end}.umv .um-e.b{fill:var(--text);font-weight:600}
+.umv .sw.umt{background:var(--m);border:0;border-radius:50%;width:11px;height:11px}.umv .sw.umb{background:var(--muted);border:0;border-radius:0;width:9px;height:9px}.umv .sw.umr{background:none;border:1.8px solid var(--text);border-radius:50%;width:15px;height:15px}
+/* ===== Curva ROC ===== */
+.rcv .rc-g{stroke:var(--border);stroke-width:1}.rcv .rc-a{fill:var(--m);fill-opacity:.16}.rcv .rc-t{fill:var(--m)}.rcv .rc-b{fill:var(--muted)}.rcv .rc-q{fill:var(--m);fill-opacity:.22}
+.rcv .rc-z{stroke:var(--muted);stroke-width:1.8;stroke-dasharray:6 5}.rcv .rc-l{fill:none;stroke:var(--text);stroke-width:4;stroke-linejoin:round}.rcv .rc-p{fill:var(--m);stroke:var(--text);stroke-width:2}
+.rcv .rc-e{fill:var(--muted);font:500 13.2px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}.rcv .rc-e.i{text-anchor:start}.rcv .rc-e.d{text-anchor:end}.rcv .rc-e.b{fill:var(--text);font-weight:600}
+.rcv .sw.rct{background:var(--m);border:0;border-radius:50%;width:11px;height:11px}.rcv .sw.rcb{background:var(--muted);border:0;border-radius:0;width:9px;height:9px}.rcv .sw.rcl{background:var(--text);border:0;width:18px;height:4px}.rcv .sw.rcz{border:0;width:20px;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 6px,transparent 6px 10px)}
