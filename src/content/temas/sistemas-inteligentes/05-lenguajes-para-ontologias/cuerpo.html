@@ -1,0 +1,691 @@
+<section class="section-block rev" data-c="1" id="sec-1">
+  <span class="label">— §01 · INTRODUCCIÓN</span>
+  <h2 class="section-title">Del dibujo en la pizarra <em>a un fichero que se ejecuta</em></h2>
+  <p class="lede">Una ontología solo sirve para compartir significado si está escrita en un lenguaje que entiendan programas de sitios distintos. Este tema recorre los lenguajes que se usan para eso y qué aporta cada uno.</p>
+<p>En el tema 4 diseñamos la ontología del almacén con una notación inventada: <code>CajaPesada ≡ Caja y pesoKg &gt; 40</code>. Nosotros la entendemos, pero ningún programa la puede leer. Ahora la empresa de transporte quiere usar nuestros datos, y no va a aprender nuestra notación.</p>
+<p>Reescribiremos la misma ontología con los estándares del W3C, el organismo que fija los de la web. Iremos por capas: <strong>RDF</strong> para los hechos, <strong>RDFS</strong> para las jerarquías, <strong>OWL</strong> para las definiciones, <strong>SPARQL</strong> para preguntar y <strong>SHACL</strong> para revisar los datos. Todo el código se ha ejecutado, también el razonador. Crear ontologías con un editor gráfico queda para el tema 6, y publicarlas en la web, para el 7.</p>
+<details class="glosario"><summary>Glosario del tema · 20 términos</summary>
+<ul class="objs"><li><strong>RDF:</strong> modelo que escribe cualquier hecho como tripletas (apartado 3).</li><li><strong>Tripleta:</strong> frase con sujeto, predicado y objeto (apartado 3).</li><li><strong>Grafo RDF:</strong> conjunto de tripletas (apartado 3).</li><li><strong>IRI:</strong> identificador con forma de dirección web que nombra una cosa (apartado 3).</li><li><strong>Prefijo:</strong> abreviatura del principio de un IRI (apartado 3).</li><li><strong>Literal:</strong> valor como un número, un texto o una fecha (apartado 3).</li><li><strong>Nodo en blanco:</strong> nodo del grafo sin nombre propio (apartado 3).</li><li><strong>Turtle y JSON-LD:</strong> dos formas de escribir un grafo RDF en un fichero (apartado 3).</li><li><strong>RDFS:</strong> vocabulario para jerarquías de clases y propiedades, dominio y rango (apartado 4).</li><li><strong>OWL:</strong> lenguaje para definir clases y propiedades con axiomas lógicos (apartado 5).</li><li><strong>Restricción:</strong> clase descrita por lo que cumplen sus miembros en una propiedad (apartado 5).</li><li><strong>Propiedad funcional:</strong> propiedad que admite como mucho un valor por individuo (apartado 5).</li><li><strong>Decidible:</strong> que siempre se puede resolver en un tiempo finito (apartado 6).</li><li><strong>Perfil de OWL:</strong> versión recortada del lenguaje, más rápida para un uso concreto (apartado 6).</li><li><strong>SPARQL:</strong> lenguaje para consultar grafos RDF (apartado 7).</li><li><strong>Patrón de tripleta:</strong> tripleta con huecos que la consulta debe rellenar (apartado 7).</li><li><strong>Variable:</strong> cada uno de esos huecos, escrito con un signo de interrogación (apartado 7).</li><li><strong>SHACL:</strong> lenguaje para comprobar que unos datos están completos y bien formados (apartado 8).</li><li><strong>Forma (<em>shape</em>):</strong> lista de condiciones de SHACL que debe cumplir un nodo (apartado 8).</li><li><strong>SWRL:</strong> reglas «si… entonces…» que se añaden a una ontología OWL (apartado 8).</li></ul>
+</details>
+</section>
+
+<section class="section-block rev" data-c="2" id="sec-2">
+  <span class="label">— §02 · QUÉ SE LE PIDE</span>
+  <h2 class="section-title">Un lenguaje <em>para cada trabajo</em></h2>
+  <p class="lede">¿Por qué no basta un fichero JSON o una tabla? ¿Y por qué hay cinco lenguajes en vez de uno? Las dos respuestas salen de mirar qué necesita una ontología.</p>
+<h3 class="sub">Lo que un JSON no dice</h3>
+<p>Enviamos a la empresa de transporte este dato: <code>{"id": "C-17", "peso": 46}</code>. Su programa lo lee sin problemas, pero alguien tiene que contestar tres preguntas por teléfono.</p>
+<ul class="objs"><li><strong>¿Qué es C-17?</strong> Ellos también tienen un C-17, y es un camión.</li><li><strong>¿Qué es «peso»?</strong> Puede ser bruto o neto, en kilos o en libras.</li><li><strong>¿Qué se sigue de ahí?</strong> Que una caja de 46 kilos es pesada y necesita carretilla no está en el fichero.</li></ul>
+<p>JSON, XML o CSV fijan la <strong>sintaxis</strong>: dónde van las llaves, las etiquetas o las comas. El <strong>significado</strong> queda en la cabeza de quien diseñó el fichero. Una ontología necesita un lenguaje que lleve también esa parte.</p>
+<h3 class="sub">Cuatro requisitos</h3>
+<ul class="objs"><li><strong>Nombres que no choquen.</strong> Dos empresas deben poder juntar sus datos sin confundir sus C-17.</li><li><strong>Un significado preciso.</strong> Dos programas que lean el mismo fichero tienen que sacar las mismas conclusiones. Eso se llama <strong>semántica formal</strong>.</li><li><strong>Suficiente expresividad.</strong> Poder decir lo que hace falta: jerarquías, clases que no se solapan, definiciones.</li><li><strong>Un razonamiento que termine.</strong> De poco sirve decirlo todo si el razonador no acaba nunca.</li></ul>
+<p>Los dos últimos tiran en sentidos contrarios. Cuanto más permite decir un lenguaje, más cuesta razonar con él. Por eso no hay un lenguaje único: hay capas, y se usa <strong>la más simple que resuelva el problema</strong>.</p>
+<h3 class="sub">Las capas, de un vistazo</h3>
+<div class="table-wrap"><table><tr><th>Lenguaje</th><th>Qué añade</th><th>Ejemplo en el almacén</th></tr><tr><td>RDF</td><td>Hechos sueltos, con nombres únicos</td><td>La caja C-17 está guardada en la zona B</td></tr><tr><td>RDFS</td><td>Jerarquías y el tipo de quien usa cada propiedad</td><td>Toda carretilla es un vehículo</td></tr><tr><td>OWL</td><td>Definiciones, incompatibilidades y cantidades</td><td>Caja pesada es una caja de más de 40 kilos</td></tr><tr><td>SPARQL</td><td>Preguntas</td><td>¿Qué hay en la zona B?</td></tr><tr><td>SHACL</td><td>Comprobaciones sobre los datos</td><td>Toda caja debe tener su peso apuntado</td></tr></table></div>
+<p class="cap">TABLA 1 · QUÉ HACE CADA LENGUAJE · ELABORACIÓN PROPIA</p>
+<p>RDF, RDFS y OWL son los <strong>lenguajes para escribir</strong> la ontología. Cada uno se apoya en el anterior: un fichero OWL también es RDF. SPARQL y SHACL <strong>trabajan sobre</strong> lo escrito: el primero pregunta y el segundo revisa.</p>
+<h3 class="sub">De dónde vienen</h3>
+<p>En los años noventa cada grupo usaba su propio lenguaje, como KIF u Ontolingua, y las ontologías no se podían intercambiar con facilidad. Al empezar el siglo, un proyecto estadounidense (DAML) y otro europeo (OIL) unieron fuerzas. De ahí salió OWL, que combinó tres herencias: los <strong>marcos</strong> del tema 3, las <strong>lógicas descriptivas</strong>, que aportan el razonamiento, y <strong>RDF</strong>, que aporta los nombres de la web (Horrocks et al., 2003).</p>
+<p>Las versiones que se usan hoy son OWL 2, de 2012; SPARQL 1.1, de 2013; RDF 1.1, de 2014, y SHACL, de 2017. El W3C prepara la versión 1.2 de RDF, SPARQL y SHACL. En enero de 2027 todavía no son recomendaciones definitivas, así que aquí usamos las vigentes.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>Dos tiendas exportan sus productos en JSON con los mismos nombres de campo. ¿Pueden juntar los ficheros sin hablar entre ellas?</summary><p>Solo si además significan lo mismo. Que los dos usen «precio» no dice si lleva impuestos ni en qué moneda está. Coincide la sintaxis, no necesariamente el significado.</p></details>
+<details><summary>¿Por qué no usar siempre el lenguaje más expresivo?</summary><p>Porque razonar cuesta más cuanto más se puede decir. Si solo necesitas una jerarquía de clases, RDFS es más simple y más rápido.</p></details>
+<details><summary>Quieres que un programa avise si falta la fecha de salida de un envío. ¿Qué capa lo hace?</summary><p>SHACL. Es una comprobación sobre los datos, no una definición ni una consulta de la ontología.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>Un formato dice cómo se escribe un dato. Un lenguaje para ontologías dice, además, qué significa.</p></div>
+</section>
+
+<section class="section-block rev" data-c="3" id="sec-3">
+  <span class="label">— §03 · RDF</span>
+  <h2 class="section-title">Todo cabe en frases <em>de tres palabras</em></h2>
+  <p class="lede">RDF (<em>Resource Description Framework</em>, marco para describir recursos) propone una sola forma de escribir hechos. Es tan simple que dos ficheros de empresas distintas se juntan sin diseñar nada.</p>
+<h3 class="sub">La tripleta</h3>
+<p>Un hecho se escribe como una <strong>tripleta</strong>: sujeto, predicado y objeto. Es una frase mínima.</p>
+<div class="table-wrap"><table><tr><th>Sujeto</th><th>Predicado</th><th>Objeto</th></tr><tr><td>la caja C-17</td><td>está guardada en</td><td>la zona B</td></tr><tr><td>la caja C-17</td><td>pesa en kilos</td><td>46</td></tr><tr><td>la carretilla F-1</td><td>transporta</td><td>la caja C-17</td></tr></table></div>
+<p class="cap">TABLA 2 · TRES HECHOS, TRES TRIPLETAS · ELABORACIÓN PROPIA</p>
+<p>Un hecho con más partes se reparte en varias tripletas. «C-17 pesa 46 kilos y está en la zona B» son dos. Si dibujas cada sujeto y cada objeto como un nodo y cada predicado como una flecha, sale un <strong>grafo</strong>. Es la red semántica del tema 3, ahora con un estándar detrás.</p>
+<h4 class="fig-t"><span class="et">Figura 1</span><span class="ft">Los datos de dos empresas, <em>en un solo grafo</em></span></h4>
+<div class="mv figs" id="fig1"><div class="mv-stage"><svg class="hz" viewBox="0 0 600 300" role="img" aria-label="Grafo. F-1 transporta C-17. F-1 es una carretilla y está en la zona B. C-17 es una caja, pesa 46 kilos y está guardada en la zona B. El transportista añade que su destino es Burgos."><line class="gl" x1="110.0" y1="130.0" x2="110.0" y2="70.0"/><polygon class="gp" points="110.0,62.0 115.5,73.0 104.5,73.0"/><text class="ge" x="84.0" y="100.0">es un</text><line class="gl" x1="350.0" y1="130.0" x2="350.0" y2="70.0"/><polygon class="gp" points="350.0,62.0 355.5,73.0 344.5,73.0"/><text class="ge" x="376.0" y="100.0">es un</text><line class="gl" x1="151.0" y1="150.0" x2="294.0" y2="150.0"/><polygon class="gp" points="302.0,150.0 291.0,155.5 291.0,144.5"/><text class="ge" x="226.5" y="141.0">transporta</text><line class="gl" x1="131.5" y1="169.7" x2="201.2" y2="233.6"/><polygon class="gp" points="207.1,239.0 195.2,235.6 202.7,227.5"/><text class="ge" x="131.3" y="214.3">está en</text><line class="gl" x1="328.5" y1="169.7" x2="258.8" y2="233.6"/><polygon class="gp" points="252.9,239.0 257.3,227.5 264.8,235.6"/><text class="ge" x="346.7" y="214.3">guardada en</text><line class="gl" x1="396.0" y1="150.0" x2="474.0" y2="150.0"/><polygon class="gp" points="482.0,150.0 471.0,155.5 471.0,144.5"/><text class="ge" x="439.0" y="141.0">pesa (kg)</text><line class="gl n" x1="376.7" y1="169.6" x2="465.2" y2="234.5"/><polygon class="gp n" points="471.7,239.2 459.5,237.2 466.1,228.3"/><text class="ge n" x="466.2" y="204.4">destino</text><rect class="gn" x="50.0" y="21.0" width="120" height="38" rx="19"/><text class="gt" x="110.0" y="45.0">Carretilla</text><rect class="gn" x="305.0" y="21.0" width="90" height="38" rx="19"/><text class="gt" x="350.0" y="45.0">Caja</text><rect class="gn m" x="70.0" y="131.0" width="80" height="38" rx="19"/><text class="gt" x="110.0" y="155.0">F-1</text><rect class="gn m" x="305.0" y="131.0" width="90" height="38" rx="19"/><text class="gt" x="350.0" y="155.0">C-17</text><rect class="gn" x="175.0" y="241.0" width="110" height="38" rx="19"/><text class="gt" x="230.0" y="265.0">zona B</text><rect class="gn l" x="485.0" y="131.0" width="90" height="38" rx="3"/><text class="gt" x="530.0" y="155.0">46</text><rect class="gn l n" x="445.0" y="241.0" width="110" height="38" rx="3"/><text class="gt" x="500.0" y="265.0">Burgos</text></svg><svg class="nr" viewBox="0 0 350 400" role="img" aria-label="Grafo. F-1 transporta C-17. F-1 es una carretilla y está en la zona B. C-17 es una caja, pesa 46 kilos y está guardada en la zona B. El transportista añade que su destino es Burgos."><line class="gl" x1="72.0" y1="130.0" x2="72.0" y2="64.0"/><polygon class="gp" points="72.0,56.0 77.5,67.0 66.5,67.0"/><text class="ge" x="99.0" y="97.0">es un</text><line class="gl" x1="262.0" y1="130.0" x2="262.0" y2="64.0"/><polygon class="gp" points="262.0,56.0 267.5,67.0 256.5,67.0"/><text class="ge" x="289.0" y="97.0">es un</text><line class="gl" x1="113.0" y1="150.0" x2="206.0" y2="150.0"/><polygon class="gp" points="214.0,150.0 203.0,155.5 203.0,144.5"/><text class="ge" x="163.5" y="141.0">transporta</text><line class="gl" x1="72.0" y1="170.0" x2="72.0" y2="238.0"/><polygon class="gp" points="72.0,246.0 66.5,235.0 77.5,235.0"/><text class="ge" x="40.0" y="212.0">está en</text><line class="gl" x1="230.6" y1="169.5" x2="111.9" y2="243.2"/><polygon class="gp" points="105.1,247.4 111.6,236.9 117.4,246.3"/><text class="ge" x="139.8" y="194.5">guardada en</text><line class="gl" x1="266.7" y1="170.0" x2="283.0" y2="238.3"/><polygon class="gp" points="284.8,246.1 276.9,236.6 287.6,234.1"/><text class="ge" x="313.8" y="208.0">pesa (kg)</text><line class="gl n" x1="255.5" y1="170.0" x2="199.6" y2="342.5"/><polygon class="gp n" points="197.1,350.1 195.2,338.0 205.7,341.4"/><text class="ge n" x="174.3" y="302.0">destino</text><rect class="gn" x="16.0" y="15.0" width="112" height="38" rx="19"/><text class="gt" x="72.0" y="39.0">Carretilla</text><rect class="gn" x="217.0" y="15.0" width="90" height="38" rx="19"/><text class="gt" x="262.0" y="39.0">Caja</text><rect class="gn m" x="32.0" y="131.0" width="80" height="38" rx="19"/><text class="gt" x="72.0" y="155.0">F-1</text><rect class="gn m" x="217.0" y="131.0" width="90" height="38" rx="19"/><text class="gt" x="262.0" y="155.0">C-17</text><rect class="gn" x="22.0" y="249.0" width="100" height="38" rx="19"/><text class="gt" x="72.0" y="273.0">zona B</text><rect class="gn l" x="250.0" y="249.0" width="80" height="38" rx="3"/><text class="gt" x="290.0" y="273.0">46</text><rect class="gn l n" x="135.0" y="353.0" width="110" height="38" rx="3"/><text class="gt" x="190.0" y="377.0">Burgos</text></svg></div><div class="legend"><span><i class="sw g1"></i>COSA CON IRI</span><span><i class="sw g2"></i>LITERAL: UN VALOR</span><span><i class="sw g3"></i>LO AÑADE EL TRANSPORTISTA</span></div><p class="cap">FIG. 1 · PARTE DE LAS TRIPLETAS DEL ALMACÉN, DIBUJADAS COMO GRAFO · ELABORACIÓN PROPIA</p></div>
+<h3 class="sub">Nombres que no chocan: los IRI</h3>
+<p>En RDF las cosas se nombran con un <strong>IRI</strong> (<em>Internationalized Resource Identifier</em>), que tiene forma de dirección web: <code>http://example.org/almacen#C-17</code>. La empresa de transporte puede tener su propio C-17, porque su IRI empieza por otro dominio.</p>
+<p>Un IRI es <strong>un nombre, no un enlace</strong>. No hace falta que se abra nada al ponerlo en el navegador, aunque es una buena costumbre que allí haya una explicación. La veremos en el tema 7.</p>
+<p>Para no repetir la dirección entera se declara un <strong>prefijo</strong>. Con <code>alm:</code> como abreviatura de <code>http://example.org/almacen#</code>, basta con escribir <code>alm:C-17</code>. Algunos prefijos son convenciones que verás en todas partes: <code>rdf:</code>, <code>rdfs:</code>, <code>owl:</code>, <code>xsd:</code>.</p>
+<h3 class="sub">Turtle, para leer y escribir</h3>
+<p>La forma más cómoda de escribir RDF a mano es <strong>Turtle</strong>. Este es el fichero de datos del almacén.</p>
+<div class="code-block"><div class="code-head"><span>— LOS DATOS DEL ALMACÉN · datos.ttl</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> alm:  <span class="str">&lt;http://example.org/almacen#&gt;</span> .
+<span class="kw">@prefix</span> rdfs: <span class="str">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span> .
+
+alm:C-17  <span class="kw">a</span>  alm:Caja ;
+          alm:pesoKg  <span class="num">46</span> ;
+          alm:guardadaEn  alm:ZonaB ;
+          <span class="kw">rdfs:label</span>  <span class="str">"Caja C-17"@es</span> , <span class="str">"Box C-17"@en</span> .
+
+alm:C-08  <span class="kw">a</span>  alm:Caja ;
+          alm:pesoKg  <span class="num">3</span> ;
+          alm:guardadaEn  alm:ZonaA .
+
+alm:C-30  <span class="kw">a</span>  alm:Caja ;
+          alm:guardadaEn  alm:ZonaA .
+
+alm:F-1   <span class="kw">a</span>  alm:Carretilla ;
+          alm:estaEn  alm:ZonaB ;
+          alm:transporta  alm:C-17 .</pre></div>
+<p>Se lee así:</p>
+<ul class="objs"><li><strong>El punto</strong> termina la frase.</li><li><strong>El punto y coma</strong> sigue hablando del mismo sujeto.</li><li><strong>La coma</strong> repite sujeto y predicado, y cambia solo el objeto.</li><li><strong>La palabra <code>a</code></strong> abrevia <code>rdf:type</code>, «es un». Une un individuo con su clase.</li></ul>
+<p>Python lo lee con la biblioteca rdflib. Al imprimir las tripletas se deshacen las abreviaturas: son 13 frases completas.</p>
+<div class="code-block"><div class="code-head"><span>— LEER EL FICHERO Y VER LAS TRIPLETAS</span><span>PYTHON</span></div><pre><span class="kw">from</span> rdflib <span class="kw">import</span> Graph
+
+g = Graph().parse(<span class="str">'datos.ttl'</span>)
+<span class="fn">print</span>(<span class="fn">len</span>(g), <span class="str">'tripletas'</span>)
+<span class="kw">for</span> s, p, o <span class="kw">in</span> <span class="fn">sorted</span>(g):
+    <span class="fn">print</span>(s.n3(g.namespace_manager), p.n3(g.namespace_manager), o.n3(g.namespace_manager))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>13 tripletas
+alm:C-08 alm:guardadaEn alm:ZonaA
+alm:C-08 alm:pesoKg "3"^^xsd:integer
+alm:C-08 rdf:type alm:Caja
+alm:C-17 alm:guardadaEn alm:ZonaB
+alm:C-17 alm:pesoKg "46"^^xsd:integer
+alm:C-17 rdf:type alm:Caja
+alm:C-17 rdfs:label "Box C-17"@en
+alm:C-17 rdfs:label "Caja C-17"@es
+alm:C-30 alm:guardadaEn alm:ZonaA
+alm:C-30 rdf:type alm:Caja
+alm:F-1 alm:estaEn alm:ZonaB
+alm:F-1 alm:transporta alm:C-17
+alm:F-1 rdf:type alm:Carretilla</pre></div>
+<h3 class="sub">Literales: cuando el objeto es un valor</h3>
+<p>El objeto puede ser otra cosa con nombre, como <code>alm:ZonaB</code>, o un <strong>literal</strong>: un número, un texto o una fecha. En la salida, el 46 aparece como <code>"46"^^xsd:integer</code>. Un literal lleva su <strong>tipo</strong> detrás de los dos acentos, y por eso un programa sabe que 46 es un número y que puede compararlo con 40.</p>
+<p>Un texto puede llevar <strong>idioma</strong> en lugar de tipo: <code>"Caja C-17"@es</code> y <code>"Box C-17"@en</code>. El nombre para las personas cambia con el idioma; el IRI es siempre el mismo.</p>
+<p>Hay tres reglas sobre qué puede ir en cada sitio:</p>
+<ul class="objs"><li>El <strong>sujeto</strong> es un IRI o un nodo en blanco. Nunca un literal: no se puede decir nada «del 46».</li><li>El <strong>predicado</strong> es siempre un IRI.</li><li>El <strong>objeto</strong> puede ser cualquiera de los tres.</li></ul>
+<p>Un <strong>nodo en blanco</strong> es un nodo sin nombre. Sirve para decir «hay algo que…» sin ponerle un IRI. En Turtle se escribe con corchetes, y lo usaremos en las definiciones de OWL.</p>
+<h3 class="sub">El mismo grafo en otros formatos</h3>
+<p>RDF es el <strong>modelo</strong>: un conjunto de tripletas. Turtle es solo una forma de guardarlo. Hay más, y todas dicen lo mismo.</p>
+<div class="code-block"><div class="code-head"><span>— CUATRO FORMATOS, UN SOLO GRAFO</span><span>PYTHON</span></div><pre><span class="kw">from</span> rdflib.compare <span class="kw">import</span> isomorphic
+
+<span class="kw">for</span> formato <span class="kw">in</span> (<span class="str">'turtle'</span>, <span class="str">'nt'</span>, <span class="str">'json-ld'</span>, <span class="str">'xml'</span>):
+    texto = g.serialize(format=formato)
+    copia = Graph().parse(data=texto, format=formato)
+    <span class="fn">print</span>(f<span class="str">'{formato:8} {len(texto):5} caracteres, mismo grafo: {isomorphic(g, copia)}'</span>)</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>turtle     494 caracteres, mismo grafo: True
+nt        1465 caracteres, mismo grafo: True
+json-ld   1566 caracteres, mismo grafo: True
+xml       1439 caracteres, mismo grafo: True</pre></div>
+<div class="table-wrap"><table><tr><th>Formato</th><th>Cómo es</th><th>Cuándo se usa</th></tr><tr><td>Turtle</td><td>Breve y legible</td><td>Para escribir y revisar a mano</td></tr><tr><td>N-Triples</td><td>Una tripleta completa en cada línea</td><td>Para ficheros enormes que se leen línea a línea</td></tr><tr><td>JSON-LD</td><td>JSON con una cabecera que da significado a sus campos</td><td>En aplicaciones web y páginas</td></tr><tr><td>RDF/XML</td><td>Etiquetas XML, largo de leer</td><td>Para intercambiar OWL: todo programa de OWL 2 debe aceptarlo</td></tr></table></div>
+<p class="cap">TABLA 3 · FORMATOS PARA GUARDAR RDF · ELABORACIÓN PROPIA</p>
+<p>JSON-LD te resultará familiar. Aquí está la caja C-08. Lo nuevo es <code>@context</code>: dice a qué IRI corresponde cada campo, justo lo que le faltaba al JSON del apartado anterior.</p>
+<div class="code-block"><div class="code-head"><span>— LA CAJA C-08, EN JSON-LD</span><span>JSON-LD</span></div><pre>{
+  <span class="str">"@context"</span>: {
+    <span class="str">"alm"</span>: <span class="str">"http://example.org/almacen#"</span>,
+    <span class="str">"pesoKg"</span>: <span class="str">"alm:pesoKg"</span>,
+    <span class="str">"guardadaEn"</span>: { <span class="str">"@id"</span>: <span class="str">"alm:guardadaEn"</span>, <span class="str">"@type"</span>: <span class="str">"@id"</span> }
+  },
+  <span class="str">"@id"</span>: <span class="str">"alm:C-08"</span>,
+  <span class="str">"@type"</span>: <span class="str">"alm:Caja"</span>,
+  <span class="str">"pesoKg"</span>: <span class="num">3</span>,
+  <span class="str">"guardadaEn"</span>: <span class="str">"alm:ZonaA"</span>
+}</pre></div>
+<h3 class="sub">Juntar datos es sumar tripletas</h3>
+<p>La empresa de transporte nos envía su fichero. Usa sus propias propiedades, pero nombra la caja con nuestro IRI.</p>
+<div class="code-block"><div class="code-head"><span>— LO QUE APORTA EL TRANSPORTISTA · transportista.ttl</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> alm: <span class="str">&lt;http://example.org/almacen#&gt;</span> .
+<span class="kw">@prefix</span> tr:  <span class="str">&lt;http://example.org/transportes#&gt;</span> .
+
+alm:C-17  tr:destino  <span class="str">"Burgos"</span> ;
+          tr:salida   <span class="str">"2027-01-11"</span>^^<span class="str">&lt;http://www.w3.org/2001/XMLSchema#date&gt;</span> .</pre></div>
+<div class="code-block"><div class="code-head"><span>— SUMAR LOS DOS GRAFOS</span><span>PYTHON</span></div><pre><span class="kw">from</span> rdflib <span class="kw">import</span> URIRef
+
+ALM = <span class="str">'http://example.org/almacen#'</span>
+todo = g + Graph().parse(<span class="str">'transportista.ttl'</span>)
+<span class="kw">for</span> p, o <span class="kw">in</span> <span class="fn">sorted</span>(todo.predicate_objects(URIRef(ALM + <span class="str">'C-17'</span>))):
+    <span class="fn">print</span>(p.split(<span class="str">'#'</span>)[<span class="num">1</span>], <span class="str">'-&gt;'</span>, o.split(<span class="str">'#'</span>)[-<span class="num">1</span>])</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>guardadaEn -&gt; ZonaB
+pesoKg -&gt; 46
+destino -&gt; Burgos
+salida -&gt; 2027-01-11
+type -&gt; Caja
+label -&gt; Box C-17
+label -&gt; Caja C-17</pre></div>
+<p>No hemos cambiado ninguna tabla ni acordado columnas. Las tripletas nuevas se enganchan solas a la caja, porque <strong>el nombre es el mismo</strong>. Si el transportista hubiera usado otro IRI para la caja, habría dos nodos sueltos, y alguien tendría que decir que son el mismo. Lo haremos con OWL.</p>
+<h3 class="sub">Lo que RDF no hace</h3>
+<p>RDF guarda que C-17 es una <code>alm:Caja</code>, pero no sabe qué es una caja. Para él son nombres. No deduce que sea un objeto físico ni que F-1 sea un vehículo. Falta describir el <strong>vocabulario</strong>, y eso lo hace RDFS.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>¿Cuántas tripletas hay en «La caja C-08 pesa 3 kilos, está en la zona A y es frágil»?</summary><p>Tres, todas con el mismo sujeto: el peso, la zona y la fragilidad. En Turtle se escribirían con puntos y comas.</p></details>
+<details><summary>Un compañero dice que nuestro IRI está mal porque al abrirlo en el navegador no sale nada. ¿Tiene razón?</summary><p>No. Un IRI identifica. Que además lleve a una página con su descripción es recomendable, pero no es lo que lo convierte en un nombre válido.</p></details>
+<details><summary>Alguien escribe <code>"46"</code> entre comillas y sin tipo. ¿Qué cambia?</summary><p>Que pasa a ser un texto. Una consulta que busque cajas de más de 40 kilos no lo comparará como número, y la caja no aparecerá.</p></details>
+<details><summary>¿Se pierde algo al pasar un fichero de Turtle a JSON-LD?</summary><p>No se pierde ninguna tripleta. Cambian la escritura y los comentarios, que no forman parte del grafo.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>En RDF todo son tripletas, y las cosas se llaman igual en todos los ficheros. Por eso juntar datos es sumar.</p></div>
+</section>
+
+<section class="section-block rev" data-c="4" id="sec-4">
+  <span class="label">— §04 · RDFS</span>
+  <h2 class="section-title">Describir las palabras <em>que usan los datos</em></h2>
+  <p class="lede">RDFS (<em>RDF Schema</em>) añade un puñado de términos para decir qué clases y propiedades hay y cómo se ordenan. Con eso, un programa ya saca conclusiones.</p>
+<h3 class="sub">Cuatro palabras que bastan</h3>
+<ul class="objs"><li><code>rdfs:subClassOf</code>: <strong>toda</strong> carretilla es un vehículo.</li><li><code>rdfs:subPropertyOf</code>: si algo está <strong>guardado en</strong> un sitio, también <strong>está en</strong> él.</li><li><code>rdfs:domain</code>: <strong>quien</strong> transporta es un vehículo.</li><li><code>rdfs:range</code>: <strong>lo</strong> transportado es una caja.</li></ul>
+<p>Además están <code>rdfs:label</code>, para el nombre legible, y <code>rdfs:comment</code>, para la explicación. No sirven para deducir, pero sin ellos nadie entenderá la ontología dentro de un año.</p>
+<div class="code-block"><div class="code-head"><span>— EL ESQUEMA DEL ALMACÉN · esquema.ttl</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> alm:  <span class="str">&lt;http://example.org/almacen#&gt;</span> .
+<span class="kw">@prefix</span> rdfs: <span class="str">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span> .
+
+<span class="com"># Jerarquía de clases</span>
+alm:Caja        <span class="kw">rdfs:subClassOf</span>  alm:ObjetoFisico .
+alm:Vehiculo    <span class="kw">rdfs:subClassOf</span>  alm:ObjetoFisico .
+alm:Carretilla  <span class="kw">rdfs:subClassOf</span>  alm:Vehiculo .
+
+<span class="com"># Propiedades</span>
+alm:guardadaEn  <span class="kw">rdfs:subPropertyOf</span>  alm:estaEn .
+alm:estaEn      <span class="kw">rdfs:domain</span>  alm:ObjetoFisico ;
+                <span class="kw">rdfs:range</span>   alm:Zona .
+alm:transporta  <span class="kw">rdfs:domain</span>  alm:Vehiculo ;
+                <span class="kw">rdfs:range</span>   alm:Caja .</pre></div>
+<p>Fíjate en que el esquema <strong>también son tripletas</strong>. No hay un fichero de «estructura» y otro de «datos» con formatos distintos, como en una base de datos. Se puede juntar, consultar y publicar igual que lo demás.</p>
+<h3 class="sub">Qué se deduce, y con qué regla</h3>
+<p>RDFS viene con reglas fijas. Cada una mira dos tripletas y añade una tercera.</p>
+<div class="table-wrap"><table><tr><th>Si consta que…</th><th>y el esquema dice que…</th><th>se añade que…</th></tr><tr><td>F-1 es una carretilla</td><td>toda carretilla es un vehículo</td><td>F-1 es un vehículo</td></tr><tr><td>C-17 está guardada en la zona B</td><td>«guardada en» es un caso de «está en»</td><td>C-17 está en la zona B</td></tr><tr><td>F-2 transporta C-40</td><td>quien transporta es un vehículo</td><td>F-2 es un vehículo</td></tr><tr><td>F-2 transporta C-40</td><td>lo transportado es una caja</td><td>C-40 es una caja</td></tr></table></div>
+<p class="cap">TABLA 4 · LAS CUATRO REGLAS MÁS USADAS DE RDFS · ELABORACIÓN PROPIA</p>
+<p>Las reglas se aplican una y otra vez hasta que ya no sale nada nuevo, igual que el encadenamiento hacia delante del tema 3. Recórrelo en la figura. En el segundo ejemplo, alguien ha escrito los datos al revés. Con «Predecir» activo, te preguntaré qué se añade en cada paso.</p>
+<h4 class="fig-t"><span class="et">Figura interactiva</span><span class="ft">Un hecho y una frase del esquema <em>dan un hecho nuevo</em></span></h4>
+<div class="mv pv tiv" id="ti"><div class="mv-top"><span class="mut">DATOS</span><span class="tgl" id="ti-ex" role="group" aria-label="Datos"></span><button class="btn" id="ti-pr" aria-pressed="false">PREDECIR</button><span class="mut sc">ACIERTOS <b id="ti-score">—</b></span></div><p class="phint"><b>MODO PREDICCIÓN</b>Antes de algunos pasos te preguntaré qué tripleta se añade. Pulsa la respuesta o escribe su número.</p><div class="mv-grid"><div class="mv-stage"><svg id="ti-svg" viewBox="0 0 520 226" role="img" aria-label="Un hecho que ya consta y una frase del esquema se combinan y dan una tripleta nueva."></svg></div><div class="narr" id="ti-narr" aria-live="polite"></div><div class="legend"><span><i class="sw tie"></i>FRASE DEL ESQUEMA</span><span><i class="sw tin"></i>TRIPLETA NUEVA</span></div><div class="c-ctl"><button class="btn" id="ti-rs" aria-label="Reiniciar" title="Reiniciar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10"/><path d="M13.5 3v10L6 8z"/></svg></button><button class="btn" id="ti-bk" aria-label="Paso atrás" title="Paso atrás (←)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3v10L4 8z"/></svg></button><button class="btn" id="ti-pl" aria-label="Reproducir" aria-pressed="false" title="Reproducir o pausar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11L13 8z"/></svg></button><button class="btn" id="ti-fw" aria-label="Paso adelante" title="Paso adelante (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3v10L10 8z"/><rect x="11.5" y="3" width="2" height="10"/></svg></button><span class="sep" aria-hidden="true"></span><span class="scrub"><input type="range" id="ti-sb" min="0" max="9" value="0" aria-label="Paso"><span class="scnt" id="ti-ct"><b>1</b>/10</span></span></div><div class="box pv-lst"><span class="label">— LO QUE CONSTA HASTA AHORA</span><div id="ti-rows"></div></div></div><p class="pv-note">LAS FRASES SON LAS DEL FICHERO esquema.ttl, ESCRITAS EN ESPAÑOL</p></div>
+<p>En Python, la biblioteca owlrl aplica esas mismas reglas. Aquí mostramos solo lo deducido sobre C-17, F-1 y la zona B.</p>
+<div class="code-block"><div class="code-head"><span>— LO QUE AÑADEN LAS REGLAS DE RDFS</span><span>PYTHON</span></div><pre><span class="kw">from</span> rdflib <span class="kw">import</span> Graph
+<span class="kw">from</span> owlrl <span class="kw">import</span> DeductiveClosure, RDFS_Semantics
+
+<span class="kw">def</span> corto(x):
+    <span class="kw">return</span> x.split(<span class="str">'#'</span>)[-<span class="num">1</span>]
+
+escrito = Graph().parse(<span class="str">'datos.ttl'</span>).parse(<span class="str">'esquema.ttl'</span>)
+g = Graph().parse(<span class="str">'datos.ttl'</span>).parse(<span class="str">'esquema.ttl'</span>)
+DeductiveClosure(RDFS_Semantics).expand(g)          <span class="com"># añade a g lo que se deduce</span>
+
+<span class="kw">for</span> s, p, o <span class="kw">in</span> <span class="fn">sorted</span>(g - escrito):
+    <span class="kw">if</span> corto(s) <span class="kw">in</span> (<span class="str">'C-17'</span>, <span class="str">'F-1'</span>, <span class="str">'ZonaB'</span>) <span class="kw">and</span> <span class="str">'almacen#'</span> <span class="kw">in</span> o:
+        <span class="fn">print</span>(corto(s), corto(p), corto(o))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>C-17 estaEn ZonaB
+C-17 type ObjetoFisico
+F-1 type ObjetoFisico
+F-1 type Vehiculo
+ZonaB type Zona</pre></div>
+<p>Nadie escribió que la zona B fuera una zona. Lo sabemos porque hay cosas <strong>que están en ella</strong>, y el rango de «está en» es <code>alm:Zona</code>.</p>
+<h3 class="sub">RDFS nunca dice que no</h3>
+<p>En el tema 4 vimos que el dominio y el rango no validan: deducen. Ahora lo comprobamos con código. Escribimos por error que la caja transporta a la carretilla.</p>
+<div class="code-block"><div class="code-head"><span>— UN DATO AL REVÉS, Y NINGÚN AVISO</span><span>PYTHON</span></div><pre>
+mal = Graph().parse(<span class="str">'datos.ttl'</span>).parse(<span class="str">'esquema.ttl'</span>)
+mal.parse(data=<span class="str">'''@prefix alm: &lt;http://example.org/almacen#&gt; .
+                  alm:C-17 alm:transporta alm:F-1 .'''</span>)       <span class="com"># al revés</span>
+DeductiveClosure(RDFS_Semantics).expand(mal)
+<span class="kw">for</span> x <span class="kw">in</span> (<span class="str">'C-17'</span>, <span class="str">'F-1'</span>):
+    tipos = mal.query(<span class="str">'SELECT ?t { &lt;http://example.org/almacen#'</span> + x + <span class="str">'&gt; a ?t }'</span>)
+    <span class="fn">print</span>(x, <span class="str">'es'</span>, <span class="fn">sorted</span>(corto(t) <span class="kw">for</span> t, <span class="kw">in</span> tipos <span class="kw">if</span> <span class="str">'almacen#'</span> <span class="kw">in</span> t))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>C-17 es ['Caja', 'ObjetoFisico', 'Vehiculo']
+F-1 es ['Caja', 'Carretilla', 'ObjetoFisico', 'Vehiculo']</pre></div>
+<p>Según el programa, C-17 es caja y vehículo, y F-1 es carretilla y caja. Es un disparate, pero <strong>RDFS no puede verlo</strong>, porque no tiene forma de decir «ninguna caja es un vehículo». Solo sabe añadir.</p>
+<p>Tampoco puede expresar otras cosas que el almacén necesita:</p>
+<ul class="objs"><li>que una caja pesada es <strong>exactamente</strong> una caja de más de 40 kilos;</li><li>que una caja está en <strong>una</strong> sola zona;</li><li>que «transporta» y «es transportada por» son la misma relación vista desde cada lado;</li><li>que dos nombres se refieren a la <strong>misma</strong> cosa, o a cosas distintas.</li></ul>
+<p>Para todo eso hace falta OWL.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>El esquema dice que el rango de «dirigido por» es Persona. Consta que el almacén 2 está dirigido por Kora. ¿Qué se deduce si Kora es un robot?</summary><p>Que Kora es una persona. RDFS aplica la regla sin comprobar nada. Si el dato es correcto, lo que está mal es el rango del esquema.</p></details>
+<details><summary>Consta que C-40 está en la zona A. ¿Se deduce que está guardada en la zona A?</summary><p>No. «Guardada en» es un caso particular de «está en», y la deducción solo va de lo particular a lo general.</p></details>
+<details><summary>¿Por qué el esquema se puede consultar igual que los datos?</summary><p>Porque también está escrito en tripletas. Por ejemplo, se puede preguntar qué subclases tiene Vehículo.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>RDFS solo sabe añadir. Ordena el vocabulario y deduce tipos, pero no puede detectar un error.</p></div>
+</section>
+
+<section class="section-block rev" data-c="5" id="sec-5">
+  <span class="label">— §05 · OWL 2</span>
+  <h2 class="section-title">Definir, prohibir <em>y contar</em></h2>
+  <p class="lede">OWL (<em>Web Ontology Language</em>) es el lenguaje de los axiomas del tema 4. Con él, un razonador clasifica las cajas pesadas por su cuenta y avisa cuando los datos se contradicen.</p>
+<h3 class="sub">Del dibujo al lenguaje</h3>
+<p>Cada axioma que escribimos con notación inventada tiene su forma en OWL.</p>
+<div class="table-wrap"><table><tr><th>Lo que queremos decir</th><th>Cómo se dice en OWL</th><th>Ejemplo</th></tr><tr><td>Ninguna cosa es de las dos clases</td><td><code>owl:disjointWith</code></td><td>Caja y Vehículo</td></tr><tr><td>Dos descripciones son la misma clase</td><td><code>owl:equivalentClass</code></td><td>Caja pesada y «caja de más de 40 kilos»</td></tr><tr><td>Cumplir varias condiciones a la vez</td><td><code>owl:intersectionOf</code></td><td>Ser caja <strong>y</strong> pesar más de 40</td></tr><tr><td>Cumplir al menos una</td><td><code>owl:unionOf</code></td><td>Ser carretilla <strong>o</strong> robot</td></tr><tr><td>Tener algún valor de un tipo</td><td><code>owl:someValuesFrom</code></td><td>Tiene <strong>alguna</strong> rueda</td></tr><tr><td>Que todos los valores sean de un tipo</td><td><code>owl:allValuesFrom</code></td><td><strong>Solo</strong> transporta cajas refrigeradas</td></tr><tr><td>Tener un número de valores</td><td><code>owl:cardinality</code> y sus variantes</td><td>Cuatro ruedas exactamente</td></tr></table></div>
+<p class="cap">TABLA 5 · LOS AXIOMAS DEL TEMA 4, EN OWL · ELABORACIÓN PROPIA</p>
+<p>OWL también separa los dos tipos de propiedad que ya conoces: <code>owl:ObjectProperty</code> une dos individuos, y <code>owl:DatatypeProperty</code> une un individuo con un literal.</p>
+<h3 class="sub">Una definición, pieza a pieza</h3>
+<p>«Una caja pesada es una caja de más de 40 kilos». En la <strong>sintaxis de Manchester</strong>, pensada para personas, ocupa una línea.</p>
+<div class="code-block"><div class="code-head"><span>— LA CAJA PESADA, PARA LEERLA</span><span>MANCHESTER</span></div><pre><span class="kw">Class</span>: CajaPesada
+    <span class="kw">EquivalentTo</span>: Caja <span class="kw">and</span> (pesoKg <span class="kw">some</span> <span class="kw">xsd:decimal</span>[&gt; <span class="num">40</span>])</pre></div>
+<p>En Turtle hay que convertirla en tripletas, y se alarga. La pieza clave es la <strong>restricción</strong>: una clase sin nombre formada por todo lo que cumple una condición. Aquí, «todo lo que tiene algún peso mayor que 40». Como no tiene nombre, se escribe con corchetes, es decir, con un nodo en blanco. Míralo por partes.</p>
+<h4 class="fig-t"><span class="et">Figura interactiva</span><span class="ft">La definición de caja pesada, <em>pieza a pieza</em></span></h4>
+<div class="mv pv rsv" id="rs"><div class="mv-top"><span class="mut">DEFINICIÓN</span><span class="tgl" id="rs-ex" role="group" aria-label="Definición"></span></div><div class="mv-grid"><div class="mv-stage"><svg id="rs-svg" viewBox="0 0 520 250" role="img" aria-label="La clase «caja pesada» es lo mismo que cumplir a la vez dos condiciones: ser una caja y tener algún peso que sea un número mayor que 40."></svg></div><div class="narr" id="rs-narr" aria-live="polite"></div><div class="legend"><span><i class="sw rso"></i>LA PIEZA DE ESTE PASO</span><span><i class="sw rsy"></i>PIEZA YA VISTA</span></div><div class="c-ctl"><button class="btn" id="rs-rs" aria-label="Reiniciar" title="Reiniciar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10"/><path d="M13.5 3v10L6 8z"/></svg></button><button class="btn" id="rs-bk" aria-label="Paso atrás" title="Paso atrás (←)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3v10L4 8z"/></svg></button><button class="btn" id="rs-pl" aria-label="Reproducir" aria-pressed="false" title="Reproducir o pausar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11L13 8z"/></svg></button><button class="btn" id="rs-fw" aria-label="Paso adelante" title="Paso adelante (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3v10L10 8z"/><rect x="11.5" y="3" width="2" height="10"/></svg></button><span class="sep" aria-hidden="true"></span><span class="scrub"><input type="range" id="rs-sb" min="0" max="9" value="0" aria-label="Paso"><span class="scnt" id="rs-ct"><b>1</b>/10</span></span></div><div class="box pv-lst"><span class="label">— LAS LÍNEAS DE TURTLE Y LO QUE DICEN</span><div id="rs-rows"></div></div></div><p class="pv-note">SALE DEL FICHERO definiciones.ttl · SE OMITEN ALGUNOS CORCHETES DE CIERRE</p></div>
+<p>No hace falta memorizar esta escritura. En la práctica la genera un editor como Protégé, que verás en el tema 6. Pero conviene <strong>saber leerla</strong>, porque es lo que hay dentro de los ficheros.</p>
+<h3 class="sub">Lo que se puede decir de una propiedad</h3>
+<p>Una sola palabra sobre una propiedad da muchas conclusiones.</p>
+<div class="table-wrap"><table><tr><th>La propiedad es…</th><th>Qué significa</th><th>Ejemplo del almacén</th></tr><tr><td>Inversa de otra</td><td>Es la misma relación vista desde el otro lado</td><td>«Transporta» y «es transportada por»</td></tr><tr><td>Transitiva</td><td>Se encadena</td><td>La estantería está dentro de la zona y la zona dentro de la nave, luego la estantería está dentro de la nave</td></tr><tr><td>Simétrica</td><td>Vale en los dos sentidos</td><td>La zona A es contigua a la B, luego la B es contigua a la A</td></tr><tr><td>Funcional</td><td>Tiene como mucho un valor</td><td>Una cosa está en un solo sitio</td></tr><tr><td>Funcional al revés</td><td>Un valor pertenece a un solo individuo</td><td>Una llave de arranque es de una sola carretilla</td></tr></table></div>
+<p class="cap">TABLA 6 · CARACTERÍSTICAS DE LAS PROPIEDADES EN OWL · ELABORACIÓN PROPIA</p>
+<p>Este es el fichero completo que añadimos al esquema.</p>
+<div class="code-block"><div class="code-head"><span>— LAS DEFINICIONES EN OWL · definiciones.ttl</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> alm:  <span class="str">&lt;http://example.org/almacen#&gt;</span> .
+<span class="kw">@prefix</span> owl:  <span class="str">&lt;http://www.w3.org/2002/07/owl#&gt;</span> .
+<span class="kw">@prefix</span> rdfs: <span class="str">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span> .
+<span class="kw">@prefix</span> xsd:  <span class="str">&lt;http://www.w3.org/2001/XMLSchema#&gt;</span> .
+
+<span class="str">&lt;http://example.org/almacen&gt;</span>  <span class="kw">a</span>  <span class="kw">owl:Ontology</span> .
+
+alm:Caja  <span class="kw">a</span>  <span class="kw">owl:Class</span> .
+alm:Vehiculo  <span class="kw">a</span>  <span class="kw">owl:Class</span> ;  <span class="kw">owl:disjointWith</span>  alm:Caja .
+
+alm:transporta  <span class="kw">a</span>  <span class="kw">owl:ObjectProperty</span> ;  <span class="kw">owl:inverseOf</span>  alm:transportadaPor .
+alm:estaEn      <span class="kw">a</span>  <span class="kw">owl:ObjectProperty</span> , <span class="kw">owl:FunctionalProperty</span> .
+alm:guardadaEn  <span class="kw">a</span>  <span class="kw">owl:ObjectProperty</span> .
+alm:pesoKg      <span class="kw">a</span>  <span class="kw">owl:DatatypeProperty</span> , <span class="kw">owl:FunctionalProperty</span> .
+
+<span class="com"># CajaPesada equivale a: Caja y pesoKg algún decimal &gt; 40</span>
+alm:CajaPesada  <span class="kw">a</span>  <span class="kw">owl:Class</span> ;
+    <span class="kw">owl:equivalentClass</span> [
+        <span class="kw">a</span>  <span class="kw">owl:Class</span> ;
+        <span class="kw">owl:intersectionOf</span> ( alm:Caja
+            [ <span class="kw">a</span>  <span class="kw">owl:Restriction</span> ;
+              <span class="kw">owl:onProperty</span>  alm:pesoKg ;
+              <span class="kw">owl:someValuesFrom</span> [
+                  <span class="kw">a</span>  <span class="kw">rdfs:Datatype</span> ;
+                  <span class="kw">owl:onDatatype</span>  <span class="kw">xsd:decimal</span> ;
+                  <span class="kw">owl:withRestrictions</span> ( [ <span class="kw">xsd:minExclusive</span> <span class="num">40</span> ] ) ] ] ) ] .</pre></div>
+<h3 class="sub">El razonador trabaja</h3>
+<p>Usamos HermiT, un razonador de OWL 2, desde la biblioteca owlready2. El programa junta los tres ficheros, llama al razonador y muestra las clases más concretas de cada individuo.</p>
+<div class="code-block"><div class="code-head"><span>— CLASIFICAR CON UN RAZONADOR</span><span>PYTHON</span></div><pre><span class="kw">import</span> io
+<span class="kw">import</span> owlready2 <span class="kw">as</span> owl
+<span class="kw">from</span> rdflib <span class="kw">import</span> Graph
+
+<span class="kw">def</span> razona(*ficheros, extra=<span class="str">''</span>):
+    g = Graph()
+    <span class="kw">for</span> f <span class="kw">in</span> ficheros:
+        g.parse(f)
+    g.parse(data=<span class="str">'@prefix alm: &lt;http://example.org/almacen#&gt; .'</span> + extra, format=<span class="str">'turtle'</span>)
+    mundo = owl.World()
+    onto = mundo.get_ontology(<span class="str">'http://example.org/almacen'</span>)
+    onto.load(fileobj=io.BytesIO(g.serialize(format=<span class="str">'xml'</span>).encode()))
+    <span class="kw">with</span> onto:
+        owl.sync_reasoner_hermit(mundo, debug=<span class="num">0</span>)
+    <span class="kw">return</span> mundo
+
+FICHEROS = (<span class="str">'datos.ttl'</span>, <span class="str">'esquema.ttl'</span>, <span class="str">'definiciones.ttl'</span>)
+m = razona(*FICHEROS)
+<span class="kw">for</span> x <span class="kw">in</span> (<span class="str">'C-17'</span>, <span class="str">'C-08'</span>, <span class="str">'C-30'</span>, <span class="str">'F-1'</span>):
+    ind = m[<span class="str">'http://example.org/almacen#'</span> + x]
+    <span class="fn">print</span>(x, <span class="str">'es'</span>, <span class="fn">sorted</span>(c.name <span class="kw">for</span> c <span class="kw">in</span> ind.is_a <span class="kw">if</span> hasattr(c, <span class="str">'name'</span>)))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>C-17 es ['Caja', 'CajaPesada']
+C-08 es ['Caja']
+C-30 es ['Caja']
+F-1 es ['Carretilla']</pre></div>
+<p>Nadie ha escrito que C-17 sea una caja pesada. El razonador lo <strong>deduce</strong> de la definición y de los 46 kilos. C-08 pesa 3, así que no lo es.</p>
+<p>¿Y C-30, que no tiene peso apuntado? Sale como «Caja», pero <strong>eso no quiere decir que no sea pesada</strong>. Con mundo abierto, el razonador calla porque no lo sabe.</p>
+<h3 class="sub">Contradicciones, y una sorpresa</h3>
+<p>Repetimos el error de antes, la caja que transporta a la carretilla. Y probamos otro: apuntar que C-17, que está en la zona B, también está guardada en la A.</p>
+<div class="code-block"><div class="code-head"><span>— DOS DATOS SOSPECHOSOS</span><span>PYTHON</span></div><pre>
+<span class="kw">for</span> extra <span class="kw">in</span> (<span class="str">'alm:C-17 alm:transporta alm:F-1 .'</span>,             <span class="com"># al revés</span>
+              <span class="str">'alm:C-17 alm:guardadaEn alm:ZonaA .'</span>):          <span class="com"># otra zona más</span>
+    try:
+        razona(*FICHEROS, extra=extra)
+        <span class="fn">print</span>(<span class="str">'sin contradicción:'</span>, extra)
+    except owl.OwlReadyInconsistentOntologyError:
+        <span class="fn">print</span>(<span class="str">'CONTRADICCIÓN:'</span>, extra)</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>CONTRADICCIÓN: alm:C-17 alm:transporta alm:F-1 .
+sin contradicción: alm:C-17 alm:guardadaEn alm:ZonaA .</pre></div>
+<p>El primero se detecta: F-1 sería una caja y un vehículo, y las dos clases son <strong>disjuntas</strong>. Es lo que RDFS no podía ver.</p>
+<p>El segundo no da error, aunque una cosa solo puede estar en un sitio. OWL no supone que dos nombres distintos sean dos cosas distintas. Así que saca otra conclusión: <strong>la zona A y la zona B son la misma zona</strong>, con dos nombres. Para que lo vea como un error hay que decirle que son distintas.</p>
+<div class="code-block"><div class="code-head"><span>— DECIR QUE LAS ZONAS SON DISTINTAS</span><span>PYTHON</span></div><pre>
+distintas = <span class="str">'''@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+               alm:ZonaA owl:differentFrom alm:ZonaB .'''</span>
+try:
+    razona(*FICHEROS, extra=distintas + <span class="str">'alm:C-17 alm:guardadaEn alm:ZonaA .'</span>)
+except owl.OwlReadyInconsistentOntologyError:
+    <span class="fn">print</span>(<span class="str">'CONTRADICCIÓN: C-17 en dos zonas distintas'</span>)</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>CONTRADICCIÓN: C-17 en dos zonas distintas</pre></div>
+<h3 class="sub">Iguales y distintos</h3>
+<p>Hay dos palabras para hablar de los nombres:</p>
+<ul class="objs"><li><code>owl:sameAs</code>: dos IRI son <strong>la misma cosa</strong>. Sirve para enlazar nuestra caja con la del transportista si cada uno le dio su nombre. Todo lo que se sepa de una vale para la otra.</li><li><code>owl:differentFrom</code>: son <strong>cosas distintas</strong>. Para una lista larga se usa <code>owl:AllDifferent</code>.</li></ul>
+<p>Cuidado con <code>owl:sameAs</code>. No significa «se parecen» ni «están relacionadas». Si enlazas así un modelo de carretilla con una carretilla concreta, el razonador mezclará todos sus datos.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>¿Por qué el razonador clasifica C-17 como caja pesada y no clasifica ninguna caja como frágil?</summary><p>Porque la caja pesada tiene una definición, con una condición que basta para pertenecer. De la caja frágil, en el tema 4, solo se dijo que es una caja. Habría que afirmarlo una por una.</p></details>
+<details><summary>Defines «Vehículo vacío» como el que no transporta ninguna caja. Consta F-3, sin ninguna tripleta de transporte. ¿Lo clasificará el razonador ahí?</summary><p>No. Que no conste ningún transporte no demuestra que no lo haya. Habría que afirmar que F-3 no transporta nada.</p></details>
+<details><summary>Una persona tiene una sola madre biológica y en los datos aparecen dos nombres, «Ana Ruiz» y «A. Ruiz». ¿Qué concluye OWL si la propiedad es funcional?</summary><p>Que son la misma persona. En este caso acierta, y por eso la regla es útil para unir registros duplicados.</p></details>
+<details><summary>¿Qué falta para que «caja y vehículo a la vez» dé una contradicción?</summary><p>Declarar que las dos clases son disjuntas. Sin ese axioma, a OWL le parece tan posible como ser caja y ser pesada.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>Con una definición, el razonador clasifica. Con una disjunción, detecta errores. Sin ninguna de las dos, solo hereda.</p></div>
+</section>
+
+<section class="section-block rev" data-c="6" id="sec-6">
+  <span class="label">— §06 · PERFILES</span>
+  <h2 class="section-title">Decir menos <em>para razonar antes</em></h2>
+  <p class="lede">OWL 2 completo es potente y puede ser lento. Con una ontología de medicina o con millones de datos conviene renunciar a parte del lenguaje. Los perfiles son recortes ya estudiados.</p>
+<h3 class="sub">El precio de poder decirlo todo</h3>
+<p>Un problema es <strong>decidible</strong> si existe un procedimiento que siempre termina con la respuesta correcta. OWL tiene dos formas de uso según esa garantía.</p>
+<ul class="objs"><li><strong>OWL 2 DL</strong> pone algunos límites a cómo se combinan las piezas. A cambio, razonar es decidible. Sus iniciales vienen de <em>Description Logic</em>, lógica descriptiva. Es lo que usa HermiT.</li><li><strong>OWL 2 Full</strong> admite cualquier grafo RDF, sin límites. Nadie puede garantizar que un razonador completo termine.</li></ul>
+<p>Un ejemplo de límite: en OWL 2 DL no se puede declarar transitiva una propiedad y, además, contar cuántos valores tiene.</p>
+<p>Decidible no significa rápido. En el peor caso, el tiempo de OWL 2 DL crece tanto con el tamaño de la ontología que no es asumible. En la práctica muchas ontologías se resuelven bien, pero no hay garantía.</p>
+<h3 class="sub">Tres recortes</h3>
+<p>Un <strong>perfil</strong> es OWL 2 DL con menos piezas, elegidas para que una tarea concreta vaya rápida.</p>
+<div class="table-wrap"><table><tr><th>Perfil</th><th>Para qué está pensado</th><th>A qué renuncia, entre otras cosas</th><th>Dónde encaja</th></tr><tr><td>OWL 2 EL</td><td>Ontologías con muchísimas clases</td><td>«Solo», «o», negación de clases y propiedades inversas</td><td>Terminologías médicas, como SNOMED CT</td></tr><tr><td>OWL 2 QL</td><td>Consultar muchísimos datos</td><td>Propiedades transitivas y funcionales, igualdad entre individuos</td><td>Bases de datos relacionales: la consulta se traduce a SQL</td></tr><tr><td>OWL 2 RL</td><td>Razonar aplicando reglas</td><td>Definiciones que obliguen a inventar individuos</td><td>Motores de reglas y almacenes de tripletas</td></tr></table></div>
+<p class="cap">TABLA 7 · LOS TRES PERFILES DE OWL 2 · A PARTIR DE MOTIK ET AL. (2012)</p>
+<p>Una forma de recordarlos: <strong>EL</strong> para muchas <strong>clases</strong>, <strong>QL</strong> para muchas <strong>consultas</strong> y <strong>RL</strong> para <strong>reglas</strong>.</p>
+<h3 class="sub">El recorte se nota</h3>
+<p>La biblioteca owlrl, que usamos con RDFS, también aplica las reglas de OWL 2 RL. Le damos los mismos tres ficheros que a HermiT.</p>
+<div class="code-block"><div class="code-head"><span>— LOS MISMOS FICHEROS, CON REGLAS DE OWL 2 RL</span><span>PYTHON</span></div><pre><span class="kw">from</span> rdflib <span class="kw">import</span> Graph, RDF, URIRef
+<span class="kw">from</span> owlrl <span class="kw">import</span> DeductiveClosure, OWLRL_Semantics
+
+ALM = <span class="str">'http://example.org/almacen#'</span>
+g = Graph()
+<span class="kw">for</span> f <span class="kw">in</span> (<span class="str">'datos.ttl'</span>, <span class="str">'esquema.ttl'</span>, <span class="str">'definiciones.ttl'</span>):
+    g.parse(f)
+DeductiveClosure(OWLRL_Semantics).expand(g)
+c17 = URIRef(ALM + <span class="str">'C-17'</span>)
+<span class="fn">print</span>(<span class="str">'C-17 es'</span>, <span class="fn">sorted</span>(t.split(<span class="str">'#'</span>)[<span class="num">1</span>] <span class="kw">for</span> t <span class="kw">in</span> g.objects(c17, RDF.type) <span class="kw">if</span> ALM <span class="kw">in</span> t))
+<span class="fn">print</span>(<span class="str">'transportada por'</span>, [x.split(<span class="str">'#'</span>)[<span class="num">1</span>] <span class="kw">for</span> x <span class="kw">in</span> g.objects(c17, URIRef(ALM + <span class="str">'transportadaPor'</span>))])</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>C-17 es ['Caja', 'ObjetoFisico']
+transportada por ['F-1']</pre></div>
+<p>Entiende la propiedad inversa: deduce que C-17 es transportada por F-1. Pero <strong>C-17 ya no sale como caja pesada</strong>. La condición «un número mayor que 40» no forma parte de OWL 2 RL, y el motor la pasa por alto <strong>sin avisar</strong>.</p>
+<p>Es un fallo fácil de cometer: la ontología está bien, el programa no da error y falta una respuesta. Antes de elegir un razonador hay que comprobar que admite lo que la ontología usa.</p>
+<h3 class="sub">Cómo elegir</h3>
+<ul class="objs"><li><strong>Pocos cientos de clases y definiciones ricas:</strong> OWL 2 DL completo.</li><li><strong>Cientos de miles de clases:</strong> EL.</li><li><strong>Los datos ya están en una base de datos enorme:</strong> QL.</li><li><strong>Muchos datos que cambian y reglas sencillas:</strong> RL.</li><li><strong>Solo una jerarquía:</strong> quizá baste RDFS.</li></ul>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>Un hospital tiene una terminología de 300.000 conceptos y quiere recalcular la jerarquía cada noche. ¿Qué perfil miras primero?</summary><p>OWL 2 EL. Está pensado para muchas clases y garantiza un tiempo que crece de forma moderada.</p></details>
+<details><summary>Una ontología en OWL 2 DL tarda horas en clasificarse. ¿Se contradice con que sea decidible?</summary><p>No. Decidible solo asegura que termina. El tiempo puede ser muy largo.</p></details>
+<details><summary>Cambias de razonador y dejan de salir algunas conclusiones, sin ningún error. ¿Qué sospechas?</summary><p>Que el nuevo trabaja con un perfil más pequeño y no tiene en cuenta algún axioma. Hay que comparar las piezas que usa la ontología con las que admite.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>Un perfil no es un OWL peor. Es un trato: renuncias a decir algunas cosas y ganas una garantía de tiempo.</p></div>
+</section>
+
+<section class="section-block rev" data-c="1" id="sec-7">
+  <span class="label">— §07 · SPARQL</span>
+  <h2 class="section-title">Preguntar <em>con huecos</em></h2>
+  <p class="lede">SPARQL hace con los grafos lo que SQL con las tablas. La diferencia es que no se dice de qué tabla leer: se dibuja un trozo de grafo con huecos y el programa busca dónde encaja.</p>
+<h3 class="sub">Una consulta es un patrón</h3>
+<p>Un <strong>patrón de tripleta</strong> es una tripleta en la que alguna parte es una <strong>variable</strong>, escrita con un signo de interrogación. <code>?caja a alm:Caja</code> encaja con todas las tripletas que digan que algo es una caja. En cada encaje, <code>?caja</code> toma un valor.</p>
+<p>Con varios patrones, <strong>la misma variable tiene que valer lo mismo en todos</strong>. Así se unen los datos, sin escribir un JOIN.</p>
+<div class="code-block"><div class="code-head"><span>— CAJAS DE MÁS DE 40 KILOS</span><span>PYTHON</span></div><pre><span class="kw">from</span> rdflib <span class="kw">import</span> Graph
+<span class="kw">from</span> owlrl <span class="kw">import</span> DeductiveClosure, RDFS_Semantics
+
+escrito = Graph().parse(<span class="str">'datos.ttl'</span>).parse(<span class="str">'esquema.ttl'</span>)
+deducido = Graph().parse(<span class="str">'datos.ttl'</span>).parse(<span class="str">'esquema.ttl'</span>)
+DeductiveClosure(RDFS_Semantics).expand(deducido)
+PRE = <span class="str">'PREFIX alm: &lt;http://example.org/almacen#&gt;\n'</span>
+
+<span class="kw">def</span> pregunta(g, q):
+    <span class="kw">return</span> [<span class="str">' '</span>.join(<span class="str">'—'</span> <span class="kw">if</span> v <span class="kw">is</span> <span class="kw">None</span> <span class="kw">else</span> v.split(<span class="str">'#'</span>)[-<span class="num">1</span>] <span class="kw">for</span> v <span class="kw">in</span> fila) <span class="kw">for</span> fila <span class="kw">in</span> g.query(PRE + q)]
+
+<span class="fn">print</span>(<span class="str">'Más de 40 kg:'</span>, pregunta(escrito, <span class="str">'''
+    SELECT ?caja ?kg
+    WHERE { ?caja a alm:Caja ; alm:pesoKg ?kg .
+            FILTER (?kg &gt; 40) }'''</span>))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>Más de 40 kg: ['C-17 46']</pre></div>
+<ul class="objs"><li><code>SELECT</code> dice qué variables queremos ver.</li><li><code>WHERE</code> contiene el patrón.</li><li><code>FILTER</code> descarta los encajes que no cumplen una condición.</li></ul>
+<p>La figura sigue a los cuatro candidatos del almacén línea a línea. Con «Predecir» activo, te preguntaré quién pasa cada línea.</p>
+<h4 class="fig-t"><span class="et">Figura interactiva</span><span class="ft">Cuatro candidatos <em>y cada línea descarta</em></span></h4>
+<div class="mv pv sqv" id="sq"><div class="mv-top"><span class="mut">CONSULTA</span><span class="tgl" id="sq-ex" role="group" aria-label="Consulta"></span><button class="btn" id="sq-pr" aria-pressed="false">PREDECIR</button><span class="mut sc">ACIERTOS <b id="sq-score">—</b></span></div><p class="phint"><b>MODO PREDICCIÓN</b>Antes de la línea decisiva te preguntaré qué candidatos siguen. Pulsa la respuesta o escribe su número.</p><div class="mv-grid"><div class="mv-stage"><svg id="sq-svg" viewBox="0 0 520 224" role="img" aria-label="Tabla con cuatro candidatos, tres cajas y una carretilla, y una columna por cada línea de la consulta. Quien no encaja con una línea queda descartado."></svg></div><div class="narr" id="sq-narr" aria-live="polite"></div><div class="legend"><span><i class="sw sqs"></i>ENCAJA</span><span><i class="sw sqx"></i>NO ENCAJA, FUERA</span></div><div class="c-ctl"><button class="btn" id="sq-rs" aria-label="Reiniciar" title="Reiniciar"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10"/><path d="M13.5 3v10L6 8z"/></svg></button><button class="btn" id="sq-bk" aria-label="Paso atrás" title="Paso atrás (←)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3v10L4 8z"/></svg></button><button class="btn" id="sq-pl" aria-label="Reproducir" aria-pressed="false" title="Reproducir o pausar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v11L13 8z"/></svg></button><button class="btn" id="sq-fw" aria-label="Paso adelante" title="Paso adelante (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3v10L10 8z"/><rect x="11.5" y="3" width="2" height="10"/></svg></button><span class="sep" aria-hidden="true"></span><span class="scrub"><input type="range" id="sq-sb" min="0" max="9" value="0" aria-label="Paso"><span class="scnt" id="sq-ct"><b>1</b>/10</span></span></div><div class="box pv-lst"><span class="label">— LAS LÍNEAS DE LA CONSULTA</span><div id="sq-rows"></div></div></div><p class="pv-note">DATOS DEL FICHERO datos.ttl · RESULTADOS COMPROBADOS CON RDFLIB</p></div>
+<h3 class="sub">Tres piezas que usarás mucho</h3>
+<div class="code-block"><div class="code-head"><span>— DATOS QUE FALTAN Y RECUENTOS</span><span>PYTHON</span></div><pre>
+<span class="fn">print</span>(<span class="str">'Con OPTIONAL:'</span>, pregunta(escrito, <span class="str">'''
+    SELECT ?caja ?kg
+    WHERE { ?caja a alm:Caja . OPTIONAL { ?caja alm:pesoKg ?kg } } ORDER BY ?caja'''</span>))
+<span class="fn">print</span>(<span class="str">'Sin peso apuntado:'</span>, pregunta(escrito, <span class="str">'''
+    SELECT ?caja
+    WHERE { ?caja a alm:Caja . FILTER NOT EXISTS { ?caja alm:pesoKg ?kg } }'''</span>))
+<span class="fn">print</span>(<span class="str">'Cajas por zona:'</span>, pregunta(escrito, <span class="str">'''
+    SELECT ?zona (COUNT(?caja) AS ?cuantas)
+    WHERE { ?caja alm:guardadaEn ?zona } GROUP BY ?zona ORDER BY ?zona'''</span>))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>Con OPTIONAL: ['C-08 3', 'C-17 46', 'C-30 —']
+Sin peso apuntado: ['C-30']
+Cajas por zona: ['ZonaA 2', 'ZonaB 1']</pre></div>
+<ul class="objs"><li><strong><code>OPTIONAL</code></strong>: si el dato está, lo trae; si no, deja el hueco vacío y <strong>no descarta la fila</strong>. Equivale a un LEFT JOIN.</li><li><strong><code>FILTER NOT EXISTS</code></strong>: se queda con lo que <strong>no</strong> tiene algo.</li><li><strong><code>GROUP BY</code> y <code>COUNT</code></strong>: agrupan y cuentan, como en SQL.</li></ul>
+<p>Fíjate en <code>NOT EXISTS</code>. Pregunta si el dato está <strong>en el grafo</strong>, no si es verdad en el mundo. SPARQL trata lo que no consta como ausente, igual que una base de datos. Un razonador de OWL diría «no se sabe».</p>
+<div class="table-wrap"><table><tr><th>La pregunta</th><th>SPARQL contesta</th><th>Un razonador de OWL contesta</th></tr><tr><td>¿Transporta F-1 la caja C-30?</td><td>No</td><td>No se sabe</td></tr><tr><td>¿Es C-30 una caja pesada?</td><td>No aparece en la lista</td><td>No se sabe</td></tr><tr><td>¿Cuántas cajas hay?</td><td>Tres, las que constan</td><td>Al menos dos. C-17 y C-08 pesan distinto, pero C-30 podría ser otro nombre de C-08</td></tr></table></div>
+<p class="cap">TABLA 8 · LAS MISMAS PREGUNTAS, DOS FORMAS DE ENTENDERLAS · ELABORACIÓN PROPIA</p>
+<h3 class="sub">Consultar lo escrito o lo deducido</h3>
+<p>SPARQL solo mira las tripletas que hay. Preguntamos qué objetos hay en la zona B, primero sobre los ficheros tal cual y después sobre el grafo ampliado con las reglas de RDFS.</p>
+<div class="code-block"><div class="code-head"><span>— LA MISMA CONSULTA SOBRE DOS GRAFOS</span><span>PYTHON</span></div><pre>
+Q = <span class="str">'SELECT ?x WHERE { ?x a alm:ObjetoFisico ; alm:estaEn alm:ZonaB } ORDER BY ?x'</span>
+<span class="fn">print</span>(<span class="str">'En la zona B, con lo escrito: '</span>, pregunta(escrito, Q))
+<span class="fn">print</span>(<span class="str">'En la zona B, con lo deducido:'</span>, pregunta(deducido, Q))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>En la zona B, con lo escrito:  []
+En la zona B, con lo deducido: ['C-17', 'F-1']</pre></div>
+<p>Con lo escrito no sale nada, porque nadie apuntó que C-17 o F-1 fueran objetos físicos. Con lo deducido salen los dos. Es la pregunta de competencia que dejamos pendiente en el tema 4. Cuando una consulta devuelve menos de lo esperado, la primera comprobación es esta: <strong>¿se ha razonado antes de preguntar?</strong></p>
+<h3 class="sub">Cuatro formas de preguntar</h3>
+<div class="table-wrap"><table><tr><th>Forma</th><th>Qué devuelve</th><th>Para qué</th></tr><tr><td>SELECT</td><td>Una tabla con los valores de las variables</td><td>Listados e informes</td></tr><tr><td>ASK</td><td>Sí o no</td><td>Comprobar si algo consta</td></tr><tr><td>CONSTRUCT</td><td>Tripletas nuevas</td><td>Transformar o completar un grafo</td></tr><tr><td>DESCRIBE</td><td>Un grafo con información sobre una cosa; el contenido lo decide cada servidor</td><td>Explorar datos que no conoces</td></tr></table></div>
+<p class="cap">TABLA 9 · LAS CUATRO FORMAS DE CONSULTA DE SPARQL · ELABORACIÓN PROPIA</p>
+<p><code>CONSTRUCT</code> es útil para derivar hechos. Aquí decimos dónde recoge cada vehículo: en la zona en la que está guardada la caja que transporta.</p>
+<div class="code-block"><div class="code-head"><span>— TRIPLETAS NUEVAS A PARTIR DE OTRAS</span><span>PYTHON</span></div><pre>
+nuevas = escrito.query(PRE + <span class="str">'''
+    CONSTRUCT { ?v alm:recogeEn ?zona }
+    WHERE { ?v alm:transporta ?caja . ?caja alm:guardadaEn ?zona }'''</span>)
+<span class="kw">for</span> s, p, o <span class="kw">in</span> nuevas:
+    <span class="fn">print</span>(s.split(<span class="str">'#'</span>)[<span class="num">1</span>], p.split(<span class="str">'#'</span>)[<span class="num">1</span>], o.split(<span class="str">'#'</span>)[<span class="num">1</span>])</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>F-1 recogeEn ZonaB</pre></div>
+<p>Existe también <strong>SPARQL Update</strong>, para insertar y borrar tripletas. Y muchos conjuntos de datos públicos, como Wikidata, permiten lanzar consultas desde el navegador. Lo haremos en el tema 7.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>Una consulta pide el código y la fecha de caducidad de todas las cajas, y faltan en el resultado las que no tienen fecha. ¿Cómo lo arreglas?</summary><p>Metiendo la línea de la fecha en un <code>OPTIONAL</code>. Si está entre las líneas normales, la caja que no tiene fecha no encaja y se descarta.</p></details>
+<details><summary><code>SELECT ?a ?b WHERE { ?a alm:estaEn ?z . ?b alm:estaEn ?z }</code> ¿Qué devuelve?</summary><p>Parejas de cosas que están en el mismo sitio, porque <code>?z</code> debe valer lo mismo en las dos líneas. También empareja cada cosa consigo misma, si no se filtra.</p></details>
+<details><summary>Una consulta pide los vehículos y F-1 no sale, aunque consta que es una carretilla. ¿Qué ha pasado?</summary><p>Que se ha consultado el grafo sin razonar. La tripleta «F-1 es un vehículo» se deduce del esquema, no está escrita.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>Una consulta SPARQL es un trozo de grafo con huecos. Solo encuentra lo que está en el grafo cuando preguntas.</p></div>
+</section>
+
+<section class="section-block rev" data-c="2" id="sec-8">
+  <span class="label">— §08 · COMPROBAR Y ELEGIR</span>
+  <h2 class="section-title">¿Faltan datos? <em>Eso no lo dice OWL</em></h2>
+  <p class="lede">OWL deduce, pero no exige. Para asegurarse de que cada caja lleva su peso apuntado hace falta otro lenguaje. Con él cerramos el mapa y vemos cuándo usar cada uno.</p>
+<h3 class="sub">Por qué OWL no sirve para validar</h3>
+<p>Parece que bastaría con escribir en OWL que toda caja tiene exactamente un peso. Pero ya sabes qué haría con C-30: concluir que <strong>tiene un peso que no conocemos</strong>. No hay contradicción, así que no hay aviso.</p>
+<p>No es un defecto. OWL describe cómo es el mundo, y en el mundo C-30 tiene un peso. Lo que queremos revisar es el <strong>fichero</strong>.</p>
+<h3 class="sub">SHACL: la lista de comprobación</h3>
+<p>SHACL (<em>Shapes Constraint Language</em>) describe cómo deben ser los datos. Una <strong>forma</strong> (<em>shape</em>) dice a qué nodos se aplica y qué deben cumplir. También se escribe en RDF.</p>
+<div class="code-block"><div class="code-head"><span>— LO QUE EXIGIMOS A CADA CAJA · formas.ttl</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> alm: <span class="str">&lt;http://example.org/almacen#&gt;</span> .
+<span class="kw">@prefix</span> sh:  <span class="str">&lt;http://www.w3.org/ns/shacl#&gt;</span> .
+
+alm:FormaCaja  <span class="kw">a</span>  <span class="kw">sh:NodeShape</span> ;
+    <span class="kw">sh:targetClass</span>  alm:Caja ;
+    <span class="kw">sh:property</span> [
+        <span class="kw">sh:path</span>  alm:pesoKg ;
+        <span class="kw">sh:minCount</span>  <span class="num">1</span> ;
+        <span class="kw">sh:maxCount</span>  <span class="num">1</span> ;
+        <span class="kw">sh:minExclusive</span>  <span class="num">0</span> ;
+        <span class="kw">sh:message</span>  <span class="str">"Cada caja necesita un peso mayor que 0"</span> ] ;
+    <span class="kw">sh:property</span> [
+        <span class="kw">sh:path</span>  alm:guardadaEn ;
+        <span class="kw">sh:maxCount</span>  <span class="num">1</span> ;
+        <span class="kw">sh:message</span>  <span class="str">"Una caja no puede estar guardada en dos zonas"</span> ] .</pre></div>
+<p>Se lee así: todo lo que sea una caja debe tener <strong>un</strong> peso mayor que 0, y como mucho <strong>una</strong> zona de almacenaje. Añadimos a propósito una segunda zona para C-08 y validamos.</p>
+<div class="code-block"><div class="code-head"><span>— REVISAR LOS DATOS CON SHACL</span><span>PYTHON</span></div><pre><span class="kw">from</span> pyshacl <span class="kw">import</span> validate
+<span class="kw">from</span> rdflib <span class="kw">import</span> Graph, Namespace
+
+SH = Namespace(<span class="str">'http://www.w3.org/ns/shacl#'</span>)
+datos = Graph().parse(<span class="str">'datos.ttl'</span>)
+datos.parse(data=<span class="str">'''@prefix alm: &lt;http://example.org/almacen#&gt; .
+                    alm:C-08 alm:guardadaEn alm:ZonaB .'''</span>)
+cumple, informe, _ = validate(datos, shacl_graph=Graph().parse(<span class="str">'formas.ttl'</span>))
+<span class="fn">print</span>(<span class="str">'¿Cumple?'</span>, cumple)
+<span class="kw">for</span> r <span class="kw">in</span> <span class="fn">sorted</span>(informe.subjects(SH.resultMessage), key=<span class="kw">lambda</span> r: informe.value(r, SH.focusNode)):
+    <span class="fn">print</span>(informe.value(r, SH.focusNode).split(<span class="str">'#'</span>)[<span class="num">1</span>], <span class="str">'-&gt;'</span>, informe.value(r, SH.resultMessage))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>¿Cumple? False
+C-08 -&gt; Una caja no puede estar guardada en dos zonas
+C-30 -&gt; Cada caja necesita un peso mayor que 0</pre></div>
+<p>Dos avisos, cada uno con su caja y su motivo. Compáralo con OWL: la segunda zona le llevaba a pensar que las dos zonas eran la misma, y el peso que falta no le decía nada. <strong>SHACL cuenta lo que hay en el fichero</strong> y trata cada nombre como una cosa distinta.</p>
+<div class="table-wrap"><table><tr><th>Aspecto</th><th>OWL</th><th>SHACL</th></tr><tr><td>Qué pregunta contesta</td><td>¿Qué se sigue de lo que sé?</td><td>¿Están bien estos datos?</td></tr><tr><td>Si falta un dato</td><td>Lo da por desconocido</td><td>Avisa</td></tr><tr><td>Si hay dos valores donde cabe uno</td><td>Concluye que son el mismo, salvo que se diga que son distintos</td><td>Avisa</td></tr><tr><td>Qué produce</td><td>Hechos nuevos, o una contradicción</td><td>Un informe con los fallos</td></tr></table></div>
+<p class="cap">TABLA 10 · DEDUCIR NO ES VALIDAR · ELABORACIÓN PROPIA</p>
+<p>Existe otro lenguaje con el mismo fin, <strong>ShEx</strong>, más compacto. Labra Gayo et al. (2018) comparan los dos. Lo que aprendas de uno te servirá para el otro.</p>
+<h3 class="sub">Cuando hace falta una regla</h3>
+<p>Hay conclusiones que no caben bien en una definición de OWL, sobre todo si relacionan varias cosas entre sí. Por ejemplo: «si un vehículo transporta una caja, y la caja está guardada en una zona, el vehículo recoge en esa zona». Para eso se propuso <strong>SWRL</strong> (<em>Semantic Web Rule Language</em>), que añade reglas como las del tema 3.</p>
+<div class="code-block"><div class="code-head"><span>— DÓNDE RECOGE CADA VEHÍCULO</span><span>SWRL</span></div><pre>Vehiculo(?v) ^ transporta(?v, ?c) ^ guardadaEn(?c, ?z) -&gt; recogeEn(?v, ?z)</pre></div>
+<p>Algunos razonadores, como HermiT y Pellet, la admiten. Hay una limitación: para no perder la garantía de terminar, las reglas solo se aplican a individuos con nombre. SWRL se presentó al W3C en 2004, pero <strong>no llegó a ser un estándar</strong>. Si solo necesitas esta conclusión, el <code>CONSTRUCT</code> del apartado anterior la da sin añadir otro lenguaje.</p>
+<h3 class="sub">Qué lenguaje uso</h3>
+<p>Ante una frase del dominio, pregúntate <strong>qué quieres que haga el programa con ella</strong>.</p>
+<div class="table-wrap"><table><tr><th>Si quieres…</th><th>Usa</th><th>Frase de ejemplo</th></tr><tr><td>Apuntar un hecho</td><td>RDF</td><td>C-17 está guardada en la zona B</td></tr><tr><td>Que se hereden los tipos</td><td>RDFS</td><td>Toda carretilla es un vehículo</td></tr><tr><td>Clasificar por una definición</td><td>OWL</td><td>Caja pesada es una caja de más de 40 kilos</td></tr><tr><td>Detectar cosas imposibles</td><td>OWL</td><td>Nada es caja y vehículo a la vez</td></tr><tr><td>Avisar de datos que faltan o sobran</td><td>SHACL</td><td>Toda caja debe llevar su peso apuntado</td></tr><tr><td>Obtener una lista o un recuento</td><td>SPARQL</td><td>¿Cuántas cajas hay en cada zona?</td></tr><tr><td>Encadenar varias relaciones</td><td>CONSTRUCT o SWRL</td><td>Un vehículo recoge donde está la caja que transporta</td></tr></table></div>
+<p class="cap">TABLA 11 · DE LA FRASE AL LENGUAJE · ELABORACIÓN PROPIA</p>
+<h3 class="sub">El orden de trabajo</h3>
+<p>En un proyecto pequeño, los cinco lenguajes encajan así.</p>
+<ul class="objs"><li><strong>Escribir</strong> el vocabulario en RDFS y añadir OWL solo donde haga falta una definición o una disjunción.</li><li><strong>Validar</strong> los datos con SHACL antes de usarlos.</li><li><strong>Razonar</strong>, y guardar lo deducido junto a lo escrito.</li><li><strong>Consultar</strong> con SPARQL. Las preguntas de competencia del tema 4 se convierten en consultas, y sus respuestas esperadas, en pruebas automáticas.</li></ul>
+<p>Un aviso sobre el segundo paso: la forma se aplica a las cajas que <strong>constan</strong> como cajas. Si alguna solo se reconoce como caja después de razonar, conviene validar también entonces.</p>
+<h3 class="sub">Comprueba lo que has entendido</h3><p>Intenta responder por tu cuenta antes de desplegar la respuesta.</p>
+<details><summary>«Todo empleado debe tener un correo registrado antes de darle acceso». ¿OWL o SHACL?</summary><p>SHACL. Se quiere un aviso cuando el dato falta. OWL supondría que el correo existe y no se conoce.</p></details>
+<details><summary>«Un becario es una persona con contrato de prácticas», y quieres que el programa los encuentre solo. ¿Qué usas?</summary><p>OWL, con una definición. El razonador clasificará a quien cumpla la condición.</p></details>
+<details><summary>Los datos pasan SHACL sin avisos. ¿Están bien?</summary><p>Cumplen lo que pide la forma. Si alguien apuntó 46 kilos en una caja que pesa 64, SHACL no puede saberlo.</p></details>
+<div class="callout tip"><span class="label">— PARA RECORDAR</span><p>OWL pregunta qué se deduce. SHACL pregunta si el fichero está bien. Son trabajos distintos y suelen ir juntos.</p></div>
+</section>
+
+<section class="section-block rev" data-c="3" id="sec-9">
+  <span class="label">— §09 · REFERENCIAS</span>
+  <h2 class="section-title">Referencias <em>bibliográficas</em></h2>
+  <p class="lede">Obras citadas o consultadas para el tema, en formato APA. Las recomendaciones del W3C son de acceso libre.</p>
+<details class="refs"><summary>Ver las 13 referencias en formato APA</summary>
+<ul class="objs"><li>Brickley, D. y Guha, R. V. (Eds.). (2014). <em>RDF Schema 1.1</em>. W3C. https://www.w3.org/TR/rdf-schema/</li><li>Cyganiak, R., Wood, D. y Lanthaler, M. (Eds.). (2014). <em>RDF 1.1 concepts and abstract syntax</em>. W3C. https://www.w3.org/TR/rdf11-concepts/</li><li>Glimm, B., Horrocks, I., Motik, B., Stoilos, G. y Wang, Z. (2014). HermiT: An OWL 2 reasoner. <em>Journal of Automated Reasoning, 53</em>(3), 245–269. https://doi.org/10.1007/s10817-014-9305-1</li><li>Harris, S. y Seaborne, A. (Eds.). (2013). <em>SPARQL 1.1 query language</em>. W3C. https://www.w3.org/TR/sparql11-query/</li><li>Hitzler, P., Krötzsch, M., Parsia, B., Patel-Schneider, P. F. y Rudolph, S. (Eds.). (2012). <em>OWL 2 Web Ontology Language primer</em> (2.ª ed.). W3C. https://www.w3.org/TR/owl2-primer/</li><li>Horrocks, I., Patel-Schneider, P. F., Boley, H., Tabet, S., Grosof, B. y Dean, M. (2004). <em>SWRL: A Semantic Web rule language combining OWL and RuleML</em> (propuesta al W3C). https://www.w3.org/Submission/SWRL/</li><li>Horrocks, I., Patel-Schneider, P. F. y van Harmelen, F. (2003). From SHIQ and RDF to OWL: The making of a Web Ontology Language. <em>Journal of Web Semantics, 1</em>(1), 7–26. https://doi.org/10.1016/j.websem.2003.07.001</li><li>Kellogg, G., Champin, P.-A. y Longley, D. (Eds.). (2020). <em>JSON-LD 1.1</em>. W3C. https://www.w3.org/TR/json-ld11/</li><li>Knublauch, H. y Kontokostas, D. (Eds.). (2017). <em>Shapes Constraint Language (SHACL)</em>. W3C. https://www.w3.org/TR/shacl/</li><li>Labra Gayo, J. E., Prud’hommeaux, E., Boneva, I. y Kontokostas, D. (2018). <em>Validating RDF data</em>. Morgan & Claypool. https://doi.org/10.2200/S00786ED1V01Y201707WBE016</li><li>Lamy, J.-B. (2017). Owlready: Ontology-oriented programming in Python with automatic classification and high level constructs for biomedical ontologies. <em>Artificial Intelligence in Medicine, 80</em>, 11–28. https://doi.org/10.1016/j.artmed.2017.07.002</li><li>Motik, B., Cuenca Grau, B., Horrocks, I., Wu, Z., Fokoue, A. y Lutz, C. (Eds.). (2012). <em>OWL 2 Web Ontology Language profiles</em> (2.ª ed.). W3C. https://www.w3.org/TR/owl2-profiles/</li><li>W3C OWL Working Group. (2012). <em>OWL 2 Web Ontology Language document overview</em> (2.ª ed.). W3C. https://www.w3.org/TR/owl2-overview/</li></ul>
+</details>
+</section>
+
+<section class="section-block rev" data-c="4" id="sec-10">
+  <span class="label">— §10 · A FONDO</span>
+  <h2 class="section-title">Para <em>seguir profundizando</em></h2>
+  <p class="lede">Cuatro recursos de acceso libre, el primero en español. Enlaces comprobados el 1 de enero de 2027.</p>
+<div class="grid">
+<div class="card" data-c="4"><span class="label">— APUNTES EN ESPAÑOL</span><p><strong>Martínez, M. M. <em>Introducción a la Web Semántica: ontologías y OWL</em>. Universidad de Valladolid.</strong> Diapositivas que repasan las clases, las propiedades y las restricciones de OWL, con los perfiles de OWL 2 y un ejercicio sobre una dieta vegetariana. Refuerza los apartados 5 y 6.</p><a href="https://www2.infor.uva.es/~mercedes/websem/fileswebsemvalladolid/ontologias.pdf" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">INFOR.UVA.ES ↗</a></div>
+<div class="card" data-c="5"><span class="label">— GUÍA OFICIAL</span><p><strong>W3C. <em>OWL 2 Web Ontology Language primer</em>.</strong> Explica OWL 2 desde cero con una familia como ejemplo. Unos botones permiten ver cada ejemplo en Turtle, en Manchester o en otras escrituras. En inglés.</p><a href="https://www.w3.org/TR/owl2-primer/" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">W3.ORG ↗</a></div>
+<div class="card" data-c="2"><span class="label">— LIBRO ABIERTO</span><p><strong>Labra Gayo, J. E. et al. <em>Validating RDF data</em>.</strong> Versión web gratuita del libro. Repasa RDF y desarrolla ShEx y SHACL con muchos ejemplos cortos. Amplía el apartado 8. En inglés.</p><a href="http://book.validatingrdf.com/" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">BOOK.VALIDATINGRDF.COM ↗</a></div>
+<div class="card" data-c="3"><span class="label">— PARA PROGRAMAR</span><p><strong>RDFLib. <em>Getting started with RDFLib</em>.</strong> Primeros pasos con la biblioteca de Python del tema: leer ficheros, recorrer tripletas y lanzar consultas SPARQL. En inglés.</p><a href="https://rdflib.readthedocs.io/en/latest/gettingstarted/" target="_blank" rel="noopener" style="color:var(--c);font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em">RDFLIB.READTHEDOCS.IO ↗</a></div>
+</div>
+</section>
+
+<section class="section-block rev" data-c="5" id="sec-11">
+  <span class="label">— §11 · ENTRENAMIENTOS</span>
+  <h2 class="section-title">Cinco ejercicios <em>en progresión</em></h2>
+  <p class="lede">Intenta resolver cada uno antes de abrir la solución. El 1 y el 2 se hacen con lápiz; el 3 y el 4, primero a mano y después con Python; el 5 es un caso de diseño.</p>
+<div class="card" data-c="1"><span class="label">— ENTRENAMIENTO 1 · DE FRASES A TRIPLETAS</span>
+<p><strong>Enunciado.</strong> Una clínica veterinaria quiere apuntar esto en RDF: «Luna es una gata. Pesa 4 kilos. La atiende la doctora Vega, que trabaja en la clínica Norte. Su nombre en la ficha inglesa es Moon».</p>
+<ul class="objs"><li><strong>(a)</strong> ¿Cuántas tripletas hacen falta, como mínimo?</li><li><strong>(b)</strong> ¿Qué objetos son literales y cuáles son cosas con IRI?</li><li><strong>(c)</strong> Escríbelo en Turtle con el prefijo <code>v:</code>.</li><li><strong>(d)</strong> Un compañero propone la tripleta «4 · es el peso de · Luna». ¿Qué tiene de malo?</li></ul>
+<details><summary>Cómo pensarlo</summary>
+<p>Busca los verbos: cada uno suele ser un predicado. Y pregúntate de qué objetos podrías decir algo más. Esos necesitan un IRI.</p>
+</details>
+<details><summary>Solución</summary>
+<p><strong>(a)</strong> Cinco: Luna es una gata, Luna pesa 4, a Luna la atiende Vega, Vega trabaja en la clínica Norte y Luna tiene una etiqueta en inglés. Si además se dice que Vega es doctora, seis.</p>
+<p><strong>(b)</strong> Son literales el 4, que es un número, y «Moon», un texto en inglés. Gata, Vega y la clínica Norte llevan IRI: la clínica tendrá dirección, y Vega, otros pacientes.</p>
+<p><strong>(c)</strong> Una forma de escribirlo:</p>
+<div class="code-block"><div class="code-head"><span>— LA FICHA DE LUNA</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> v:    <span class="str">&lt;http://example.org/veterinaria#&gt;</span> .
+<span class="kw">@prefix</span> rdfs: <span class="str">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span> .
+
+v:Luna  <span class="kw">a</span>  v:Gata ;
+        v:pesoKg  <span class="num">4</span> ;
+        v:atendidaPor  v:Vega ;
+        <span class="kw">rdfs:label</span>  <span class="str">"Moon"@en</span> .
+
+v:Vega  v:trabajaEn  v:ClinicaNorte .</pre></div>
+<p><strong>(d)</strong> Que pone un literal como sujeto, y RDF no lo permite. El hecho se dice al revés: Luna pesa 4.</p>
+</details></div>
+<div class="card" data-c="2"><span class="label">— ENTRENAMIENTO 2 · QUÉ DEDUCE RDFS</span>
+<p><strong>Enunciado.</strong> Una universidad tiene este esquema: todo profesor es empleado y todo empleado es persona; «dirige la tesis de» es un caso particular de «conoce a»; quien dirige una tesis es profesor, y a quien se le dirige es doctorando. En los datos solo hay una tripleta: <strong>Nora dirige la tesis de Iván</strong>.</p>
+<ul class="objs"><li><strong>(a)</strong> Escribe todo lo que se deduce.</li><li><strong>(b)</strong> ¿Se deduce que Iván conoce a Nora?</li><li><strong>(c)</strong> ¿Se deduce que Iván es una persona?</li><li><strong>(d)</strong> Consta además que Nora es doctoranda. ¿Da error?</li></ul>
+<details><summary>Cómo pensarlo</summary>
+<p>Aplica las cuatro reglas del apartado 4 y vuelve a empezar cada vez que aparezca algo nuevo. Usa solo lo que dice el esquema, no lo que sabes de las universidades.</p>
+</details>
+<details><summary>Solución</summary>
+<p><strong>(a)</strong> Cinco tripletas: Nora conoce a Iván, Nora es profesora, Iván es doctorando, Nora es empleada y Nora es persona. Las dos últimas salen de la segunda.</p>
+<p><strong>(b)</strong> No. Para eso «conoce a» tendría que ser simétrica, y eso se dice en OWL, no en RDFS.</p>
+<p><strong>(c)</strong> No. El esquema no dice que todo doctorando sea una persona. Nos parece evidente, pero falta escribirlo.</p>
+<p><strong>(d)</strong> No. Nora sería profesora y doctoranda a la vez. RDFS no detecta errores, y aquí puede que tampoco lo sea: hay quien da clase mientras hace su tesis.</p>
+</details></div>
+<div class="card" data-c="3"><span class="label">— ENTRENAMIENTO 3 · CONSULTAR UNA BIBLIOTECA</span>
+<p><strong>Enunciado.</strong> Este fichero mezcla el esquema y los datos de una biblioteca.</p>
+<div class="code-block"><div class="code-head"><span>— LA BIBLIOTECA · biblio.ttl</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> b:    <span class="str">&lt;http://example.org/biblioteca#&gt;</span> .
+<span class="kw">@prefix</span> rdfs: <span class="str">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span> .
+
+b:Novela    <span class="kw">rdfs:subClassOf</span>  b:Libro .
+b:Comic     <span class="kw">rdfs:subClassOf</span>  b:Libro .
+b:prestadoA <span class="kw">rdfs:domain</span>      b:Libro ;
+            <span class="kw">rdfs:range</span>       b:Socio .
+
+b:L1  <span class="kw">a</span>  b:Novela ;  b:paginas  <span class="num">320</span> ;  b:prestadoA  b:Ana .
+b:L2  <span class="kw">a</span>  b:Comic ;   b:paginas  <span class="num">96</span> .
+b:L3  <span class="kw">a</span>  b:Novela .
+b:L4  b:prestadoA  b:Leo .</pre></div>
+<p>Escribe en SPARQL estas cuatro consultas y predice su resultado dos veces: sobre el fichero tal cual y después de aplicar las reglas de RDFS.</p>
+<ul class="objs"><li><strong>(a)</strong> Las novelas.</li><li><strong>(b)</strong> Los libros.</li><li><strong>(c)</strong> Lo que tiene más de 100 páginas.</li><li><strong>(d)</strong> Los libros que no están prestados.</li></ul>
+<details><summary>Cómo pensarlo</summary>
+<p>Fíjate en L4: nadie ha dicho qué es, pero sí a quién está prestado. Y en L3, que no tiene páginas apuntadas.</p>
+</details>
+<details><summary>Solución</summary>
+<div class="code-block"><div class="code-head"><span>— LAS CUATRO CONSULTAS, ANTES Y DESPUÉS DE RAZONAR</span><span>PYTHON</span></div><pre><span class="kw">from</span> rdflib <span class="kw">import</span> Graph
+<span class="kw">from</span> owlrl <span class="kw">import</span> DeductiveClosure, RDFS_Semantics
+
+PRE = <span class="str">'PREFIX b: &lt;http://example.org/biblioteca#&gt;\n'</span>
+CONSULTAS = {
+    <span class="str">'a) novelas'</span>: <span class="str">'SELECT ?x { ?x a b:Novela }'</span>,
+    <span class="str">'b) libros'</span>: <span class="str">'SELECT ?x { ?x a b:Libro }'</span>,
+    <span class="str">'c) más de 100 páginas'</span>: <span class="str">'SELECT ?x { ?x b:paginas ?n . FILTER (?n &gt; 100) }'</span>,
+    <span class="str">'d) sin préstamo'</span>: <span class="str">'SELECT ?x { ?x a b:Libro . FILTER NOT EXISTS { ?x b:prestadoA ?s } }'</span>}
+escrito, deducido = Graph().parse(<span class="str">'biblio.ttl'</span>), Graph().parse(<span class="str">'biblio.ttl'</span>)
+DeductiveClosure(RDFS_Semantics).expand(deducido)
+<span class="kw">for</span> nombre, q <span class="kw">in</span> CONSULTAS.items():
+    a, b = (<span class="fn">sorted</span>(x.split(<span class="str">'#'</span>)[<span class="num">1</span>] <span class="kw">for</span> x, <span class="kw">in</span> g.query(PRE + q)) <span class="kw">for</span> g <span class="kw">in</span> (escrito, deducido))
+    <span class="fn">print</span>(f<span class="str">'{nombre:22} escrito {a}  deducido {b}'</span>)</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>a) novelas             escrito ['L1', 'L3']  deducido ['L1', 'L3']
+b) libros              escrito []  deducido ['L1', 'L2', 'L3', 'L4']
+c) más de 100 páginas  escrito ['L1']  deducido ['L1']
+d) sin préstamo        escrito []  deducido ['L2', 'L3']</pre></div>
+<ul class="objs"><li><strong>(a)</strong> L1 y L3, en los dos casos. Está escrito.</li><li><strong>(b)</strong> Sobre el fichero, <strong>nada</strong>: nadie ha escrito que algo sea un libro. Al razonar salen los cuatro. L4 aparece porque todo lo prestado es un libro.</li><li><strong>(c)</strong> Solo L1. L3 no sale porque no consta su número de páginas, y eso no cambia al razonar.</li><li><strong>(d)</strong> Sobre el fichero, nada, por la misma razón que en (b). Después, L2 y L3. En realidad la consulta contesta «los libros de los que <strong>no consta</strong> un préstamo».</li></ul>
+</details></div>
+<div class="card" data-c="4"><span class="label">— ENTRENAMIENTO 4 · LA MISMA EXIGENCIA EN OWL Y EN SHACL</span>
+<p><strong>Enunciado.</strong> Una academia quiere que todo curso tenga docente. Redes lo imparte Marta; Diseño no tiene a nadie apuntado. Escribe en OWL la clase «curso con docente» y en SHACL la exigencia de que haya uno. ¿Qué dirá cada herramienta sobre Diseño?</p>
+<details><summary>Cómo pensarlo</summary>
+<p>En OWL, la condición es tener <strong>algún</strong> valor en «impartido por», sin importar cuál. En SHACL, que haya como mínimo uno.</p>
+</details>
+<details><summary>Solución</summary>
+<div class="code-block"><div class="code-head"><span>— LA CLASE, LA FORMA Y LOS DATOS · cursos.ttl</span><span>TURTLE</span></div><pre><span class="kw">@prefix</span> c:    <span class="str">&lt;http://example.org/cursos#&gt;</span> .
+<span class="kw">@prefix</span> owl:  <span class="str">&lt;http://www.w3.org/2002/07/owl#&gt;</span> .
+<span class="kw">@prefix</span> sh:   <span class="str">&lt;http://www.w3.org/ns/shacl#&gt;</span> .
+
+c:Curso  <span class="kw">a</span>  <span class="kw">owl:Class</span> .
+c:impartidoPor  <span class="kw">a</span>  <span class="kw">owl:ObjectProperty</span> .
+
+c:CursoConDocente  <span class="kw">a</span>  <span class="kw">owl:Class</span> ;
+    <span class="kw">owl:equivalentClass</span> [ <span class="kw">a</span> <span class="kw">owl:Class</span> ; <span class="kw">owl:intersectionOf</span> ( c:Curso
+        [ <span class="kw">a</span> <span class="kw">owl:Restriction</span> ; <span class="kw">owl:onProperty</span> c:impartidoPor ; <span class="kw">owl:someValuesFrom</span> <span class="kw">owl:Thing</span> ] ) ] .
+
+c:FormaCurso  <span class="kw">a</span>  <span class="kw">sh:NodeShape</span> ;
+    <span class="kw">sh:targetClass</span>  c:Curso ;
+    <span class="kw">sh:property</span> [ <span class="kw">sh:path</span> c:impartidoPor ; <span class="kw">sh:minCount</span> <span class="num">1</span> ; <span class="kw">sh:message</span> <span class="str">"Falta el docente"</span> ] .
+
+c:Redes   <span class="kw">a</span>  c:Curso , <span class="kw">owl:NamedIndividual</span> ;  c:impartidoPor  c:Marta .
+c:Diseno  <span class="kw">a</span>  c:Curso , <span class="kw">owl:NamedIndividual</span> .
+c:Marta   <span class="kw">a</span>  <span class="kw">owl:NamedIndividual</span> .</pre></div>
+<div class="code-block"><div class="code-head"><span>— LO QUE DICE CADA HERRAMIENTA</span><span>PYTHON</span></div><pre><span class="kw">import</span> io
+<span class="kw">import</span> owlready2 <span class="kw">as</span> owl
+<span class="kw">from</span> pyshacl <span class="kw">import</span> validate
+<span class="kw">from</span> rdflib <span class="kw">import</span> Graph, Namespace
+
+SH = Namespace(<span class="str">'http://www.w3.org/ns/shacl#'</span>)
+g = Graph().parse(<span class="str">'cursos.ttl'</span>)
+mundo = owl.World()
+onto = mundo.get_ontology(<span class="str">'http://example.org/cursos'</span>)
+onto.load(fileobj=io.BytesIO(g.serialize(format=<span class="str">'xml'</span>).encode()))
+<span class="kw">with</span> onto:
+    owl.sync_reasoner_hermit(mundo, debug=<span class="num">0</span>)
+<span class="kw">for</span> x <span class="kw">in</span> (<span class="str">'Redes'</span>, <span class="str">'Diseno'</span>):
+    <span class="fn">print</span>(x, <span class="str">'es'</span>, [k.name <span class="kw">for</span> k <span class="kw">in</span> mundo[<span class="str">'http://example.org/cursos#'</span> + x].is_a <span class="kw">if</span> hasattr(k, <span class="str">'name'</span>)])
+
+cumple, informe, _ = validate(g, shacl_graph=g)
+<span class="kw">for</span> r <span class="kw">in</span> informe.subjects(SH.resultMessage):
+    <span class="fn">print</span>(<span class="str">'SHACL:'</span>, informe.value(r, SH.focusNode).split(<span class="str">'#'</span>)[<span class="num">1</span>], <span class="str">'-&gt;'</span>, informe.value(r, SH.resultMessage))</pre></div><div class="code-block"><div class="code-head"><span>— SALIDA</span><span>CONSOLA</span></div><pre>Redes es ['Curso', 'CursoConDocente']
+Diseno es ['Curso']
+SHACL: Diseno -&gt; Falta el docente</pre></div>
+<p>El razonador reconoce Redes como curso con docente. De Diseño solo dice que es un curso: <strong>no afirma que le falte nadie</strong>. SHACL sí avisa.</p>
+<p>Un detalle: <code>owl:Thing</code> es la clase que contiene todas las cosas. «Impartido por alguna cosa» equivale a «impartido por alguien, sea quien sea».</p>
+<p>¿Y si en OWL escribiéramos «todo curso tiene algún docente»? Tampoco habría aviso. El razonador concluiría que Diseño tiene un docente al que no conoce.</p>
+</details></div>
+<div class="card" data-c="5"><span class="label">— ENTRENAMIENTO 5 · CASO PRÁCTICO DE DISEÑO</span>
+<p><strong>Enunciado.</strong> Una red de doce bibliotecas quiere unir sus catálogos. Cada una tiene su base de datos. Estas son algunas frases de la primera reunión:</p>
+<ul class="objs"><li>1. «Un audiolibro es un libro».</li><li>2. «Queremos saber qué títulos hay en más de tres bibliotecas».</li><li>3. «Ningún ejemplar puede estar prestado a dos personas a la vez, y queremos que salte un aviso».</li><li>4. «Un libro infantil es cualquier libro recomendado para menos de 12 años; que se clasifiquen solos».</li><li>5. «La biblioteca Centro lo llama <em>autor</em>, y la biblioteca Río lo llama <em>creador</em>, pero es lo mismo».</li><li><strong>(a)</strong> ¿Qué lenguaje usarías para cada frase?</li><li><strong>(b)</strong> ¿Cómo eliges los IRI de los libros para que los doce catálogos encajen?</li><li><strong>(c)</strong> Hay cuatro millones de ejemplares en bases de datos relacionales. ¿Qué perfil de OWL mirarías y qué renuncias trae con estas frases?</li><li><strong>(d)</strong> Después de unirlos, una consulta por «libros» devuelve cero resultados. Da dos causas posibles.</li><li><strong>(e)</strong> La biblioteca Río enlaza con <code>owl:sameAs</code> una novela y su película. ¿Qué ocurrirá?</li></ul>
+<details><summary>Cómo pensarlo</summary>
+<p>Repasa la tabla 11. Para cada frase, decide si el programa tiene que deducir, avisar o contestar. En el (c), busca si alguna frase usa piezas que el perfil no admite.</p>
+</details>
+<details><summary>Solución</summary>
+<p><strong>(a)</strong> La 1, RDFS: una subclase. La 2, SPARQL, con un recuento por título. La 3, <strong>SHACL</strong>: se pide un aviso; en OWL, una propiedad funcional concluiría que las dos personas son la misma. La 4, OWL, con una clase definida y una condición numérica. La 5, OWL, con <code>owl:equivalentProperty</code>, que dice que dos propiedades son la misma.</p>
+<p><strong>(b)</strong> Con un identificador que ya compartan, como el ISBN, dentro de un dominio que controle la red. Hay que distinguir el <strong>título</strong> del <strong>ejemplar</strong>: el ISBN nombra la edición, y cada copia física necesita su propio IRI. Para los libros antiguos sin ISBN habrá que crear uno.</p>
+<p><strong>(c)</strong> OWL 2 QL, porque convierte las consultas a SQL y los datos se quedan donde están. Admite las frases 1 y 5. La condición «menos de 12» de la frase 4 <strong>no cabe</strong> en ese perfil. Se puede resolver con un <code>CONSTRUCT</code> o con un filtro en la consulta.</p>
+<p><strong>(d)</strong> Que no se haya razonado: consta que son novelas o audiolibros, pero no que sean libros. O que alguna biblioteca use otro IRI para la clase «Libro», por un prefijo mal escrito.</p>
+<p><strong>(e)</strong> Que serán la misma cosa. La novela tendrá director y duración, y la película, número de páginas. Si libro y película son clases disjuntas, habrá una contradicción. Debe usar una propiedad propia, como «adaptación de».</p>
+</details></div>
+</section>
+
+<section class="section-block" data-c="6" data-quiz id="sec-test">
+  <span class="label">— §12 · TEST</span>
+  <h2 class="section-title">Comprueba <em>lo aprendido</em></h2>
+  <p class="lede">25 preguntas, una a una. Tras cada respuesta verás la explicación.</p>
+  <details><summary>1. Dos empresas intercambian un JSON con el campo «peso». ¿Qué parte del acuerdo sigue faltando?</summary><ol type="A"><li>En qué orden van las llaves y las comas</li><li>Qué programa va a leer el fichero</li><li>Qué significa ese campo y en qué unidad está</li><li>Cuántos registros puede llevar el fichero</li></ol><span class="exp">JSON fija la sintaxis. El significado, como la unidad o si el peso es bruto, queda fuera del fichero.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>2. ¿Por qué conviene usar el lenguaje más sencillo que resuelva el problema?</summary><ol type="A"><li>Porque cuanto más permite decir, más cuesta razonar</li><li>Porque los lenguajes sencillos detectan más contradicciones</li><li>Porque los expresivos no se pueden guardar en RDF</li><li>Porque los expresivos no admiten jerarquías de clases</li></ol><span class="exp">Expresividad y coste van unidos. Si basta con una jerarquía, RDFS da la respuesta con menos trabajo.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>3. «El camión 7 sale el 3 de marzo y va a Burgos». ¿Cuántas tripletas hacen falta para decirlo en RDF?</summary><ol type="A"><li>Una, con la fecha y el destino en el objeto</li><li>Una, con el destino como predicado</li><li>Tres, una para el camión, otra para la fecha y otra para Burgos</li><li>Dos, con el camión como sujeto de ambas</li></ol><span class="exp">Cada tripleta dice una sola cosa. Aquí hay dos hechos sobre el mismo sujeto: la salida y el destino.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>4. Abres en el navegador el IRI de una caja y da «página no encontrada». ¿Qué significa para los datos RDF?</summary><ol type="A"><li>Que la caja se ha borrado del grafo</li><li>Nada: el IRI sigue nombrando a la caja</li><li>Que las tripletas de esa caja dejan de ser válidas</li><li>Que hay que cambiar el IRI por un literal</li></ol><span class="exp">Un IRI es un nombre. Que además muestre una página es una buena costumbre, no una condición.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>5. ¿Cuál de estas tripletas no es válida en RDF?</summary><ol type="A"><li>la caja C-17 · pesa · "46"</li><li>la caja C-17 · está en · la zona B</li><li>"46" · es el peso de · la caja C-17</li><li>un nodo en blanco · pesa · "46"</li></ol><span class="exp">Un literal no puede ser sujeto. El sujeto tiene que ser un IRI o un nodo en blanco.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>6. Conviertes un fichero de Turtle a JSON-LD. ¿Qué cambia?</summary><ol type="A"><li>La escritura, pero no las tripletas</li><li>Las tripletas, porque JSON no admite IRI</li><li>El significado, porque JSON-LD no tiene tipos</li><li>El número de nodos, porque desaparecen los prefijos</li></ol><span class="exp">RDF es el modelo y los formatos son maneras de guardarlo. El grafo es el mismo.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>7. Sumas el grafo de tu almacén y el del transportista. Sus datos sobre la caja C-17 no se unen a los tuyos. ¿Cuál es la causa más probable?</summary><ol type="A"><li>Los dos ficheros están en formatos distintos</li><li>Cada uno usa un IRI distinto para la caja</li><li>El transportista usa propiedades que tú no tienes</li><li>Falta crear antes una tabla común para los dos</li></ol><span class="exp">Las tripletas se enganchan por el nombre. Ni el formato ni las propiedades nuevas impiden que se junten.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>8. El esquema dice que quien «pilota» es un piloto. Consta que Sara pilota el avión A3 y nada más sobre ella. ¿Qué hace RDFS?</summary><ol type="A"><li>Rechaza el dato hasta que conste que es piloto</li><li>Añade que el avión A3 es un piloto</li><li>No añade nada, porque falta su clase</li><li>Añade que Sara es un piloto</li></ol><span class="exp">El dominio es una regla de deducción, no un filtro. Da el tipo del sujeto de la propiedad.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>9. «Es madre de» es una subpropiedad de «es familiar de». Consta que Eva es familiar de Luis. ¿Qué se deduce?</summary><ol type="A"><li>Nada sobre si Eva es su madre</li><li>Que Eva es la madre de Luis</li><li>Que Luis es la madre de Eva</li><li>Que una de las dos tripletas es errónea</li></ol><span class="exp">La deducción va de lo particular a lo general. Toda madre es familiar, pero no todo familiar es madre.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>10. RDFS deduce que una carretilla es también una caja. ¿Por qué no avisa de que es absurdo?</summary><ol type="A"><li>Porque solo revisa los datos la primera vez que se cargan</li><li>Porque la carretilla no tiene un tipo escrito</li><li>Porque no puede expresar que dos clases se excluyen</li><li>Porque las subclases tienen prioridad sobre los rangos</li></ol><span class="exp">RDFS solo sabe añadir. Para que haya contradicción hace falta una disjunción, que es de OWL.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>11. ¿Qué es una restricción en OWL?</summary><ol type="A"><li>Una orden que impide guardar datos erróneos</li><li>Un límite al número de tripletas de un grafo</li><li>Una propiedad que solo admite números</li><li>La clase formada por lo que cumple una condición</li></ol><span class="exp">En OWL, «tener algún peso mayor que 40» describe un conjunto de cosas. No bloquea ningún dato.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>12. Quieres que el razonador encuentre solo a los clientes con más de diez pedidos al año. ¿Cómo escribes la clase «cliente habitual»?</summary><ol type="A"><li>Como subclase de Cliente, con un comentario</li><li>Como equivalente a la descripción completa</li><li>Como disjunta de los demás clientes</li><li>Como rango de la propiedad «pedidos al año»</li></ol><span class="exp">Solo una definición da una condición suficiente. Con una subclase habría que afirmar cada caso a mano.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>13. «Está dentro de» es transitiva. El tornillo está dentro de la caja, y la caja, dentro del camión. ¿Qué se deduce?</summary><ol type="A"><li>El tornillo está dentro del camión</li><li>El camión está dentro del tornillo</li><li>El tornillo y la caja son la misma cosa</li><li>El tornillo es un tipo de caja</li></ol><span class="exp">La transitividad encadena la relación. Darle la vuelta sería simetría, y no se ha declarado.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>14. «Tiene capitán» es funcional. Constan para el mismo equipo dos capitanes, Mar y Marina, sin más datos. ¿Qué concluye un razonador de OWL?</summary><ol type="A"><li>Que los datos se contradicen</li><li>Que vale el capitán que se apuntó primero</li><li>Que Mar y Marina son la misma persona</li><li>Que el equipo está repetido</li></ol><span class="exp">OWL no supone que dos nombres sean dos personas. Solo habría contradicción si se declara que son distintas.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>15. Una caja no tiene el peso apuntado. ¿Qué dice un razonador de OWL sobre si es una caja pesada?</summary><ol type="A"><li>Que no lo es, porque falta el dato</li><li>Nada: no se puede saber</li><li>Que lo es, por precaución</li><li>Que los datos se contradicen</li></ol><span class="exp">Con mundo abierto, lo que no consta se desconoce. Que no aparezca en la clase no significa que esté fuera.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>16. Alguien enlaza con owl:sameAs el modelo de coche «Ibiza» y el coche concreto de Pablo. ¿Qué consecuencia tiene?</summary><ol type="A"><li>El coche pasa a ser una subclase del modelo</li><li>Los dos quedan marcados como parecidos</li><li>El enlace se ignora por ser de clases distintas</li><li>El coche y el modelo comparten todos sus datos</li></ol><span class="exp">owl:sameAs dice que son la misma cosa. El modelo tendría matrícula, y el coche de Pablo, precio de catálogo.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>17. Que OWL 2 DL sea decidible garantiza que el razonador…</summary><ol type="A"><li>responde en un tiempo proporcional a los datos</li><li>encuentra los datos que faltan en el fichero</li><li>termina siempre, aunque pueda tardar mucho</li><li>admite cualquier grafo RDF sin límites</li></ol><span class="exp">Decidible habla de terminar, no de rapidez. Las garantías de tiempo las dan los perfiles.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>18. Tu empresa tiene mil millones de filas en una base de datos relacional y quiere consultarlas a través de una ontología sencilla. ¿Qué perfil encaja?</summary><ol type="A"><li>OWL 2 QL, que traduce las consultas a SQL</li><li>OWL 2 EL, que está hecho para muchísimas clases</li><li>OWL 2 DL completo, por ser el que más permite decir</li><li>OWL 2 Full, porque acepta cualquier tabla</li></ol><span class="exp">QL se diseñó para muchos datos. Los datos se quedan en la base y cambia la consulta.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>19. Al cambiar HermiT por un motor de OWL 2 RL dejan de aparecer las cajas pesadas, sin ningún error. ¿Qué ha pasado?</summary><ol type="A"><li>El motor trabaja con mundo cerrado y las descarta</li><li>El fichero se ha leído a medias por su tamaño</li><li>Las cajas han pasado a ser una clase vacía</li><li>El motor no admite la condición numérica y la ignora</li></ol><span class="exp">Un perfil es un recorte del lenguaje. Lo que queda fuera se pasa por alto, a veces sin aviso.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>20. En una consulta SPARQL, ?z aparece en dos patrones: «?a está en ?z» y «?b está en ?z». ¿Qué se obtiene?</summary><ol type="A"><li>Parejas de cosas que están en sitios distintos</li><li>Parejas de cosas que están en el mismo sitio</li><li>Todas las parejas posibles de cosas y sitios</li><li>Un error, por repetir la variable</li></ol><span class="exp">Una variable tiene el mismo valor en toda la consulta. Es lo que une los dos patrones.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>21. Un listado de alumnos con su teléfono debe incluir también a quienes no lo han dado. ¿Qué usas para el teléfono?</summary><ol type="A"><li>FILTER</li><li>NOT EXISTS</li><li>CONSTRUCT</li><li>OPTIONAL</li></ol><span class="exp">OPTIONAL trae el dato si está y deja el hueco vacío si no. Un patrón normal descartaría la fila.</span><span class="ans">— RESPUESTA: D</span></details>
+  <details><summary>22. Consultas los vehículos de un grafo y no sale ninguno, aunque hay tres carretillas y el esquema dice que son vehículos. ¿Qué haces?</summary><ol type="A"><li>Escribir la consulta con CONSTRUCT</li><li>Declarar las carretillas disjuntas de los vehículos</li><li>Razonar primero y consultar el grafo ampliado</li><li>Añadir una forma de SHACL para las carretillas</li></ol><span class="exp">SPARQL busca entre las tripletas que hay. «Es un vehículo» estaba sin deducir.</span><span class="ans">— RESPUESTA: C</span></details>
+  <details><summary>23. Un hospital quiere que salte un aviso si un paciente ingresa sin grupo sanguíneo registrado. ¿Qué lenguaje usas?</summary><ol type="A"><li>SHACL, con un mínimo de un valor</li><li>OWL, con una cardinalidad de uno</li><li>RDFS, con un dominio para el grupo sanguíneo</li><li>OWL, con una propiedad funcional</li></ol><span class="exp">Se revisa si el dato está. OWL supondría que el paciente tiene un grupo que no conocemos.</span><span class="ans">— RESPUESTA: A</span></details>
+  <details><summary>24. Un fichero supera todas las formas de SHACL. ¿Qué se puede afirmar?</summary><ol type="A"><li>Que todos sus datos son verdaderos</li><li>Que cumple las condiciones escritas en ellas</li><li>Que no puede contradecir la ontología</li><li>Que ya contiene todo lo que se deduce</li></ol><span class="exp">SHACL comprueba lo que le pides. No sabe si un peso bien escrito es el peso real de la caja.</span><span class="ans">— RESPUESTA: B</span></details>
+  <details><summary>25. «Toda enfermera es personal sanitario», y queremos que una consulta de personal sanitario las incluya. ¿Cuál es la solución más sencilla?</summary><ol type="A"><li>Una clase equivalente en OWL</li><li>Una forma de SHACL con un mínimo</li><li>Un perfil OWL 2 EL completo</li><li>Una subclase en RDFS</li></ol><span class="exp">Solo hace falta heredar el tipo. Una equivalencia diría, además, que todo el personal sanitario es enfermero.</span><span class="ans">— RESPUESTA: D</span></details>
+</section>

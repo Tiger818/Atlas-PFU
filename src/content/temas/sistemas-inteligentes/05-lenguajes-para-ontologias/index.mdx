@@ -1,0 +1,27 @@
+---
+asignatura: sistemas-inteligentes
+numero: 5
+titulo: "Lenguajes para ontologías"
+titular: "Escribir el significado <em>para que lo lea una máquina</em>"
+entradilla: "Cómo se escribe una ontología de verdad: RDF para los hechos, RDFS para las jerarquías, OWL para las definiciones, SPARQL para preguntar y SHACL para revisar. Con la ontología del almacén, un razonador real en Python y tres figuras que puedes recorrer paso a paso."
+ficha:
+  lectura: "≈ 45 min de lectura · más los ejercicios"
+  nivel: "Intermedio · práctico"
+  previo: "Tema 4 · ontologías"
+  edicion: "Enero 2027 · visualizaciones Mono con formas"
+origen: "Tema 5 - Lenguajes para ontologias.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-ti.js?raw';
+import viz2 from './viz/02-rs.js?raw';
+import viz3 from './viz/03-sq.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />
+<Viz codigo={viz3} />
