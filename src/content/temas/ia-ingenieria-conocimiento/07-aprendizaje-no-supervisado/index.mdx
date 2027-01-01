@@ -1,0 +1,27 @@
+---
+asignatura: ia-ingenieria-conocimiento
+numero: 7
+titulo: "Aprendizaje no supervisado"
+titular: "Encontrar grupos <em>que nadie ha nombrado</em>"
+entradilla: "Qué se puede aprender de unos datos sin respuestas: qué casos se parecen, qué columnas sobran, qué ficha no encaja y qué cosas van juntas. Con trescientos clientes que nadie ha clasificado, el código en Python y tres figuras que puedes recorrer paso a paso."
+ficha:
+  lectura: "≈ 50 min de lectura · más los ejercicios"
+  nivel: "Intermedio · práctico"
+  previo: "IA-IC tema 6 y Aprendizaje Automático tema 2"
+  edicion: "Enero 2027 · visualizaciones Mono con formas"
+origen: "Tema 7 - Aprendizaje no supervisado.html"
+formato: html
+---
+import Viz from '../../../../components/tema/Viz.astro';
+import cuerpo from './cuerpo.html?raw';
+import './tema.css';
+import viz1 from './viz/01-jq.js?raw';
+import viz2 from './viz/02-pc.js?raw';
+import viz3 from './viz/03-ap.js?raw';
+
+{/* Tema migrado desde el HTML autocontenido. El contenido está en cuerpo.html. */}
+<Fragment set:html={cuerpo} />
+
+<Viz codigo={viz1} />
+<Viz codigo={viz2} />
+<Viz codigo={viz3} />

@@ -1,0 +1,50 @@
+/* Reglas propias de este tema (no están en el CSS común) */
+/* código: sin ligaduras, para que «!=» o «<=» no se lean como un solo signo */
+.code-block pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+body main code{font-variant-ligatures:none}
+/* aire entre una lista y el párrafo que la sigue */
+.objs + p{margin-top:18px}
+/* ===== Figuras 1 a 3 (estáticas) ===== */
+.figs .mv-stage{padding:12px 8px;display:block}.figs .mv-stage svg{max-width:640px;margin:0 auto}.figs .cap{margin:10px 0 0}
+.figs svg.nr{display:none}
+@media (max-width:540px){.figs svg.hz{display:none}.figs svg.nr{display:block}}
+.figs .cg{stroke:var(--text);stroke-opacity:.12}.figs .ck{stroke:var(--border-strong)}.figs .cb{stroke:var(--text);stroke-opacity:.8;stroke-width:1.8;stroke-dasharray:6 5}
+.figs .hz0{fill:var(--text);fill-opacity:.14}.figs .mk{fill:none;stroke:var(--border-strong)}.figs .cx{stroke:var(--m);stroke-width:1.6}.figs .rs{fill:var(--m);fill-opacity:.28}
+.figs .cv{fill:none;stroke:var(--m);stroke-width:3.4;stroke-linejoin:round}.figs .cz{fill:none;stroke:var(--muted);stroke-width:3;stroke-linejoin:round}.figs .cvp{fill:var(--m);stroke:var(--text);stroke-width:2}.figs .czp{fill:var(--muted)}
+.figs .ha{fill:var(--m);fill-opacity:.85}.figs .hb{fill:var(--muted)}.figs .hc{fill:var(--surface);stroke:var(--text);stroke-width:1.6}
+.figs .ct{fill:var(--muted);font:500 13px 'IBM Plex Sans',system-ui,sans-serif}.figs .cl{fill:var(--text);font:600 13.5px 'IBM Plex Sans',system-ui,sans-serif}
+.figs .m{text-anchor:middle}.figs .d{text-anchor:end}.figs .i{text-anchor:start}
+.figs .ley{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margin:8px 0 0;font-size:13.5px;color:var(--muted)}.figs .ley i{display:inline-block;width:11px;height:11px;margin-right:7px}.figs .sa{background:var(--m);border-radius:50%}.figs .sb{background:var(--muted)}.figs .sd{border:1.6px solid var(--text);border-radius:50%}.figs .ley .sx{width:20px;height:0;border-top:2px solid var(--m);vertical-align:4px}.figs .sz{background:color-mix(in srgb,var(--m) 28%,transparent)}
+/* ===== Visualizaciones paso a paso con Predecir (base común) ===== */
+.pv .tgl{display:inline-flex;flex-wrap:wrap;gap:6px}
+.pv .tgl .btn{padding:0 12px}
+.pv .tgl .btn[aria-pressed=true]{background:color-mix(in srgb,var(--m) 16%,var(--surface));color:var(--text);border-color:var(--m)}
+.pv .pv-lst{grid-area:lst}
+.pv .sw.b{background:var(--ct)}
+.pv .pv-lst .label{display:block;margin:0 0 10px}
+.pv .pv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 10px;margin:0 0 6px;border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:2px;font:400 12.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.pv .pv-row:last-child{margin-bottom:0}
+.pv .pv-row b{font-weight:500;color:var(--text);text-align:right}
+.pv .pv-row.now{border-color:var(--m);border-left-color:var(--m);background:color-mix(in srgb,var(--m) 10%,transparent);color:var(--text)}
+.pv .pv-row.sep{margin-top:12px}
+.pv .pv-ans{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.pv .pv-ans .btn{height:44px;padding:0 14px}
+.pv .pv-ans .btn.no{filter:brightness(.55) saturate(.5)}
+html[data-theme=paper] .pv .pv-ans .btn.no{filter:grayscale(1) contrast(.5) brightness(1.15)}
+.pv .pv-ans .btn.hint{border-color:var(--m);border-width:2px;color:var(--text)}
+.pv .pv-note{margin:10px 0 0;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--faint)}
+/* ===== Agrupamiento jerárquico ===== */
+.jqv .jq-g{stroke:var(--border-strong);stroke-width:1;stroke-opacity:.7}.jqv .jq-z{fill:var(--muted);fill-opacity:.2;stroke:var(--muted);stroke-opacity:.2;stroke-width:26;stroke-linejoin:round}.jqv .jq-z.now{fill:var(--m);fill-opacity:.28;stroke:var(--m);stroke-opacity:.28}
+.jqv .jq-p{fill:var(--text)}.jqv .jq-p.now{fill:var(--m);stroke:var(--text);stroke-width:1.6}.jqv .jq-r{fill:none;stroke:var(--muted);stroke-width:2.2}.jqv .jq-r.now{stroke:var(--m);stroke-width:3.4}.jqv .jq-c{stroke:var(--text);stroke-width:2;stroke-dasharray:6 5}
+.jqv .jq-e{fill:var(--muted);font:500 13px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}.jqv .jq-e.b{fill:var(--text);font-weight:600}.jqv .jq-e.n{fill:var(--text)}.jqv .jq-e.i{text-anchor:start}.jqv .jq-e.d{text-anchor:end}
+.jqv .sw.jqn{background:var(--m);border:0;width:16px;height:4px}.jqv .sw.jqo{background:var(--muted);border:0;width:16px;height:3px}.jqv .sw.jqc{background:none;border:0;border-left:2px dashed var(--text);width:0;height:14px;margin:0 7px}
+/* ===== La sombra de PCA ===== */
+.pcv .pc-m{fill:none;stroke:var(--border-strong)}.pcv .pc-g{stroke:var(--border-strong);stroke-width:1;stroke-opacity:.6}.pcv .pc-l{stroke:var(--m);stroke-width:3}.pcv .pc-d{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 4}.pcv .pc-k{fill:none;stroke:var(--text);stroke-width:1.8}
+.pcv .pc-p{fill:var(--text)}.pcv .pc-s{fill:var(--m);stroke:var(--surface);stroke-width:1.4}
+.pcv .pc-e{fill:var(--muted);font:500 13px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}.pcv .pc-e.b{fill:var(--text);font-weight:600}.pcv .pc-e.i{text-anchor:start}.pcv .pc-e.d{text-anchor:end}
+.pcv .sw.pcp{background:var(--text);border:0;border-radius:50%;width:11px;height:11px}.pcv .sw.pcs{background:var(--m);border:0;border-radius:50%;width:11px;height:11px}
+/* ===== La poda de Apriori ===== */
+.apv .ap-b{fill:var(--surface);stroke:var(--border-strong);stroke-width:1.4}.apv .si .ap-b{fill:var(--m);fill-opacity:.3;stroke:var(--m);stroke-width:2}.apv .po .ap-b{fill:var(--muted);fill-opacity:.22;stroke:var(--muted)}.apv .no .ap-b{fill:none;stroke-dasharray:4 4}
+.apv .ap-c.q .ap-b{stroke:var(--text);stroke-width:3;stroke-dasharray:none}
+.apv .ap-e{fill:var(--muted);font:500 13px 'IBM Plex Sans',system-ui,sans-serif;text-anchor:middle}.apv .ap-e.i{text-anchor:start}.apv .ap-e.b{fill:var(--text);font-weight:600;}.apv .si .ap-e,.apv .po .ap-e,.apv .pe .ap-e,.apv .q .ap-e{fill:var(--text)}.apv .ap-e.n{font-weight:600}.apv .no .ap-e.n{font-weight:500}
+.apv .sw.aps{background:color-mix(in srgb,var(--m) 30%,transparent);border:2px solid var(--m)}.apv .sw.app{background:color-mix(in srgb,var(--muted) 25%,transparent);border:1.4px solid var(--muted)}.apv .sw.apn{background:none;border:1.4px dashed var(--muted)}
